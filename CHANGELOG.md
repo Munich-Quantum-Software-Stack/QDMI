@@ -12,6 +12,11 @@ clients compiled against a different minor or major version.
 
 ## [Unreleased]
 
+### Added
+
+- ✨ Add optional per-job simulator seeds with readback and reproducible program
+  batches ([#618]) ([\@burgholzer]).
+
 ### Changed
 
 - 📝 Define canonical ASCII symbols for length and duration units, and clarify
@@ -308,6 +313,7 @@ for previous changelogs._
 
 <!-- PR links -->
 
+[#618]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/618
 [#616]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/616
 [#593]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/593
 [#576]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/576

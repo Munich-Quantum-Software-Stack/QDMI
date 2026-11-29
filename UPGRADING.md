@@ -11,6 +11,12 @@ releases, please refer to the
 
 ## [Unreleased]
 
+### Optional simulator seeds
+
+Drivers and devices built against QDMI 1.4.0 remain ABI-compatible. They may
+return `QDMI_ERROR_INVALIDARGUMENT` for a seed parameter or property they do not
+recognize.
+
 ### Canonical length and duration unit strings
 
 `QDMI_DEVICE_PROPERTY_LENGTHUNIT` and `QDMI_DEVICE_PROPERTY_DURATIONUNIT` now

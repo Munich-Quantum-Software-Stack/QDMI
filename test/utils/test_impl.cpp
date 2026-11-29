@@ -146,6 +146,48 @@ TEST_P(QDMIImplementationTest, JobSetParameterImplemented) {
   QDMI_job_free(job);
 }
 
+TEST_P(QDMIImplementationTest, SimulatorSeed) {
+  if (mode == TEST_SESSION_MODE::READONLY) {
+    GTEST_SKIP() << "Setting a seed requires a writable job";
+  }
+  QDMI_Job job = nullptr;
+  ASSERT_EQ(QDMI_device_create_job(device, &job), QDMI_SUCCESS);
+  const auto support =
+      QDMI_job_set_parameter(job, QDMI_JOB_PARAMETER_SEED, 0, nullptr);
+  uint32_t seed = 0;
+  if (support == QDMI_ERROR_NOTSUPPORTED) {
+    EXPECT_EQ(QDMI_job_set_parameter(job, QDMI_JOB_PARAMETER_SEED, sizeof(seed),
+                                     &seed),
+              QDMI_ERROR_NOTSUPPORTED);
+    EXPECT_EQ(QDMI_job_query_property(job, QDMI_JOB_PROPERTY_SEED, 0, nullptr,
+                                      nullptr),
+              QDMI_ERROR_NOTSUPPORTED);
+  } else {
+    EXPECT_EQ(support, QDMI_SUCCESS);
+    EXPECT_EQ(QDMI_job_query_property(job, QDMI_JOB_PROPERTY_SEED, 0, nullptr,
+                                      nullptr),
+              QDMI_ERROR_BADSTATE);
+    for (const auto wanted : {uint32_t{0}, UINT32_MAX}) {
+      EXPECT_EQ(QDMI_job_set_parameter(job, QDMI_JOB_PARAMETER_SEED,
+                                       sizeof(wanted), &wanted),
+                QDMI_SUCCESS);
+      EXPECT_EQ(QDMI_job_set_parameter(job, QDMI_JOB_PARAMETER_SEED,
+                                       sizeof(wanted) - 1, &wanted),
+                QDMI_ERROR_INVALIDARGUMENT);
+      EXPECT_EQ(
+          QDMI_job_set_parameter(job, QDMI_JOB_PARAMETER_SEED, 0, nullptr),
+          QDMI_SUCCESS);
+      size_t size = 0;
+      EXPECT_EQ(QDMI_job_query_property(job, QDMI_JOB_PROPERTY_SEED,
+                                        sizeof(seed), &seed, &size),
+                QDMI_SUCCESS);
+      EXPECT_EQ(size, sizeof(seed));
+      EXPECT_EQ(seed, wanted);
+    }
+  }
+  QDMI_job_free(job);
+}
+
 TEST_P(QDMIImplementationTest, JobSetProgramsImplemented) {
   QDMI_Job job = nullptr;
   const auto expected_value = mode == TEST_SESSION_MODE::READWRITE
