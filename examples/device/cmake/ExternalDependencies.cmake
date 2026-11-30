@@ -24,7 +24,7 @@ if(TARGET qdmi::qdmi)
 else()
   message(STATUS "[qdmi][template] QDMI will be included via FetchContent")
   # cmake-format: off
-  set(QDMI_VERSION 1.4.0
+  set(QDMI_VERSION 1.4.1
           CACHE STRING "QDMI version")
   set(QDMI_REV "v${QDMI_VERSION}"
           CACHE STRING "QDMI identifier (tag, branch or commit hash)")
@@ -34,6 +34,13 @@ else()
       OFF
       CACHE BOOL "Generate installation instructions for QDMI")
   # cmake-format: on
+  # The example can also be configured directly from a QDMI checkout.
+  if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/../../../cmake/conformance"
+     AND NOT DEFINED FETCHCONTENT_SOURCE_DIR_QDMI
+     AND QDMI_REV STREQUAL "v${QDMI_VERSION}")
+    file(REAL_PATH "${CMAKE_CURRENT_LIST_DIR}/../../.."
+         FETCHCONTENT_SOURCE_DIR_QDMI)
+  endif()
   FetchContent_Declare(
     qdmi
     GIT_REPOSITORY https://github.com/${QDMI_REPO_OWNER}/qdmi.git

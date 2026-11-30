@@ -48,11 +48,11 @@ implementations are provided in the `examples/` directory. See
 
 ## Configuring the Template {#template-configure}
 
-Generated projects request the QDMI release selected by `QDMI_VERSION` in
-`cmake/ExternalDependencies.cmake`; `QDMI_REV` defaults to the matching release
-tag. See the [installation guide](installation.md) for version compatibility. To
-use a different tag or commit, override `QDMI_REV` when configuring and keep
-`QDMI_VERSION` consistent with the selected interface.
+A project generated from a Git checkout pins `QDMI_REV` to the generating
+commit. A release archive uses the corresponding version tag. To select a
+different QDMI revision, set `QDMI_REV` and its compatible `QDMI_VERSION` in
+`cmake/ExternalDependencies.cmake`. Native tests require a revision that
+provides the [device conformance checks](testing.md).
 
 The generated project assigns the default stable ID `prefix.default` to its
 device implementation. Set the project-specific `prefix_QDMI_DEVICE_ID` CMake

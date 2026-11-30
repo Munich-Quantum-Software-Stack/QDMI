@@ -12,6 +12,13 @@ clients compiled against a different minor or major version.
 
 ## [Unreleased]
 
+### Added
+
+- 🧪 Provide reusable offline device conformance checks for session, property
+  query, and job interfaces, including ownership and indexed retrieval of a
+  fixture-supplied program. Use the checks in the C++ example and device
+  template ([#591]) ([\@marcelwa], [\@denialhaag], [\@burgholzer]).
+
 ### Changed
 
 - 📝 Define canonical ASCII symbols for length and duration units, and clarify
@@ -19,6 +26,9 @@ clients compiled against a different minor or major version.
 
 ### Fixed
 
+- 🐛 Return `QDMI_ERROR_BADSTATE` when initializing an already initialized C++
+  example device session ([#591]) ([\@marcelwa], [\@denialhaag],
+  [\@burgholzer]).
 - 🐛 Export the `VERSION` property of the installed `qdmi::qdmi` CMake target
   ([#616]) ([\@burgholzer]).
 
@@ -309,6 +319,7 @@ for previous changelogs._
 <!-- PR links -->
 
 [#616]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/616
+[#591]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/591
 [#593]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/593
 [#576]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/576
 [#575]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/575

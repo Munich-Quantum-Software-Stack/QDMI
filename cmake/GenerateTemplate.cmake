@@ -105,6 +105,15 @@ file(
   LIST_DIRECTORIES false
   "${QDMI_TEMPLATE_SOURCE_DIR}/*")
 
+# Pin generated projects to the revision that supplied their conformance suite.
+# Release archives use the matching version tag.
+if(EXISTS "${QDMI_TEMPLATE_SOURCE_DIR}/../../.git")
+  execute_process(
+    COMMAND git -C "${QDMI_TEMPLATE_SOURCE_DIR}/../.." rev-parse HEAD
+    OUTPUT_VARIABLE template_qdmi_rev
+    OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
+endif()
+
 # Apply substitutions file-by-file.
 foreach(_src IN LISTS _files)
   file(RELATIVE_PATH _rel "${QDMI_TEMPLATE_SOURCE_DIR}" "${_src}")
@@ -132,6 +141,11 @@ foreach(_src IN LISTS _files)
 
   # Read content and replace placeholders.
   file(READ "${_src}" _content)
+
+  if(_rel STREQUAL "cmake/ExternalDependencies.cmake" AND template_qdmi_rev)
+    string(REPLACE "v\${QDMI_VERSION}" "${template_qdmi_rev}" _content
+                   "${_content}")
+  endif()
 
   # ---- Tutorial test-suite switching ----------------------------------------
   # test_my_device_tutorial.cpp: only written when QDMI_TEMPLATE_TEST_SUITE=ON,

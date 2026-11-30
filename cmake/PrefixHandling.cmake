@@ -144,3 +144,22 @@ function(generate_device_defs_executable prefix)
   target_compile_features(qdmi_test_${QDMI_prefix}_device_defs
                           PRIVATE cxx_std_20)
 endfunction()
+
+# Add the checks to a provider's existing GoogleTest target and fixture.
+function(qdmi_add_device_conformance_tests target prefix)
+  cmake_minimum_required(VERSION 3.28)
+  string(TOLOWER "${prefix}" lower)
+  set(dir "${CMAKE_CURRENT_BINARY_DIR}/conformance/${lower}_qdmi")
+  configure_file(
+    "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/conformance/conformance.hpp.in"
+    "${dir}/conformance.hpp" @ONLY)
+  configure_file(
+    "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/conformance/device_conformance.cpp.in"
+    "${dir}/conformance.cpp" @ONLY)
+  target_sources(${target} PRIVATE "${dir}/conformance.cpp")
+  target_include_directories(
+    ${target} SYSTEM PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/conformance"
+                             "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/conformance")
+  target_compile_features(${target} PRIVATE cxx_std_20)
+  target_link_libraries(${target} PRIVATE GTest::gtest qdmi::qdmi)
+endfunction()

@@ -232,4 +232,8 @@ if(INSTALL_QDMI)
           ${PROJECT_SOURCE_DIR}/cmake/test_defs.cpp.in
     DESTINATION ${QDMI_CONFIG_INSTALL_DIR}
     COMPONENT ${PROJECT_NAME}_Development)
+  install(
+    DIRECTORY "${PROJECT_SOURCE_DIR}/cmake/conformance"
+    DESTINATION ${QDMI_CONFIG_INSTALL_DIR}
+    COMPONENT ${PROJECT_NAME}_Development)
 endif()
