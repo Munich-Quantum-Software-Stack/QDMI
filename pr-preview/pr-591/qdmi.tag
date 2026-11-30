@@ -2501,7 +2501,7 @@
   </compound>
   <compound kind="page">
     <name>md_docs_2testing</name>
-    <title>Device Query Conformance Tests</title>
+    <title>Testing a device implementation</title>
     <filename>md_docs_2testing.html</filename>
   </compound>
   <compound kind="page">

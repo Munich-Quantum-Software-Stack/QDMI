@@ -7,7 +7,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=11" />
     <meta name="generator" content="Doxygen 1.18.0" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>QDMI: Device Query Conformance Tests</title>
+    <title>QDMI: Testing a device implementation</title>
     <link href="tabs.css" rel="stylesheet" type="text/css" />
     <script type="text/javascript" src="codefolding.js"></script>
     <script type="text/javascript" src="doxygen-awesome-darkmode-toggle.js"></script>
@@ -101,7 +101,7 @@
                 <td id="projectalign">
                   <div id="projectname">
                     QDMI<span id="projectnumber"
-                      >&#160;v1.4.0</span
+                      >&#160;v1.4.1-dev</span
                     >
                   </div>
                   <div id="projectbrief">Quantum Device Management Interface</div>
@@ -186,42 +186,42 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2testi
 </div>
 
 <div><div class="header">
-  <div class="headertitle"><div class="title">Device Query Conformance Tests </div></div>
+  <div class="headertitle"><div class="title">Testing a device implementation </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="device-query-conformance-tests"></a></p>
-<p>The opt-in query suite checks the Device Interface property contracts in <span class="tt"><a class="el" href="device_8h.html" title="Defines the QDMI Device Interface.">include/qdmi/device.h</a></span> and <span class="tt"><a class="el" href="constants_8h.html" title="Defines all enums used within QDMI across the QDMI Client Interface and the QDMI Device Interface.">include/qdmi/constants.h</a></span>. It compiles against a provider's prefixed symbols and runs through GoogleTest. It creates no jobs and makes no provider network calls. Supply a controlled local fixture; a fixture that connects to hardware is outside this suite's offline guarantees.</p>
-<h1 class="doxsection"><a class="anchor" id="integration"></a>
-Integration</h1>
-<p>Use CMake 3.24 or newer and a C++20 compiler. Supply GoogleTest with an existing <span class="tt">GTest::gtest_main</span> target and enable CTest in the consuming project. QDMI neither fetches GoogleTest nor enables tests when this helper is merely included. <span class="tt">add_subdirectory</span> exposes the helper from a source checkout; <span class="tt">find_package(qdmi CONFIG REQUIRED)</span> exposes the same helper and test source from an installation. QDMI's own tests, examples, and templates may all be disabled.</p>
-<p>The installation must include the query helper. Older QDMI releases may satisfy the package version check without providing <span class="tt">add_qdmi_device_query_tests</span>.</p>
+<div class="textblock"><p><a class="anchor" id="testing-a-device-implementation"></a></p>
+<p>QDMI supplies GoogleTest assertions for the C Device Interface. Run them on an initialized session in your existing offline fixture. The fixture controls the device configuration, credentials, and transport and owns the session.</p>
+<h1 class="doxsection"><a class="anchor" id="add-the-suite-to-a-test"></a>
+Add the suite to a test</h1>
+<p>With CMake 3.28 or later, use QDMI from a source checkout or an installation that provides <span class="tt">qdmi_add_device_conformance_tests</span>. Link your test executable to the implementation and supply GoogleTest as usual. The second argument is the device's C symbol prefix.</p>
 <div class="fragment"><div class="line">find_package(qdmi CONFIG REQUIRED)</div>
 <div class="line">find_package(GTest CONFIG REQUIRED)</div>
+<div class="line">add_executable(device_tests test_device.cpp)</div>
+<div class="line">target_link_libraries(device_tests PRIVATE my-device GTest::gtest_main)</div>
+<div class="line">qdmi_add_device_conformance_tests(device_tests MY)</div>
+<div class="line"> </div>
 <div class="line">enable_testing()</div>
-<div class="line"># my-device already supplies MY-prefixed headers and device symbols.</div>
-<div class="line">add_qdmi_device_query_tests(</div>
-<div class="line">  my-query-tests</div>
-<div class="line">  PREFIX MY</div>
-<div class="line">  TARGET my-device</div>
-<div class="line">  FIXTURE_HEADER &quot;${CMAKE_CURRENT_SOURCE_DIR}/query_fixture.hpp&quot;)</div>
-</div><!-- fragment --><p><span class="tt">PREFIX</span> is the exact device symbol prefix. <span class="tt">TARGET</span> supplies the device library and its public include directories. <span class="tt">FIXTURE_HEADER</span> is an existing header; relative paths are resolved against the caller's source directory. Paths may contain spaces. Invoke the helper with distinct executable names to test several devices. On Windows, the helper copies a shared device target's DLL beside the test executable. Other runtime dependencies remain the consumer's responsibility. CTest runs each executable once under its target name and the label <span class="tt">qdmi-query</span>. Use GoogleTest filters on the executable to select individual cases.</p>
-<p>If a wrapper starts a local server for the suite, pass <span class="tt">NO_ADD_TEST</span> and register the wrapper with <span class="tt">add_test</span>.</p>
-<p>The header defines <span class="tt">QDMIQueryFixture</span>, derived from <span class="tt">::testing::Test</span>, with a protected initialized session named <span class="tt">session</span> of the prefixed session type. Initialize the device once in <span class="tt">SetUpTestSuite</span>, allocate and initialize a session in <span class="tt">SetUp</span>, free it in <span class="tt">TearDown</span>, and finalize the device in <span class="tt">TearDownTestSuite</span>. Check setup errors with GoogleTest assertions and make cleanup safe after partial setup. GoogleTest supplies <span class="tt">main</span>; do not define another one. See <span class="tt">test/query/example_fixture.hpp</span> for a complete offline example, and <span class="tt">test/query/consumer</span> for a separate consumer project.</p>
-<div class="fragment"><div class="line">cmake --build build --target my-query-tests</div>
-<div class="line">ctest --test-dir build -L qdmi-query --output-on-failure</div>
-</div><!-- fragment --><p>Dependency configuration may download packages. Test execution needs no credentials or provider access. The example's token is only a local placeholder. Ordinary consumers that do not call the helper acquire no query executable or GoogleTest dependency.</p>
-<h1 class="doxsection"><a class="anchor" id="checked-contracts"></a>
-Checked Contracts</h1>
-<p>For each supported property the suite checks support-only and size-only queries, exact and oversized typed buffers, optional <span class="tt">size_ret</span>, and one-byte-short buffers. It validates scalar types, string termination, array element sizes, defined enum values, and advertised nonnull handles. Invalid enums, removed device property IDs 8 and 9, and isolated null arguments are checked against the specified errors. Error returns may overwrite the supplied buffer.</p>
-<p>Each of the 51 contract checks runs as four separate GoogleTest cases: exact and oversized buffers, each with and without <span class="tt">size_ret</span>. Each case validates its retrieved values and relationships before another retrieval can replace them. Test names identify the variant as <span class="tt">ExactWithoutSize</span>, <span class="tt">ExactWithSize</span>, <span class="tt">OversizedWithoutSize</span>, or <span class="tt">OversizedWithSize</span>.</p>
-<p>Device coverage includes name, version, library version, ID, status, qubit count, queue length, site and operation lists, coupling map, child devices, supported program formats, length and duration units and scale factors, and minimum atom distance. Site coverage includes name, mandatory index, T1, T2, coordinates, zone status, spatial extents, module index, and submodule index. Operation coverage includes name, qubit and parameter counts, duration, fidelity, interaction and blocking radii, idling fidelity, zone status, site tuples, and mean shuttling speed. Relationships include distinct site indices and supported coordinate triples, coupling endpoints in advertised sites, and conditional unit availability. The installed headers remain the normative reference.</p>
-<p>Optional unsupported properties skip when no advertised object supports them. Mixed support across objects is valid; mandatory site index support is checked on every advertised site. Empty arrays and sparse indices are valid. Site counts need not equal qubit counts, since sites may represent zones. Direct device ID support is optional; the client-visible stable-ID rule is separate. Repeated metadata values need not stay equal. Metadata growth during retrieval is reported explicitly; use controlled metadata for reproducible results. Payloads above the suite's 64 MiB allocation limit fail with a diagnostic; that is a harness limit, not a QDMI size restriction.</p>
-<h1 class="doxsection"><a class="anchor" id="exclusions-and-specification-follow-up"></a>
-Exclusions and Specification Follow-up</h1>
-<p>The suite does not create jobs, compile programs, set session parameters, load providers, or validate credentials. It does not probe fabricated, foreign, freed, or uninitialized handles. Custom properties have implementation-defined types and are excluded. Operation queries use zero site and parameter counts with null inputs; context-dependent metadata is excluded. It adds no undocumented numerical bounds, gate names, ordering, or topology symmetry requirements.</p>
-<p>The suite assumes valid native scalar object representations. ABI-invalid or memory-corrupting providers require separate memory-safety and sanitizer checks. Payload-shape and value checks do not prove that every successful query wrote its full payload. Buffer-overrun detection belongs to separate memory-safety testing.</p>
-<p>Unit strings are checked for shape, conditional availability, and the canonical symbols specified in the headers. Radius and idling-fidelity applicability and zero-arity local-operation tuple semantics also need clarification before adding stronger assertions. The suite does not change the normative API docstrings.</p>
-<p>QDMI CI runs positive controls and fixed negative controls for malformed sizes, invalid device properties, empty units, missing mandatory indices, omitted size outputs, missing string terminators, null advertised handles, and duplicate coordinate triples. Positive controls cover empty and valid handle lists, integer coordinate extremes, differences on each coordinate axis, and partial coordinate support. It also runs source and relocated installed consumers on Linux and macOS. The consumer checks include fixture/install paths with spaces and explicit opt-out. This workflow does not run on Windows; local Windows verification is separate. </p>
+<div class="line">include(GoogleTest)</div>
+<div class="line">gtest_discover_tests(device_tests)</div>
+</div><!-- fragment --><p>The helper compiles the checks as C++20 and provides a header under the same lowercase prefix as the device headers. Add one case to the fixture that already prepares your session.</p>
+<div class="fragment"><div class="line"><span class="preprocessor">#include &quot;my_qdmi/conformance.hpp&quot;</span></div>
+<div class="line"> </div>
+<div class="line">TEST_F(DeviceTest, DeviceConformance) {</div>
+<div class="line">  qdmi::conformance::check_device(session, <a class="code hl_enumvalue" href="constants_8h.html#a3eff3252203fcad146d5896e4466ec09afd3bab5e29afc660e29b2a132246471b">QDMI_PROGRAM_FORMAT_QASM2</a>,</div>
+<div class="line">                                  <span class="stringliteral">&quot;OPENQASM 2.0;\nqreg q[1];\n&quot;</span>);</div>
+<div class="line">}</div>
+<div class="ttc" id="aconstants_8h_html_a3eff3252203fcad146d5896e4466ec09afd3bab5e29afc660e29b2a132246471b"><div class="ttname"><a href="constants_8h.html#a3eff3252203fcad146d5896e4466ec09afd3bab5e29afc660e29b2a132246471b">QDMI_PROGRAM_FORMAT_QASM2</a></div><div class="ttdeci">@ QDMI_PROGRAM_FORMAT_QASM2</div><div class="ttdoc">char* (string) An OpenQASM 2.0 program.</div><div class="ttdef"><b>Definition</b> constants.h:978</div></div>
+</div><!-- fragment --><p>Use a program that your fixture accepts with the default job parameters. The suite copies its bytes and never submits it. Pass the full byte range for a binary format and include the final NUL for a text format. A string literal includes that NUL when passed directly. A fixture without a suitable program, including a read-only fixture, can call <span class="tt">check_device(session)</span>.</p>
+<p>Run <span class="tt">ctest --test-dir build -R DeviceConformance --output-on-failure</span> to select this case. The default <a class="el" href="md_docs_2templates.html" title="Template">device template</a> includes it. Providers can register their executable with a local server wrapper when exercising an installed library.</p>
+<h1 class="doxsection"><a class="anchor" id="what-the-checks-cover"></a>
+What the checks cover</h1>
+<ul>
+<li><b>Sessions and jobs.</b> The suite allocates a second session to check calls before initialization. It checks invalid handles, parameters, repeated initialization, and the initial status, properties and result access of a newly created job. Checks include job retrieval argument errors, reserved selectors, rejection of an empty submission, and shot-count readback when supported.</li>
+<li><b>Program configuration.</b> With a sample, the suite checks support probes, byte ownership, indexed readback, advertised format, and preservation of the configured list after a malformed replacement. Devices that accept two copies also exercise batch indexing and replacement by a single program. These checks run before execution.</li>
+<li><b>Property queries.</b> Each standard device, site and operation property is probed for support. Devices must supply a nonempty name, device version and QDMI library version. Supported properties are read into exact and oversized typed buffers, with and without a returned size. Checks cover short buffers, empty lists, scalar and array sizes, NUL-terminated strings, valid handles and enum values. The harness limits each property to 64 MiB.</li>
+<li><b>Relationships.</b> Checks include unique site indices and complete coordinate triples, coupling pairs, operation loci and zone membership, and canonical units for physical values. The suite also queries duration and fidelity on advertised local site tuples.</li>
+</ul>
+<p>Use stable metadata in the fixture so each retrieval fits its size probe. Optional properties may be unsupported, including on a subset of sites or operations. Keep device-specific expectations for advertised capabilities, exact metadata and calibration values, authentication, transport, job submission, and result decoding in the provider's own tests. </p>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 </div><!-- doc-content -->

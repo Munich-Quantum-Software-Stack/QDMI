@@ -101,7 +101,7 @@
                 <td id="projectalign">
                   <div id="projectname">
                     QDMI<span id="projectnumber"
-                      >&#160;v1.4.0</span
+                      >&#160;v1.4.1-dev</span
                     >
                   </div>
                   <div id="projectbrief">Quantum Device Management Interface</div>
@@ -257,7 +257,7 @@ Diagnose Configuration and Loading Failures</h1>
 Move to a Simulator or External Device</h1>
 <p><a href="https://mqt.readthedocs.io/projects/core/en/latest/qdmi/index.html">MQT Core's QDMI guides</a> cover its runtime installation, local DDSIM execution, C++ and Python APIs, and SDK adapters. The <a href="https://mqt.readthedocs.io/projects/core/en/latest/tutorials/qdmi_execution.html">QDMI execution tutorial</a> walks through device discovery, compilation, submission, and result checks using the bundled DDSIM simulator. Its builtin driver supplies configured devices such as <span class="tt">mqt.ddsim.default</span>; manifest discovery and <span class="tt">builtin_driver</span> helpers are MQT Core conveniences. Follow its <a href="https://mqt.readthedocs.io/projects/core/en/latest/qdmi/configuration.html">configuration guide</a> for library registration and its <a href="https://mqt.readthedocs.io/projects/core/en/latest/qdmi/slurm.html">Slurm guide</a> for scheduler integration.</p>
 <p>For <a href="https://amazon-braket-qdmi-device.readthedocs.io/en/latest/">Amazon Braket</a>, <a href="https://iqm-finland.github.io/QDMI-on-IQM/">IQM</a>, or <a href="https://ibm-qdmi-device.readthedocs.io/en/latest/">IBM</a>, use the device project's installation and configuration guides for catalogues, endpoints, credentials, and deployment. Match the runtime and device versions before submitting work. Installing the standalone QDMI headers is not an additional runtime step when using a packaged application stack.</p>
-<p>For offline device property validation, see <a class="el" href="md_docs_2testing.html" title="Device Query Conformance Tests">Device Query Conformance Tests</a>. </p>
+<p>Device implementers can run the <a class="el" href="md_docs_2testing.html" title="Testing a device implementation">offline conformance checks</a> in their own test suite. </p>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 </div><!-- doc-content -->

@@ -101,7 +101,7 @@
                 <td id="projectalign">
                   <div id="projectname">
                     QDMI<span id="projectnumber"
-                      >&#160;v1.4.0</span
+                      >&#160;v1.4.1-dev</span
                     >
                   </div>
                   <div id="projectbrief">Quantum Device Management Interface</div>
@@ -208,7 +208,7 @@ Creating a new Project</h1>
 </div><!-- fragment --><p>After this step you can directly start implementing your device in C++. Example implementations are provided in the <span class="tt">examples/</span> directory. See <a class="el" href="md_docs_2examples.html" title="Examples">Examples</a> for more information.</p>
 <h1 class="doxsection"><a class="anchor" id="template-configure"></a>
 Configuring the Template</h1>
-<p>Generated projects request the QDMI release selected by <span class="tt">QDMI_VERSION</span> in <span class="tt">cmake/ExternalDependencies.cmake</span>; <span class="tt">QDMI_REV</span> defaults to the matching release tag. See the <a class="el" href="md_docs_2installation.html" title="Using QDMI with CMake">installation guide</a> for version compatibility. To use a different tag or commit, override <span class="tt">QDMI_REV</span> when configuring and keep <span class="tt">QDMI_VERSION</span> consistent with the selected interface.</p>
+<p>A project generated from a Git checkout pins <span class="tt">QDMI_REV</span> to the generating commit. A release archive uses the corresponding version tag. To select a different QDMI revision, set <span class="tt">QDMI_REV</span> and its compatible <span class="tt">QDMI_VERSION</span> in <span class="tt">cmake/ExternalDependencies.cmake</span>. Native tests require a revision that provides the <a class="el" href="md_docs_2testing.html" title="Testing a device implementation">device conformance checks</a>.</p>
 <p>The generated project assigns the default stable ID <span class="tt">prefix.default</span> to its device implementation. Set the project-specific <span class="tt">prefix_QDMI_DEVICE_ID</span> CMake cache variable to change it. The device reports that default through <span class="tt"><a class="el" href="constants_8h.html#ad251d8ae8fbbe9a5c7a10d66b243d526a075556271172ec5539c14df12a050f05" title="char* (string) The stable client-visible device identifier.">QDMI_DEVICE_PROPERTY_ID</a></span>; a driver can override it for each configured device.</p>
 <p>The device target calls <span class="tt">configure_qdmi_device_target</span> to export its default stable ID and symbol prefix as <span class="tt">QDMI_DEVICE_ID</span> and <span class="tt">QDMI_DEVICE_PREFIX</span>. Consumers use this metadata to discover the device without loading its library or linking the device to the consuming library.</p>
 <p>The device target also calls <span class="tt">configure_qdmi_exports</span> to restrict shared-library exports to the prefixed device interface on ELF and Apple systems. See <a class="el" href="md_docs_2installation.html#installation-exports" title="Control Shared-Library Exports">export control</a> for additional public symbols and platform behavior.</p>

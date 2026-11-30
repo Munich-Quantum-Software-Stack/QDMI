@@ -15,7 +15,6 @@ var searchData=
   ['quantum_20program_12',['Does installing QDMI let me run a quantum program?',['../md_docs_2faq.html#does-installing-qdmi-let-me-run-a-quantum-program',1,'']]],
   ['queries_20catalogues_20and_20stable_20ids_13',['Queries, Catalogues, and Stable IDs',['../md_docs_2rationale.html#queries-catalogues-and-stable-ids',1,'']]],
   ['query_20and_20timeout_20breaking_20change_14',['Job Property Query and Timeout (Breaking Change)',['../md_UPGRADING.html#job-property-query-and-timeout-breaking-change',1,'']]],
-  ['query_20conformance_20tests_15',['Device Query Conformance Tests',['../md_docs_2testing.html',1,'']]],
-  ['query_20functions_20non_20breaking_16',['New Job Property Query Functions (Non-Breaking)',['../md_UPGRADING.html#new-job-property-query-functions-non-breaking',1,'']]],
-  ['queue_20properties_17',['Optional queue properties',['../md_UPGRADING.html#optional-queue-properties',1,'']]]
+  ['query_20functions_20non_20breaking_15',['New Job Property Query Functions (Non-Breaking)',['../md_UPGRADING.html#new-job-property-query-functions-non-breaking',1,'']]],
+  ['queue_20properties_16',['Optional queue properties',['../md_UPGRADING.html#optional-queue-properties',1,'']]]
 ];

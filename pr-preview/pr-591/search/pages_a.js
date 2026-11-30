@@ -14,14 +14,13 @@ var searchData=
   ['every_20device_20support_20the_20same_20programs_20and_20results_11',['Does every device support the same programs and results?',['../md_docs_2faq.html#does-every-device-support-the-same-programs-and-results',1,'']]],
   ['example_12',['Migration Example',['../md_UPGRADING.html#migration-example',1,'']]],
   ['examples_13',['Examples',['../md_docs_2getting__started.html#getting-started-build',1,'Build the Local Examples'],['../md_docs_2examples.html',1,'Examples']]],
-  ['exclusions_20and_20specification_20follow_20up_14',['Exclusions and Specification Follow-up',['../md_docs_2testing.html#exclusions-and-specification-follow-up',1,'']]],
-  ['execution_15',['From Interface to Execution',['../index.html#from-interface-to-execution',1,'']]],
-  ['existing_20artwork_20sources_16',['Existing Artwork Sources',['../md_docs_2__static_2logos_2SOURCES.html#existing-artwork-sources',1,'']]],
-  ['existing_20jobs_20by_20id_17',['Retrieving existing jobs by ID',['../md_UPGRADING.html#retrieving-existing-jobs-by-id',1,'']]],
-  ['exported_20from_20device_20targets_18',['Stable device IDs and symbol prefixes exported from device targets',['../md_UPGRADING.html#stable-device-ids-and-symbol-prefixes-exported-from-device-targets',1,'']]],
-  ['exported_20symbols_20of_20device_20implementations_19',['New header for managing exported symbols of device implementations',['../md_UPGRADING.html#new-header-for-managing-exported-symbols-of-device-implementations',1,'']]],
-  ['exports_20',['Control Shared-Library Exports',['../md_docs_2installation.html#installation-exports',1,'']]],
-  ['exports_21',['Why restrict shared-library exports?',['../md_docs_2rationale.html#rationale-exports',1,'']]],
-  ['external_20device_22',['Move to a Simulator or External Device',['../md_docs_2getting__started.html#getting-started-runtime',1,'']]],
-  ['extractive_20contributions_23',['Extractive Contributions',['../md_docs_2ai__usage.html#extractive-contributions',1,'']]]
+  ['execution_14',['From Interface to Execution',['../index.html#from-interface-to-execution',1,'']]],
+  ['existing_20artwork_20sources_15',['Existing Artwork Sources',['../md_docs_2__static_2logos_2SOURCES.html#existing-artwork-sources',1,'']]],
+  ['existing_20jobs_20by_20id_16',['Retrieving existing jobs by ID',['../md_UPGRADING.html#retrieving-existing-jobs-by-id',1,'']]],
+  ['exported_20from_20device_20targets_17',['Stable device IDs and symbol prefixes exported from device targets',['../md_UPGRADING.html#stable-device-ids-and-symbol-prefixes-exported-from-device-targets',1,'']]],
+  ['exported_20symbols_20of_20device_20implementations_18',['New header for managing exported symbols of device implementations',['../md_UPGRADING.html#new-header-for-managing-exported-symbols-of-device-implementations',1,'']]],
+  ['exports_19',['Control Shared-Library Exports',['../md_docs_2installation.html#installation-exports',1,'']]],
+  ['exports_20',['Why restrict shared-library exports?',['../md_docs_2rationale.html#rationale-exports',1,'']]],
+  ['external_20device_21',['Move to a Simulator or External Device',['../md_docs_2getting__started.html#getting-started-runtime',1,'']]],
+  ['extractive_20contributions_22',['Extractive Contributions',['../md_docs_2ai__usage.html#extractive-contributions',1,'']]]
 ];

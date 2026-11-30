@@ -293,8 +293,7 @@ var searchData=
   ['quantum_20program_290',['Does installing QDMI let me run a quantum program?',['../md_docs_2faq.html#does-installing-qdmi-let-me-run-a-quantum-program',1,'']]],
   ['queries_20catalogues_20and_20stable_20ids_291',['Queries, Catalogues, and Stable IDs',['../md_docs_2rationale.html#queries-catalogues-and-stable-ids',1,'']]],
   ['query_20and_20timeout_20breaking_20change_292',['Job Property Query and Timeout (Breaking Change)',['../md_UPGRADING.html#job-property-query-and-timeout-breaking-change',1,'']]],
-  ['query_20conformance_20tests_293',['Device Query Conformance Tests',['../md_docs_2testing.html',1,'']]],
-  ['query_20functions_20non_20breaking_294',['New Job Property Query Functions (Non-Breaking)',['../md_UPGRADING.html#new-job-property-query-functions-non-breaking',1,'']]],
-  ['query_20interface_295',['Query Interface',['../group__client__query__interface.html',1,'QDMI Client Query Interface'],['../group__device__query__interface.html',1,'QDMI Device Query Interface']]],
-  ['queue_20properties_296',['Optional queue properties',['../md_UPGRADING.html#optional-queue-properties',1,'']]]
+  ['query_20functions_20non_20breaking_293',['New Job Property Query Functions (Non-Breaking)',['../md_UPGRADING.html#new-job-property-query-functions-non-breaking',1,'']]],
+  ['query_20interface_294',['Query Interface',['../group__client__query__interface.html',1,'QDMI Client Query Interface'],['../group__device__query__interface.html',1,'QDMI Device Query Interface']]],
+  ['queue_20properties_295',['Optional queue properties',['../md_UPGRADING.html#optional-queue-properties',1,'']]]
 ];
