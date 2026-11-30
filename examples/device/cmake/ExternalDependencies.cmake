@@ -16,24 +16,18 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 include(FetchContent)
-include(CMakeDependentOption)
 set(FETCH_PACKAGES "")
 
-if(TARGET qdmi::qdmi)
-  message(STATUS "[qdmi][template] QDMI is already available.")
-else()
-  message(STATUS "[qdmi][template] QDMI will be included via FetchContent")
-  # cmake-format: off
-  set(QDMI_VERSION 1.4.1
-          CACHE STRING "QDMI version")
-  set(QDMI_REV "v${QDMI_VERSION}"
-          CACHE STRING "QDMI identifier (tag, branch or commit hash)")
-  set(QDMI_REPO_OWNER "Munich-Quantum-Software-Stack"
-          CACHE STRING "QDMI repository owner (change when using a fork)")
-  set(QDMI_INSTALL
-      OFF
-      CACHE BOOL "Generate installation instructions for QDMI")
-  # cmake-format: on
+if(NOT TARGET qdmi::qdmi)
+  set(QDMI_VERSION
+      1.4.1
+      CACHE STRING "QDMI version")
+  set(QDMI_REV
+      "v${QDMI_VERSION}"
+      CACHE STRING "QDMI identifier (tag, branch or commit hash)")
+  set(QDMI_REPO_OWNER
+      "Munich-Quantum-Software-Stack"
+      CACHE STRING "QDMI repository owner (change when using a fork)")
   # The example can also be configured directly from a QDMI checkout.
   if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/../../../cmake/conformance"
      AND NOT DEFINED FETCHCONTENT_SOURCE_DIR_QDMI
@@ -45,32 +39,26 @@ else()
     qdmi
     GIT_REPOSITORY https://github.com/${QDMI_REPO_OWNER}/qdmi.git
     GIT_TAG ${QDMI_REV}
-    FIND_PACKAGE_ARGS ${QDMI_VERSION})
+    SYSTEM EXCLUDE_FROM_ALL)
   list(APPEND FETCH_PACKAGES qdmi)
-  message(
-    STATUS "[qdmi][template] QDMI will be included via FetchContent - done")
 endif()
 
 if(BUILD_CXX_QDMI_TESTS)
-  set(gtest_force_shared_crt
-      ON
-      CACHE BOOL "" FORCE)
   set(GTEST_VERSION
       1.18.0
       CACHE STRING "Google Test version")
-  set(GTEST_URL
-      https://github.com/google/googletest/archive/refs/tags/v${GTEST_VERSION}.tar.gz
-  )
-  FetchContent_Declare(googletest URL ${GTEST_URL} FIND_PACKAGE_ARGS
-                                      ${GTEST_VERSION} NAMES GTest)
+  FetchContent_Declare(
+    googletest
+    SYSTEM EXCLUDE_FROM_ALL
+    URL https://github.com/google/googletest/archive/refs/tags/v${GTEST_VERSION}.tar.gz
+        FIND_PACKAGE_ARGS
+        ${GTEST_VERSION}
+        NAMES
+        GTest)
   list(APPEND FETCH_PACKAGES googletest)
 endif()
 
 if(BUILD_CXX_QDMI_DOCS)
-  set(CMAKE_POLICY_DEFAULT_CMP0116
-      NEW
-      CACHE STRING
-            "Set the default CMP0116 policy to NEW for documentation builds")
   set(MIN_DOXYGEN_VERSION
       1.18.0
       CACHE STRING "Minimum required Doxygen version")
@@ -81,7 +69,7 @@ if(BUILD_CXX_QDMI_DOCS)
     Doxygen
     GIT_REPOSITORY https://github.com/doxygen/doxygen.git
     GIT_TAG ${DOXYGEN_REV}
-    FIND_PACKAGE_ARGS ${MIN_DOXYGEN_VERSION})
+    SYSTEM EXCLUDE_FROM_ALL FIND_PACKAGE_ARGS ${MIN_DOXYGEN_VERSION})
   list(APPEND FETCH_PACKAGES Doxygen)
 
   set(DOXYGEN_AWESOME_VERSION
@@ -94,7 +82,7 @@ if(BUILD_CXX_QDMI_DOCS)
     doxygen-awesome-css
     GIT_REPOSITORY https://github.com/jothepro/doxygen-awesome-css.git
     GIT_TAG ${DOXYGEN_AWESOME_REV}
-    FIND_PACKAGE_ARGS ${DOXYGEN_AWESOME_VERSION})
+    EXCLUDE_FROM_ALL FIND_PACKAGE_ARGS ${DOXYGEN_AWESOME_VERSION})
   list(APPEND FETCH_PACKAGES doxygen-awesome-css)
 endif()
 

@@ -45,9 +45,7 @@ without a suitable program, including a read-only fixture, can call
 `check_device(session)`.
 
 Run `ctest --test-dir build -R DeviceConformance --output-on-failure` to select
-this case. The default [device template](templates.md) includes it. Providers
-can register their executable with a local server wrapper when exercising an
-installed library.
+this case. The default [device template](templates.md) includes it.
 
 ## What the checks cover
 

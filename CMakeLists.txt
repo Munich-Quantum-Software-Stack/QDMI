@@ -16,7 +16,7 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 # set required cmake version
-cmake_minimum_required(VERSION 3.24...4.4)
+cmake_minimum_required(VERSION 3.28...4.5)
 project(
   qdmi
   LANGUAGES C CXX
@@ -26,11 +26,10 @@ project(
 set(PROJECT_VERSION_PRERELEASE "-dev")
 set(PROJECT_VERSION_FULL "${PROJECT_VERSION}${PROJECT_VERSION_PRERELEASE}")
 
-# enable organization of targets into folders
-set_property(GLOBAL PROPERTY USE_FOLDERS ON)
-
 # Set a default build type if none was specified
-if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+if(PROJECT_IS_TOP_LEVEL
+   AND NOT CMAKE_BUILD_TYPE
+   AND NOT CMAKE_CONFIGURATION_TYPES)
   message(STATUS "Setting build type to 'Release' as none was specified.")
   set(CMAKE_BUILD_TYPE
       Release
@@ -38,13 +37,6 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   # Set the possible values of build type for cmake-gui, ccmake
   set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS "Debug" "Release"
                                                "MinSizeRel" "RelWithDebInfo")
-endif()
-
-# check if this is the master project or used via add_subdirectory
-if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
-  set(QDMI_MASTER_PROJECT ON)
-else()
-  set(QDMI_MASTER_PROJECT OFF)
 endif()
 
 option(
@@ -55,20 +47,19 @@ option(
 include(CMakeDependentOption)
 cmake_dependent_option(
   INSTALL_QDMI "Generate installation instructions for QDMI"
-  ${QDMI_MASTER_PROJECT} "NOT USE_INSTALLED_QDMI" OFF)
+  ${PROJECT_IS_TOP_LEVEL} "NOT USE_INSTALLED_QDMI" OFF)
 option(BUILD_QDMI_TESTS "Also build tests for the QDMI project"
-       ${QDMI_MASTER_PROJECT})
+       ${PROJECT_IS_TOP_LEVEL})
 option(BUILD_QDMI_EXAMPLES "Also build examples for the QDMI project"
-       ${QDMI_MASTER_PROJECT})
+       ${PROJECT_IS_TOP_LEVEL})
 option(BUILD_QDMI_DOCS "Also build documentation for the QDMI project" OFF)
 option(BUILD_QDMI_TEMPLATES "Also build templates for the QDMI project"
-       ${QDMI_MASTER_PROJECT})
+       ${PROJECT_IS_TOP_LEVEL})
 
-# Generate compile_commands.json to make it easier to work with clang-based
-# tools
-set(CMAKE_EXPORT_COMPILE_COMMANDS
-    ON
-    CACHE BOOL "Export compile commands" FORCE)
+if(PROJECT_IS_TOP_LEVEL AND "${CMAKE_EXPORT_COMPILE_COMMANDS}" STREQUAL "")
+  set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+endif()
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 
 # Require C standard
 set(CMAKE_C_STANDARD 11)

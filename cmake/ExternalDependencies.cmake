@@ -16,14 +16,9 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 include(FetchContent)
-include(CMakeDependentOption)
 set(FETCH_PACKAGES "")
 
 if(BUILD_QDMI_DOCS)
-  set(CMAKE_POLICY_DEFAULT_CMP0116
-      NEW
-      CACHE STRING
-            "Set the default CMP0116 policy to NEW for documentation builds")
   set(DOXYGEN_VERSION
       1.18.0
       CACHE STRING "Doxygen version")
@@ -34,7 +29,7 @@ if(BUILD_QDMI_DOCS)
     Doxygen
     GIT_REPOSITORY https://github.com/doxygen/doxygen.git
     GIT_TAG ${DOXYGEN_REV}
-    FIND_PACKAGE_ARGS ${DOXYGEN_VERSION})
+    SYSTEM EXCLUDE_FROM_ALL FIND_PACKAGE_ARGS ${DOXYGEN_VERSION})
   list(APPEND FETCH_PACKAGES Doxygen)
 
   set(DOXYGEN_AWESOME_VERSION
@@ -47,25 +42,22 @@ if(BUILD_QDMI_DOCS)
     doxygen-awesome-css
     GIT_REPOSITORY https://github.com/jothepro/doxygen-awesome-css.git
     GIT_TAG ${DOXYGEN_AWESOME_REV}
-    FIND_PACKAGE_ARGS ${DOXYGEN_AWESOME_VERSION})
+    EXCLUDE_FROM_ALL FIND_PACKAGE_ARGS ${DOXYGEN_AWESOME_VERSION})
   list(APPEND FETCH_PACKAGES doxygen-awesome-css)
 endif()
 
 if(BUILD_QDMI_TESTS)
-  set(gtest_force_shared_crt
-      ON
-      CACHE BOOL "" FORCE)
   set(GTEST_VERSION
       1.18.0
       CACHE STRING "Google Test version")
-  set(GTEST_URL
-      https://github.com/google/googletest/archive/refs/tags/v${GTEST_VERSION}.tar.gz
-  )
-  set(INSTALL_GTEST
-      OFF
-      CACHE BOOL "Disable GoogleTest installation")
-  FetchContent_Declare(googletest URL ${GTEST_URL} FIND_PACKAGE_ARGS
-                                      ${GTEST_VERSION} NAMES GTest)
+  FetchContent_Declare(
+    googletest
+    SYSTEM EXCLUDE_FROM_ALL
+    URL https://github.com/google/googletest/archive/refs/tags/v${GTEST_VERSION}.tar.gz
+        FIND_PACKAGE_ARGS
+        ${GTEST_VERSION}
+        NAMES
+        GTest)
   list(APPEND FETCH_PACKAGES googletest)
 endif()
 

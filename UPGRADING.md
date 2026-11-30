@@ -11,6 +11,11 @@ releases, please refer to the
 
 ## [Unreleased]
 
+### CMake 3.28
+
+Building QDMI, the example device, or a generated device project requires CMake
+3.28 or newer. Update your build environment before configuring.
+
 ### Canonical length and duration unit strings
 
 `QDMI_DEVICE_PROPERTY_LENGTHUNIT` and `QDMI_DEVICE_PROPERTY_DURATIONUNIT` now

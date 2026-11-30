@@ -21,6 +21,10 @@ clients compiled against a different minor or major version.
 
 ### Changed
 
+- 🔧 Require CMake 3.28 for QDMI and device projects generated from its
+  template. Support CMake policies through 4.5 ([#591]) ([\@marcelwa],
+  [\@denialhaag], [\@burgholzer]).
+
 - 📝 Define canonical ASCII symbols for length and duration units, and clarify
   how their prefixes combine with scale factors ([#593]) ([\@marcelwa]).
 

@@ -17,9 +17,11 @@
  * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
  */
 
+#include "PropertyQuery.hpp"
 #include "example_fomac.hpp"
 #include "example_tool.hpp"
 #include "qdmi/client.h"
+#include "qdmi/constants.h"
 #include "utils/test_impl.hpp"
 
 #include <algorithm>
@@ -33,6 +35,7 @@
 #include <fstream>
 #include <functional>
 #include <gmock/gmock.h>
+#include <gtest/gtest-spi.h>
 #include <gtest/gtest.h>
 #include <random>
 #include <sstream>
@@ -42,6 +45,7 @@ extern "C" {
 #include <string>
 #include <string_view>
 #include <tuple>
+#include <type_traits>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -68,6 +72,54 @@ struct Pair_hash {
   }
 };
 } // namespace
+
+// A conforming example only exercises the reader's success paths. Feed the
+// same reader malformed bytes so it has to diagnose them before a typed load.
+TEST(QDMIConformanceTest, RejectsMalformedPropertyResults) {
+  using qdmi::conformance::detail::Properties;
+  for (const bool oversized : {false, true}) {
+    const auto malformed = [oversized](size_t bytes, bool overrun = false) {
+      const auto query = [=](int, size_t capacity, void *out,
+                             size_t *size_ret) {
+        if (out != nullptr && capacity < bytes) {
+          return QDMI_ERROR_INVALIDARGUMENT;
+        }
+        if (size_ret != nullptr) {
+          *size_ret = bytes;
+        }
+        if (out != nullptr) {
+          std::memset(out, 0x42, overrun ? capacity + 1 : bytes);
+        }
+        return QDMI_SUCCESS;
+      };
+      return Properties{
+          .query = query,
+          .check_null = [](int) {},
+          .variant = {.oversized = oversized, .return_size = true}};
+    };
+    const auto reader = malformed(sizeof(QDMI_Device_Status));
+    EXPECT_NONFATAL_FAILURE((void)reader.read<QDMI_Device_Status>(0),
+                            "invalid device status");
+    EXPECT_NONFATAL_FAILURE((void)reader.read_array<char>(0),
+                            "terminating NUL");
+    if constexpr (std::has_unique_object_representations_v<bool>) {
+      EXPECT_NONFATAL_FAILURE((void)malformed(sizeof(bool)).read<bool>(0),
+                              "invalid bool representation");
+    }
+    EXPECT_EQ(malformed(0).read_array<size_t>(0), std::vector<size_t>{});
+    for (const size_t bytes : {size_t{0}, sizeof(size_t)}) {
+      EXPECT_NONFATAL_FAILURE(
+          (void)malformed(bytes, true).read_array<size_t>(0),
+          "past its destination");
+    }
+  }
+  const Properties missing_size{
+      .query = [](int, size_t, void *, size_t *) { return QDMI_SUCCESS; },
+      .check_null = [](int) {},
+      .variant = {.oversized = false, .return_size = true}};
+  EXPECT_NONFATAL_FAILURE((void)missing_size.read<size_t>(0),
+                          "invalid payload size");
+}
 
 TEST(QDMIDriverLoadingTest, LazyInitializationIsTransactionalAndRetryable) {
   EXPECT_EQ(QDMI_driver_get_client_abi_version(), QDMI_CLIENT_ABI_VERSION);

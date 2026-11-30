@@ -34,7 +34,7 @@ The template requires a few standard development tools:
 - **C++ Compiler**: Supporting C++20 (GCC 10+, Clang 10+, or MSVC 19.29+).
 - **C Compiler**: Supporting C11 (this requirement is covered by the recommended
   options above).
-- **CMake**: Version 3.24 or higher.
+- **CMake**: Version 3.28 or higher.
 - **Python**: Version 3.11 or higher (we recommend using
   [uv](https://docs.astral.sh/uv/) for fast Python installations).
 
@@ -644,10 +644,9 @@ Congratulations on building your first QDMI device. You've implemented:
 
 ### Configuring the Template
 
-Generated projects pin QDMI to the release selected by `QDMI_VERSION` in
-`cmake/ExternalDependencies.cmake`. The `QDMI_REV` cache variable defaults to
-the matching release tag. Override it when configuring if you need another tag
-or commit, and keep `QDMI_VERSION` consistent with that interface.
+Projects generated from a Git checkout use the QDMI commit that generated them.
+Projects generated from a release archive use the matching release tag. Set
+`QDMI_REV` when configuring to build against another tag or commit.
 
 ### Troubleshooting Fetch Failures
 

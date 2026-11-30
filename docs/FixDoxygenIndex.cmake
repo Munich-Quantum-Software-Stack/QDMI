@@ -15,7 +15,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-cmake_minimum_required(VERSION 3.24)
+cmake_minimum_required(VERSION 3.28...4.5)
 
 # Doxygen 1.18 emits letter links without targets on short member indexes.
 # Remove this workaround when Doxygen generates those targets consistently.

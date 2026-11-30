@@ -46,7 +46,7 @@ add_test(NAME DeviceConformance
 # ------------------------------------------------------------------------------
 
 # create an executable in which the tests will be stored
-add_executable(qdmi_test test_conformance.cpp test_qdmi.cpp)
+add_executable(qdmi_test test_qdmi.cpp)
 target_include_directories(qdmi_test
                            PRIVATE "${PROJECT_SOURCE_DIR}/cmake/conformance")
 

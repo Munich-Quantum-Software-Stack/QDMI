@@ -23,7 +23,7 @@
 # QDMI_TEMPLATE_FORCE: ON/OFF, allow overwriting conflicting files -
 # QDMI_TEMPLATE_CLEAN: ON/OFF, remove the entire output dir before generating
 
-cmake_minimum_required(VERSION 3.24)
+cmake_minimum_required(VERSION 3.28...4.5)
 
 foreach(var IN ITEMS QDMI_TEMPLATE_SOURCE_DIR QDMI_TEMPLATE_OUTPUT_DIR
                      QDMI_TEMPLATE_PREFIX)

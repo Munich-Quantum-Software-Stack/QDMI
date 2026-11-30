@@ -15,7 +15,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-cmake_minimum_required(VERSION 3.24...4.4)
+cmake_minimum_required(VERSION 3.28...4.5)
 
 project(
   my-qdmi-device
@@ -23,7 +23,9 @@ project(
   VERSION 0.1.0
   DESCRIPTION "MY QDMI Device Implementation")
 
-if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+if(PROJECT_IS_TOP_LEVEL
+   AND NOT CMAKE_BUILD_TYPE
+   AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE
       Release
       CACHE STRING "Choose the type of build." FORCE)
@@ -37,18 +39,15 @@ option(USE_INSTALLED_MY_QDMI_DEVICE
        "Use an installed version of the MY QDMI Device to build tests" OFF)
 
 if(USE_INSTALLED_MY_QDMI_DEVICE)
-  find_package(my-qdmi-device REQUIRED ${PROJECT_VERSION})
+  find_package(my-qdmi-device ${PROJECT_VERSION} CONFIG REQUIRED)
 endif()
 
-# Generate compile_commands.json to make it easier to work with clang based
-# tools
-set(CMAKE_EXPORT_COMPILE_COMMANDS
-    ON
-    CACHE BOOL "Export compile commands" FORCE)
+if(PROJECT_IS_TOP_LEVEL AND "${CMAKE_EXPORT_COMPILE_COMMANDS}" STREQUAL "")
+  set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+endif()
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 
-set(CMAKE_VERIFY_INTERFACE_HEADER_SETS
-    ON
-    CACHE BOOL "Verify interface header sets" FORCE)
+set(CMAKE_VERIFY_INTERFACE_HEADER_SETS ON)
 
 set(QDMI_PREFIX "MY")
 set(MY_QDMI_DEVICE_ID
