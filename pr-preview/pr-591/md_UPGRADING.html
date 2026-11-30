@@ -194,6 +194,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_UPGRADING.h
 <p><a class="anchor" id="upgrading-unreleased"></a></p>
 <h1 class="doxsection"><a class="anchor" id="unreleased-1"></a>
 <a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/compare/v1.4.0...HEAD">Unreleased</a></h1>
+<h2 class="doxsection"><a class="anchor" id="cmake-328"></a>
+CMake 3.28</h2>
+<p>Building QDMI, the example device, or a generated device project requires CMake 3.28 or newer. Update your build environment before configuring.</p>
 <h2 class="doxsection"><a class="anchor" id="canonical-length-and-duration-unit-strings"></a>
 Canonical length and duration unit strings</h2>
 <p><span class="tt"><a class="el" href="constants_8h.html#ad251d8ae8fbbe9a5c7a10d66b243d526a3a25e71a82af0c1ef7343dd602a3921e" title="char* (string) The length unit reported by the device.">QDMI_DEVICE_PROPERTY_LENGTHUNIT</a></span> and <span class="tt"><a class="el" href="constants_8h.html#ad251d8ae8fbbe9a5c7a10d66b243d526a9302820728da104e22ff1c3acb1f1ec8" title="char* (string) The duration unit reported by the device.">QDMI_DEVICE_PROPERTY_DURATIONUNIT</a></span> now explicitly require the case-sensitive ASCII symbols listed in their API documentation. Each list covers the base unit (<span class="tt">m</span> or <span class="tt">s</span>) and every SI prefix, using <span class="tt">u</span> for micro. Devices returning full names, Unicode micro prefixes, or other aliases must return the corresponding listed symbol instead. Existing outputs such as <span class="tt">mm</span>, <span class="tt">um</span>, <span class="tt">nm</span>, <span class="tt">ms</span>, <span class="tt">us</span>, and <span class="tt">ns</span> remain valid.</p>
