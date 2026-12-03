@@ -14,16 +14,28 @@ clients compiled against a different minor or major version.
 
 ### Added
 
+- 🧪 Provide reusable offline device conformance checks for session, property
+  query, and job interfaces, including ownership and indexed retrieval of a
+  fixture-supplied program. Use the checks in the C++ example and device
+  template ([#591]) ([\@marcelwa], [\@denialhaag], [\@burgholzer]).
+
 - ✨ Add optional per-job simulator seeds with readback and reproducible program
   batches ([#618]) ([\@burgholzer])
 
 ### Changed
+
+- 🔧 Require CMake 3.28 for QDMI and device projects generated from its
+  template. Support CMake policies through 4.5 ([#591]) ([\@marcelwa],
+  [\@denialhaag], [\@burgholzer]).
 
 - 📝 Define canonical ASCII symbols for length and duration units, and clarify
   how their prefixes combine with scale factors ([#593]) ([\@marcelwa])
 
 ### Fixed
 
+- 🐛 Return `QDMI_ERROR_BADSTATE` when initializing an already initialized C++
+  example device session ([#591]) ([\@marcelwa], [\@denialhaag],
+  [\@burgholzer]).
 - 🐛 Export the `VERSION` property of the installed `qdmi::qdmi` CMake target
   ([#616]) ([\@burgholzer])
 
@@ -315,6 +327,7 @@ for previous changelogs._
 
 [#618]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/618
 [#616]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/616
+[#591]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/591
 [#593]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/593
 [#576]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/576
 [#575]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/575

@@ -196,7 +196,7 @@ perfect. We will guide you through the process.
 ### Working on Source Code {#working-on-source-code}
 
 Building the project requires a C compiler supporting _C11_ and a minimum CMake
-version of _3.24_. The example devices and the tests require a C++ compiler
+version of _3.28_. The example devices and tests require a C++ compiler
 supporting _C++20_.
 
 #### Configure and Build {#configure-and-build}

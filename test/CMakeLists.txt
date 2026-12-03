@@ -37,12 +37,18 @@ enable_language(CXX)
 
 add_subdirectory(utils)
 
+add_test(NAME DeviceConformance
+         COMMAND cxx-qdmi-device-test
+                 --gtest_filter=QDMIImplementationTest.DeviceConformance)
+
 # ------------------------------------------------------------------------------
 # Functional Tests
 # ------------------------------------------------------------------------------
 
 # create an executable in which the tests will be stored
 add_executable(qdmi_test test_qdmi.cpp)
+target_include_directories(qdmi_test
+                           PRIVATE "${PROJECT_SOURCE_DIR}/cmake/conformance")
 
 # link the Google test infrastructure to the test executable.
 target_link_libraries(

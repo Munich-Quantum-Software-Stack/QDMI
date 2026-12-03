@@ -18,7 +18,7 @@ implement the interface version you use; see the
 
 ## Build the Local Examples {#getting-started-build}
 
-You need Git, CMake 3.24 or newer, and C11 and C++20 compilers. Configuration
+You need Git, CMake 3.28 or newer, and C11 and C++20 compilers. Configuration
 fetches GoogleTest and initially needs network access. From a new checkout:
 
 ```sh
@@ -149,3 +149,6 @@ project's installation and configuration guides for catalogues, endpoints,
 credentials, and deployment. Match the runtime and device versions before
 submitting work. Installing the standalone QDMI headers is not an additional
 runtime step when using a packaged application stack.
+
+Device implementers can run the [offline conformance checks](testing.md) in
+their own test suite.

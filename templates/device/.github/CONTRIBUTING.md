@@ -151,7 +151,7 @@ iterate with reviewer feedback.
 ### Working on Source Code {#working-on-source-code}
 
 Building this project requires a C++ compiler supporting _C++20_ and CMake
-_3.24_ or newer.
+_3.28_ or newer.
 
 #### Configure and Build {#configure-and-build}
 

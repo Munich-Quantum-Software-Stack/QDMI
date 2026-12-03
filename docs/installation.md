@@ -19,7 +19,7 @@ accepts compatible patch releases within the requested minor version; use
 
 ## Install the Interface
 
-The source configuration requires CMake 3.24 or newer and both C and C++
+The source configuration requires CMake 3.28 or newer and both C and C++
 compilers. The interface itself is header-only: no QDMI binary needs to be
 compiled for this installation. Disable tests, examples, templates, and
 documentation to avoid building optional targets and downloading their

@@ -1,0 +1,642 @@
+/*
+ * Copyright (c) 2024 - 2026 QDMI Maintainers
+ * All rights reserved.
+ *
+ * Licensed under the Apache License v2.0 with LLVM Exceptions (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * https://llvm.org/LICENSE.txt
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+ * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+ * License for the specific language governing permissions and limitations under
+ * the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#include "PropertyQuery.hpp"
+#include "@lower@_qdmi/conformance.hpp"
+#include "@lower@_qdmi/device.h"
+#include "qdmi/constants.h"
+
+#include <algorithm>
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <gtest/gtest.h>
+#include <memory>
+#include <optional>
+#include <set>
+#include <span>
+#include <string_view>
+#include <type_traits>
+#include <unordered_map>
+#include <unordered_set>
+#include <vector>
+
+namespace {
+using Session = @prefix@_QDMI_Device_Session;
+using Site = @prefix@_QDMI_Site;
+using Operation = @prefix@_QDMI_Operation;
+using Job = @prefix@_QDMI_Device_Job;
+using qdmi::conformance::detail::Buffer_variant;
+using qdmi::conformance::detail::Properties;
+
+constexpr auto DEVICE_QUERY = @prefix@_QDMI_device_session_query_device_property;
+constexpr auto SITE_QUERY = @prefix@_QDMI_device_session_query_site_property;
+constexpr auto OPERATION_QUERY =
+    @prefix@_QDMI_device_session_query_operation_property;
+
+constexpr auto BUFFER_VARIANTS = std::to_array<Buffer_variant>({
+    {.oversized = false, .return_size = false},
+    {.oversized = false, .return_size = true},
+    {.oversized = true, .return_size = false},
+    {.oversized = true, .return_size = true},
+});
+constexpr auto SET_PROGRAMS = @prefix@_QDMI_device_job_set_programs;
+constexpr auto JOB_QUERY = @prefix@_QDMI_device_job_query_property;
+constexpr auto GET_PROGRAM = @prefix@_QDMI_device_job_get_program;
+constexpr auto RETRIEVE = @prefix@_QDMI_device_session_retrieve_device_job_by_id;
+
+void Check_session(Session session) {
+  EXPECT_EQ(@prefix@_QDMI_device_session_alloc(nullptr), QDMI_ERROR_INVALIDARGUMENT);
+  EXPECT_EQ(@prefix@_QDMI_device_session_init(nullptr), QDMI_ERROR_INVALIDARGUMENT);
+  EXPECT_EQ(@prefix@_QDMI_device_session_init(session), QDMI_ERROR_BADSTATE);
+  Session fresh = nullptr;
+  ASSERT_EQ(@prefix@_QDMI_device_session_alloc(&fresh), QDMI_SUCCESS);
+  ASSERT_NE(fresh, nullptr);
+  const std::unique_ptr<std::remove_pointer_t<Session>,
+                        decltype(&@prefix@_QDMI_device_session_free)>
+      owner(fresh, @prefix@_QDMI_device_session_free);
+  EXPECT_EQ(@prefix@_QDMI_device_session_set_parameter(
+                fresh, QDMI_DEVICE_SESSION_PARAMETER_MAX, 0, nullptr),
+            QDMI_ERROR_INVALIDARGUMENT);
+  for (int i = 0; i < QDMI_DEVICE_SESSION_PARAMETER_MAX; ++i) {
+    SCOPED_TRACE(i);
+    const auto prop = static_cast<QDMI_Device_Session_Parameter>(i);
+    const auto support =
+        @prefix@_QDMI_device_session_set_parameter(fresh, prop, 0, nullptr);
+    EXPECT_EQ(@prefix@_QDMI_device_session_set_parameter(fresh, prop, 1, nullptr),
+              support);
+    if (support == QDMI_ERROR_NOTSUPPORTED) {
+      continue;
+    }
+    EXPECT_EQ(support, QDMI_SUCCESS);
+    EXPECT_EQ(@prefix@_QDMI_device_session_set_parameter(nullptr, prop, 0, nullptr),
+              QDMI_ERROR_INVALIDARGUMENT);
+    EXPECT_EQ(@prefix@_QDMI_device_session_set_parameter(fresh, prop, 0, ""),
+              QDMI_ERROR_INVALIDARGUMENT);
+  }
+  EXPECT_EQ(DEVICE_QUERY(fresh, QDMI_DEVICE_PROPERTY_NAME, 0, nullptr, nullptr),
+            QDMI_ERROR_BADSTATE);
+  Job job = nullptr;
+  EXPECT_EQ(@prefix@_QDMI_device_session_create_device_job(fresh, &job),
+            QDMI_ERROR_BADSTATE);
+  // A device without job retrieval may decline the operation outright.
+  const auto retrieval = RETRIEVE(fresh, "id", &job);
+  EXPECT_TRUE(retrieval == QDMI_ERROR_BADSTATE ||
+              retrieval == QDMI_ERROR_NOTSUPPORTED)
+      << retrieval;
+  for (const auto result : {
+           RETRIEVE(nullptr, "id", &job),
+           RETRIEVE(session, nullptr, &job),
+           RETRIEVE(session, "", &job),
+           RETRIEVE(session, "id", nullptr),
+       }) {
+    EXPECT_TRUE(result == QDMI_ERROR_INVALIDARGUMENT ||
+                result == QDMI_ERROR_NOTSUPPORTED)
+        << result;
+  }
+  if (job != nullptr) {
+    @prefix@_QDMI_device_job_free(job);
+  }
+}
+
+void Check_shots(Job job) {
+  constexpr auto param = QDMI_DEVICE_JOB_PARAMETER_SHOTSNUM;
+  const auto set =
+      std::bind_front(@prefix@_QDMI_device_job_set_parameter, job, param);
+  const auto support = set(0, nullptr);
+  EXPECT_EQ(set(sizeof(size_t), nullptr), support);
+  if (support == QDMI_ERROR_NOTSUPPORTED) {
+    return;
+  }
+  ASSERT_EQ(support, QDMI_SUCCESS);
+  size_t shots = 2;
+  EXPECT_EQ(set(sizeof(shots) - 1, &shots), QDMI_ERROR_INVALIDARGUMENT);
+  const auto accepted = set(sizeof(shots), &shots);
+  if (accepted == QDMI_ERROR_NOTSUPPORTED) {
+    return; // A device may restrict the supported shot counts.
+  }
+  ASSERT_EQ(accepted, QDMI_SUCCESS);
+  shots = 1; // The setter copies its input.
+  EXPECT_EQ(set(sizeof(shots), nullptr), QDMI_SUCCESS);
+  size_t actual = 0;
+  ASSERT_EQ(JOB_QUERY(job, QDMI_DEVICE_JOB_PROPERTY_SHOTSNUM, sizeof(actual),
+                      &actual, nullptr),
+            QDMI_SUCCESS);
+  EXPECT_EQ(actual, 2U);
+}
+
+void Check_program_readback(Job job, QDMI_Program_Format format,
+                            std::span<const std::span<const char>> samples) {
+  const auto count = samples.size();
+  QDMI_Job_Status status{};
+  EXPECT_EQ(@prefix@_QDMI_device_job_get_program_status(job, count, &status),
+            QDMI_ERROR_OUTOFRANGE);
+  EXPECT_EQ(GET_PROGRAM(job, count, 0, nullptr, nullptr),
+            QDMI_ERROR_OUTOFRANGE);
+  EXPECT_EQ(@prefix@_QDMI_device_job_get_results(
+                job, count, QDMI_JOB_RESULT_HIST_KEYS, 0, nullptr, nullptr),
+            QDMI_ERROR_OUTOFRANGE);
+  const auto result = @prefix@_QDMI_device_job_get_results(
+      job, 0, QDMI_JOB_RESULT_HIST_KEYS, 0, nullptr, nullptr);
+  EXPECT_TRUE(result == QDMI_ERROR_BADSTATE ||
+              result == QDMI_ERROR_NOTSUPPORTED)
+      << result;
+  for (const auto variant : BUFFER_VARIANTS) {
+    const Properties props{
+        .query = std::bind_front(JOB_QUERY, job),
+        .check_null = [](auto prop) {
+          EXPECT_EQ(JOB_QUERY(nullptr, prop, 0, nullptr, nullptr),
+                    QDMI_ERROR_INVALIDARGUMENT);
+        },
+        .variant = variant,
+    };
+    EXPECT_EQ(
+        props.read<QDMI_Program_Format>(QDMI_DEVICE_JOB_PROPERTY_PROGRAMFORMAT),
+        format);
+    EXPECT_EQ(props.read<size_t>(QDMI_DEVICE_JOB_PROPERTY_PROGRAMSNUM), count);
+    const Properties inputs{
+        .query = std::bind_front(GET_PROGRAM, job),
+        .check_null = [](size_t) {},
+        .variant = variant,
+    };
+    for (size_t i = 0; const auto sample : samples) {
+      SCOPED_TRACE(i);
+      const auto copy = inputs.read_array<std::byte>(i);
+      if (!copy) {
+        FAIL() << "program bytes could not be read";
+      }
+      EXPECT_TRUE(std::ranges::equal(*copy, std::as_bytes(sample)))
+          << "program bytes changed";
+      ++i;
+    }
+  }
+}
+
+void Check_program(Job job, QDMI_Program_Format format,
+                   std::span<const char> sample, std::span<const char> second) {
+  ASSERT_FALSE(sample.empty())
+      << "supply the complete bytes of a valid program";
+  const auto set = std::bind_front(SET_PROGRAMS, job, format);
+  ASSERT_EQ(set(1, nullptr, nullptr), QDMI_SUCCESS);
+  const std::array samples{sample, second.empty() ? sample : second};
+  std::vector<char> source(sample.begin(), sample.end());
+  std::vector<char> other(samples.back().begin(), samples.back().end());
+  std::array<const void *, 2> programs{source.data(), other.data()};
+  std::array sizes{source.size(), other.size()};
+  const auto batch = set(2, sizes.data(), nullptr);
+  ASSERT_TRUE(batch == QDMI_SUCCESS || batch == QDMI_ERROR_NOTSUPPORTED)
+      << batch;
+  EXPECT_EQ(
+      JOB_QUERY(job, QDMI_DEVICE_JOB_PROPERTY_PROGRAMSNUM, 0, nullptr, nullptr),
+      QDMI_ERROR_BADSTATE);
+  ASSERT_EQ(set(1, sizes.data(), programs.data()), QDMI_SUCCESS);
+  size_t count = 1;
+  if (batch == QDMI_SUCCESS) {
+    const auto accepted = set(2, sizes.data(), programs.data());
+    ASSERT_TRUE(accepted == QDMI_SUCCESS || accepted == QDMI_ERROR_NOTSUPPORTED)
+        << accepted;
+    if (accepted == QDMI_SUCCESS) {
+      count = 2;
+    }
+  }
+  // A rejecting setter and a support probe both preserve the configured list.
+  EXPECT_EQ(set(1, nullptr, programs.data()), QDMI_ERROR_INVALIDARGUMENT);
+  sizes.at(count - 1) = 0;
+  EXPECT_EQ(set(count, sizes.data(), programs.data()),
+            QDMI_ERROR_INVALIDARGUMENT);
+  sizes.at(count - 1) = samples.at(count - 1).size();
+  // Standard text formats require exactly one NUL, at the end. Custom
+  // formats define their own payload encoding.
+  if (format == QDMI_PROGRAM_FORMAT_QASM2 ||
+      format == QDMI_PROGRAM_FORMAT_QASM3 ||
+      format == QDMI_PROGRAM_FORMAT_QIRBASESTRING ||
+      format == QDMI_PROGRAM_FORMAT_QIRADAPTIVESTRING ||
+      format == QDMI_PROGRAM_FORMAT_IQMJSON) {
+    ASSERT_EQ(source.back(), '\0');
+    source.back() = 'x';
+    EXPECT_EQ(set(1, sizes.data(), programs.data()),
+              QDMI_ERROR_INVALIDARGUMENT);
+    source.back() = '\0';
+    if (source.size() > 1) {
+      source.front() = '\0';
+      EXPECT_EQ(set(1, sizes.data(), programs.data()),
+                QDMI_ERROR_INVALIDARGUMENT);
+      source.front() = sample.front();
+    }
+  }
+  programs.at(count - 1) = nullptr;
+  EXPECT_EQ(set(count, sizes.data(), programs.data()),
+            QDMI_ERROR_INVALIDARGUMENT);
+  EXPECT_EQ(set(1, sizes.data(), nullptr), QDMI_SUCCESS);
+  std::as_writable_bytes(std::span{source}).front() ^= std::byte{1};
+  std::as_writable_bytes(std::span{other}).front() ^= std::byte{1};
+  sizes.fill(0);
+
+  Check_program_readback(job, format, std::span{samples}.first(count));
+  if (count == 2) {
+    const void *replacement = samples.back().data();
+    const size_t length = samples.back().size();
+    ASSERT_EQ(set(1, &length, &replacement), QDMI_SUCCESS);
+    Check_program_readback(job, format, std::span{samples}.last(1));
+  }
+}
+
+void Check_jobs(Session session, QDMI_Program_Format format,
+                std::span<const char> sample, std::span<const char> second) {
+  Job job = nullptr;
+  QDMI_Job_Status status = QDMI_JOB_STATUS_FAILED;
+  EXPECT_EQ(@prefix@_QDMI_device_session_create_device_job(nullptr, &job),
+            QDMI_ERROR_INVALIDARGUMENT);
+  EXPECT_EQ(@prefix@_QDMI_device_session_create_device_job(session, nullptr),
+            QDMI_ERROR_INVALIDARGUMENT);
+  EXPECT_EQ(@prefix@_QDMI_device_job_set_parameter(
+                nullptr, QDMI_DEVICE_JOB_PARAMETER_SHOTSNUM, 0, nullptr),
+            QDMI_ERROR_INVALIDARGUMENT);
+  EXPECT_EQ(@prefix@_QDMI_device_job_set_programs(nullptr, QDMI_PROGRAM_FORMAT_QASM2,
+                                            1, nullptr, nullptr),
+            QDMI_ERROR_INVALIDARGUMENT);
+  EXPECT_EQ(@prefix@_QDMI_device_job_get_program(nullptr, 0, 0, nullptr, nullptr),
+            QDMI_ERROR_INVALIDARGUMENT);
+  EXPECT_EQ(@prefix@_QDMI_device_job_get_program_status(nullptr, 0, &status),
+            QDMI_ERROR_INVALIDARGUMENT);
+  EXPECT_EQ(@prefix@_QDMI_device_job_query_property(
+                nullptr, QDMI_DEVICE_JOB_PROPERTY_ID, 0, nullptr, nullptr),
+            QDMI_ERROR_INVALIDARGUMENT);
+  EXPECT_EQ(@prefix@_QDMI_device_job_check(nullptr, &status),
+            QDMI_ERROR_INVALIDARGUMENT);
+  EXPECT_EQ(@prefix@_QDMI_device_job_wait(nullptr, 1), QDMI_ERROR_INVALIDARGUMENT);
+  EXPECT_EQ(@prefix@_QDMI_device_job_cancel(nullptr), QDMI_ERROR_INVALIDARGUMENT);
+  EXPECT_EQ(@prefix@_QDMI_device_job_submit(nullptr), QDMI_ERROR_INVALIDARGUMENT);
+  EXPECT_EQ(@prefix@_QDMI_device_job_get_results(
+                nullptr, 0, QDMI_JOB_RESULT_HIST_KEYS, 0, nullptr, nullptr),
+            QDMI_ERROR_INVALIDARGUMENT);
+
+  const auto created = @prefix@_QDMI_device_session_create_device_job(session, &job);
+  ::testing::Test::RecordProperty("job_creation", created);
+  if (created == QDMI_ERROR_PERMISSIONDENIED &&
+      format == QDMI_PROGRAM_FORMAT_MAX) {
+    return;
+  }
+  ASSERT_EQ(created, QDMI_SUCCESS);
+  ASSERT_NE(job, nullptr);
+  const std::unique_ptr<std::remove_pointer_t<Job>,
+                        decltype(&@prefix@_QDMI_device_job_free)>
+      owner(job, @prefix@_QDMI_device_job_free);
+  EXPECT_EQ(@prefix@_QDMI_device_job_check(job, nullptr), QDMI_ERROR_INVALIDARGUMENT);
+  EXPECT_EQ(@prefix@_QDMI_device_job_check(job, &status), QDMI_SUCCESS);
+  EXPECT_EQ(status, QDMI_JOB_STATUS_CREATED);
+  EXPECT_EQ(@prefix@_QDMI_device_job_set_parameter(job, QDMI_DEVICE_JOB_PARAMETER_MAX,
+                                             0, nullptr),
+            QDMI_ERROR_INVALIDARGUMENT);
+  EXPECT_EQ(@prefix@_QDMI_device_job_query_property(job, QDMI_DEVICE_JOB_PROPERTY_MAX,
+                                              0, nullptr, nullptr),
+            QDMI_ERROR_INVALIDARGUMENT);
+  EXPECT_EQ(@prefix@_QDMI_device_job_set_programs(job, QDMI_PROGRAM_FORMAT_MAX, 1,
+                                            nullptr, nullptr),
+            QDMI_ERROR_INVALIDARGUMENT);
+  EXPECT_EQ(SET_PROGRAMS(job, QDMI_PROGRAM_FORMAT_QASM2, 0, nullptr, nullptr),
+            QDMI_ERROR_INVALIDARGUMENT);
+  for (const int reserved : {6, 9}) {
+    EXPECT_EQ(SET_PROGRAMS(job, static_cast<QDMI_Program_Format>(reserved), 1,
+                           nullptr, nullptr),
+              QDMI_ERROR_NOTSUPPORTED);
+  }
+  for (const int reserved : {0, 1}) {
+    EXPECT_EQ(
+        @prefix@_QDMI_device_job_set_parameter(
+            job, static_cast<QDMI_Device_Job_Parameter>(reserved), 0, nullptr),
+        QDMI_ERROR_NOTSUPPORTED);
+  }
+  // Value 2 is reserved in the ABI and intentionally has no enumerator.
+  // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange)
+  constexpr auto reserved_property = static_cast<QDMI_Device_Job_Property>(2);
+  EXPECT_EQ(JOB_QUERY(job, reserved_property, 0, nullptr, nullptr),
+            QDMI_ERROR_NOTSUPPORTED);
+  const auto position = JOB_QUERY(job, QDMI_DEVICE_JOB_PROPERTY_QUEUEPOSITION,
+                                  0, nullptr, nullptr);
+  EXPECT_TRUE(position == QDMI_ERROR_BADSTATE ||
+              position == QDMI_ERROR_NOTSUPPORTED)
+      << position;
+  for (const auto prop : {
+           QDMI_DEVICE_JOB_PROPERTY_PROGRAMFORMAT,
+           QDMI_DEVICE_JOB_PROPERTY_PROGRAMSNUM,
+       }) {
+    EXPECT_EQ(@prefix@_QDMI_device_job_query_property(job, prop, 0, nullptr, nullptr),
+              QDMI_ERROR_BADSTATE);
+  }
+  size_t size = 0;
+  EXPECT_EQ(@prefix@_QDMI_device_job_get_program(job, 0, 0, nullptr, &size),
+            QDMI_ERROR_BADSTATE);
+  const auto individual =
+      @prefix@_QDMI_device_job_get_program_status(job, 0, &status);
+  EXPECT_TRUE(individual == QDMI_ERROR_BADSTATE ||
+              individual == QDMI_ERROR_NOTSUPPORTED);
+  EXPECT_EQ(@prefix@_QDMI_device_job_get_results(job, 0, QDMI_JOB_RESULT_MAX, 0,
+                                           nullptr, nullptr),
+            QDMI_ERROR_INVALIDARGUMENT);
+  EXPECT_EQ(@prefix@_QDMI_device_job_get_results(job, 0, QDMI_JOB_RESULT_HIST_KEYS, 0,
+                                           nullptr, nullptr),
+            QDMI_ERROR_OUTOFRANGE);
+  if (format != QDMI_PROGRAM_FORMAT_MAX) {
+    Check_program(job, format, sample, second);
+  }
+  Check_shots(job);
+}
+
+bool Valid_unit(std::span<const char> unit, char base) {
+  constexpr std::array<std::string_view, 25> prefixes{
+      "q",  "r", "y", "z", "a", "f", "p", "n", "u", "m", "c", "d", "",
+      "da", "h", "k", "M", "G", "T", "P", "E", "Z", "Y", "R", "Q",
+  };
+  const std::string_view symbol(unit.data(), unit.size() - 1);
+  return symbol.ends_with(base) &&
+         std::ranges::find(prefixes, symbol.substr(0, symbol.size() - 1)) !=
+             prefixes.end();
+}
+
+void Check_fidelity(std::optional<double> fidelity) {
+  if (fidelity) {
+    EXPECT_GE(*fidelity, 0.);
+    EXPECT_LE(*fidelity, 1.);
+  }
+}
+
+struct Units {
+  bool length;
+  bool duration;
+};
+
+// Site handles map to their zone flag when the device advertises a site list.
+using Sites = std::unordered_map<Site, bool>;
+
+void Check_sites(Session session, Buffer_variant variant, Units units,
+                 std::span<const Site> handles, Sites &sites) {
+  std::unordered_set<size_t> indices;
+  std::set<std::array<int64_t, 3>> coordinates;
+  for (auto *site : handles) {
+    SCOPED_TRACE(::testing::Message() << "site " << site);
+    ASSERT_NE(site, nullptr);
+
+    const Properties props{
+        .query = std::bind_front(SITE_QUERY, session, site),
+        .check_null = [&](auto prop) {
+          EXPECT_EQ(SITE_QUERY(nullptr, site, prop, 0, nullptr, nullptr),
+                    QDMI_ERROR_INVALIDARGUMENT);
+          EXPECT_EQ(SITE_QUERY(session, nullptr, prop, 0, nullptr, nullptr),
+                    QDMI_ERROR_INVALIDARGUMENT);
+        },
+        .variant = variant,
+    };
+    EXPECT_EQ(
+        SITE_QUERY(session, site, QDMI_SITE_PROPERTY_MAX, 0, nullptr, nullptr),
+        QDMI_ERROR_INVALIDARGUMENT);
+    const auto index = props.read<size_t>(QDMI_SITE_PROPERTY_INDEX);
+    EXPECT_TRUE(index.has_value()) << "site index is mandatory";
+    if (index) {
+      EXPECT_TRUE(indices.insert(*index).second) << "duplicate site index";
+    }
+    props.read_array<char>(QDMI_SITE_PROPERTY_NAME);
+    props.read<uint64_t>(QDMI_SITE_PROPERTY_MODULEINDEX);
+    props.read<uint64_t>(QDMI_SITE_PROPERTY_SUBMODULEINDEX);
+    for (const auto prop : {QDMI_SITE_PROPERTY_T1, QDMI_SITE_PROPERTY_T2}) {
+      if (props.read<uint64_t>(prop)) {
+        EXPECT_TRUE(units.duration);
+      }
+    }
+    const auto zone =
+        props.read<bool>(QDMI_SITE_PROPERTY_ISZONE).value_or(false);
+    sites.emplace(site, zone);
+    for (const auto prop : {
+             QDMI_SITE_PROPERTY_XEXTENT,
+             QDMI_SITE_PROPERTY_YEXTENT,
+             QDMI_SITE_PROPERTY_ZEXTENT,
+         }) {
+      if (props.read<uint64_t>(prop)) {
+        EXPECT_TRUE(zone);
+        EXPECT_TRUE(units.length);
+      }
+    }
+    const auto x = props.read<int64_t>(QDMI_SITE_PROPERTY_XCOORDINATE);
+    const auto y = props.read<int64_t>(QDMI_SITE_PROPERTY_YCOORDINATE);
+    const auto z = props.read<int64_t>(QDMI_SITE_PROPERTY_ZCOORDINATE);
+    if (x || y || z) {
+      EXPECT_TRUE(units.length);
+    }
+    if (x && y && z) {
+      EXPECT_TRUE(coordinates.insert({*x, *y, *z}).second)
+          << "duplicate site coordinates";
+    }
+  }
+}
+
+void Check_operation(Session session, Buffer_variant variant, Units units,
+                     Operation operation, const std::optional<Sites> &sites) {
+  SCOPED_TRACE(::testing::Message() << "operation " << operation);
+  ASSERT_NE(operation, nullptr);
+  const auto properties = [&](std::span<const Site> locus) {
+    return Properties{
+        .query = std::bind_front(OPERATION_QUERY, session, operation,
+                                 locus.size(), locus.data(), size_t{0}, nullptr),
+        .check_null = [=](auto prop) {
+          EXPECT_EQ(OPERATION_QUERY(nullptr, operation, locus.size(),
+                                    locus.data(), 0, nullptr, prop, 0, nullptr,
+                                    nullptr),
+                    QDMI_ERROR_INVALIDARGUMENT);
+          EXPECT_EQ(OPERATION_QUERY(session, nullptr, locus.size(),
+                                    locus.data(), 0, nullptr, prop, 0, nullptr,
+                                    nullptr),
+                    QDMI_ERROR_INVALIDARGUMENT);
+        },
+        .variant = variant,
+    };
+  };
+  const auto props = properties({});
+  EXPECT_EQ(props.query(QDMI_OPERATION_PROPERTY_MAX, 0, nullptr, nullptr),
+            QDMI_ERROR_INVALIDARGUMENT);
+  props.read_array<char>(QDMI_OPERATION_PROPERTY_NAME);
+  props.read<size_t>(QDMI_OPERATION_PROPERTY_PARAMETERSNUM);
+  const auto arity = props.read<size_t>(QDMI_OPERATION_PROPERTY_QUBITSNUM);
+  const auto zoned =
+      props.read<bool>(QDMI_OPERATION_PROPERTY_ISZONED).value_or(false);
+  Check_fidelity(props.read<double>(QDMI_OPERATION_PROPERTY_IDLINGFIDELITY));
+  for (const auto prop : {
+           QDMI_OPERATION_PROPERTY_BLOCKINGRADIUS,
+           QDMI_OPERATION_PROPERTY_INTERACTIONRADIUS,
+       }) {
+    if (props.read<uint64_t>(prop)) {
+      EXPECT_TRUE(units.length);
+    }
+  }
+  if (props.read<uint64_t>(QDMI_OPERATION_PROPERTY_MEANSHUTTLINGSPEED)) {
+    EXPECT_TRUE(units.length);
+    EXPECT_TRUE(units.duration);
+  }
+  const auto calibration = [&](std::span<const Site> locus) {
+    const auto local = properties(locus);
+    if (local.read<uint64_t>(QDMI_OPERATION_PROPERTY_DURATION)) {
+      EXPECT_TRUE(units.duration);
+    }
+    Check_fidelity(local.read<double>(QDMI_OPERATION_PROPERTY_FIDELITY));
+  };
+  calibration({});
+  const auto applicable = props.read_array<Site>(QDMI_OPERATION_PROPERTY_SITES);
+  if (!applicable) {
+    return;
+  }
+  for (auto *site : *applicable) {
+    ASSERT_NE(site, nullptr);
+    if (sites) {
+      const auto member = sites->find(site);
+      ASSERT_NE(member, sites->end()) << "unknown operation site";
+      if (zoned) {
+        EXPECT_TRUE(member->second);
+      }
+    }
+  }
+  if (!zoned && arity && !applicable->empty()) {
+    ASSERT_NE(*arity, 0U)
+        << "nonempty local site tuples require positive arity";
+    ASSERT_EQ(applicable->size() % *arity, 0U)
+        << "incomplete operation site tuple";
+    for (size_t i = 0; i < applicable->size(); i += *arity) {
+      SCOPED_TRACE(::testing::Message() << "site tuple " << i / *arity);
+      calibration(std::span{*applicable}.subspan(i, *arity));
+    }
+  }
+}
+
+void Check_queries(Session session, Buffer_variant variant,
+                   QDMI_Program_Format format) {
+  const Properties device{
+      .query = std::bind_front(DEVICE_QUERY, session),
+      .check_null = [](auto prop) {
+        EXPECT_EQ(DEVICE_QUERY(nullptr, prop, 0, nullptr, nullptr),
+                  QDMI_ERROR_INVALIDARGUMENT);
+      },
+      .variant = variant,
+  };
+  for (const auto prop : {
+           QDMI_DEVICE_PROPERTY_NAME,
+           QDMI_DEVICE_PROPERTY_VERSION,
+           QDMI_DEVICE_PROPERTY_LIBRARYVERSION,
+       }) {
+    SCOPED_TRACE(prop);
+    const auto value = device.read_array<char>(prop);
+    if (!value) {
+      FAIL() << "required device metadata is missing";
+    }
+    EXPECT_NE(value->front(), '\0') << "required device metadata is empty";
+  }
+  if (const auto id = device.read_array<char>(QDMI_DEVICE_PROPERTY_ID)) {
+    EXPECT_NE(id->front(), '\0') << "empty device ID";
+  }
+  device.read<size_t>(QDMI_DEVICE_PROPERTY_QUBITSNUM);
+  device.read<size_t>(QDMI_DEVICE_PROPERTY_QUEUELENGTH);
+  device.read<QDMI_Device_Status>(QDMI_DEVICE_PROPERTY_STATUS);
+  const auto formats = device.read_array<QDMI_Program_Format>(
+      QDMI_DEVICE_PROPERTY_SUPPORTEDPROGRAMFORMATS);
+  if (formats && format != QDMI_PROGRAM_FORMAT_MAX) {
+    EXPECT_NE(std::ranges::find(*formats, format), formats->end())
+        << "accepted sample format is missing from supported program formats";
+  }
+  const auto children = device.read_array<@prefix@_QDMI_Child_Device>(
+      QDMI_DEVICE_PROPERTY_CHILDDEVICES);
+  if (children) {
+    for (auto *child : *children) {
+      EXPECT_NE(child, nullptr);
+    }
+  }
+  const auto length = device.read_array<char>(QDMI_DEVICE_PROPERTY_LENGTHUNIT);
+  const auto duration =
+      device.read_array<char>(QDMI_DEVICE_PROPERTY_DURATIONUNIT);
+  if (length) {
+    EXPECT_TRUE(Valid_unit(*length, 'm')) << "invalid length unit";
+  }
+  if (duration) {
+    EXPECT_TRUE(Valid_unit(*duration, 's')) << "invalid duration unit";
+  }
+  device.read<double>(QDMI_DEVICE_PROPERTY_LENGTHSCALEFACTOR);
+  device.read<double>(QDMI_DEVICE_PROPERTY_DURATIONSCALEFACTOR);
+  if (device.read<uint64_t>(QDMI_DEVICE_PROPERTY_MINATOMDISTANCE)) {
+    EXPECT_TRUE(length.has_value());
+  }
+
+  const auto sites = device.read_array<Site>(QDMI_DEVICE_PROPERTY_SITES);
+  const auto operations =
+      device.read_array<Operation>(QDMI_DEVICE_PROPERTY_OPERATIONS);
+  const Units units{
+      .length = length.has_value(),
+      .duration = duration.has_value(),
+  };
+  std::optional<Sites> advertised;
+  if (sites) {
+    Check_sites(session, variant, units, *sites, advertised.emplace());
+  }
+  const auto edges = device.read_array<Site>(QDMI_DEVICE_PROPERTY_COUPLINGMAP);
+  if (edges) {
+    EXPECT_EQ(edges->size() % 2, 0U);
+    for (auto *site : *edges) {
+      EXPECT_NE(site, nullptr);
+      if (advertised) {
+        EXPECT_TRUE(advertised->contains(site));
+      }
+    }
+  }
+  if (operations) {
+    for (auto *operation : *operations) {
+      Check_operation(session, variant, units, operation, advertised);
+    }
+  }
+}
+} // namespace
+
+void qdmi::conformance::check_device(Session session) {
+  check_device(session, QDMI_PROGRAM_FORMAT_MAX, {});
+}
+
+void qdmi::conformance::check_device(Session session,
+                                     QDMI_Program_Format format,
+                                     std::span<const char> program,
+                                     std::span<const char> second) {
+  ASSERT_NE(session, nullptr);
+  ASSERT_TRUE(format != QDMI_PROGRAM_FORMAT_MAX ||
+              (program.empty() && second.empty()));
+  Check_session(session);
+  Check_jobs(session, format, program, second);
+  EXPECT_EQ(
+      DEVICE_QUERY(session, QDMI_DEVICE_PROPERTY_MAX, 0, nullptr, nullptr),
+      QDMI_ERROR_INVALIDARGUMENT);
+  EXPECT_EQ(SITE_QUERY(session, nullptr, QDMI_SITE_PROPERTY_INDEX, 0, nullptr,
+                       nullptr),
+            QDMI_ERROR_INVALIDARGUMENT);
+  EXPECT_EQ(OPERATION_QUERY(session, nullptr, 0, nullptr, 0, nullptr,
+                            QDMI_OPERATION_PROPERTY_NAME, 0, nullptr, nullptr),
+            QDMI_ERROR_INVALIDARGUMENT);
+  for (const int reserved : {8, 9}) {
+    EXPECT_EQ(DEVICE_QUERY(session, static_cast<QDMI_Device_Property>(reserved),
+                           0, nullptr, nullptr),
+              QDMI_ERROR_NOTSUPPORTED);
+  }
+  for (const auto variant : BUFFER_VARIANTS) {
+    SCOPED_TRACE(::testing::Message() << "oversized=" << variant.oversized
+                                      << ", size_ret=" << variant.return_size);
+    Check_queries(session, variant, format);
+  }
+}

@@ -281,6 +281,9 @@ int CXX_QDMI_device_session_init(CXX_QDMI_Device_Session session) {
   if (session == nullptr) {
     return QDMI_ERROR_INVALIDARGUMENT;
   }
+  if (session->status != CXX_QDMI_DEVICE_SESSION_STATUS::ALLOCATED) {
+    return QDMI_ERROR_BADSTATE;
+  }
   switch (Device_status().load()) {
   case QDMI_DEVICE_STATUS_ERROR:
   case QDMI_DEVICE_STATUS_OFFLINE:

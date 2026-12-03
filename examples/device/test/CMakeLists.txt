@@ -37,7 +37,7 @@ target_link_libraries(
           qdmi::qdmi_project_warnings)
 
 # set c++ standard
-target_compile_features(${QDMI_TEST_TARGET_NAME} PRIVATE cxx_std_20)
+qdmi_add_device_conformance_tests(${QDMI_TEST_TARGET_NAME} ${QDMI_PREFIX})
 target_compile_definitions(
   ${QDMI_TEST_TARGET_NAME}
   PRIVATE

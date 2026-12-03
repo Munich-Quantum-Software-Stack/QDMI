@@ -41,6 +41,8 @@
     "prefix_defs.txt",
     "client_version.h.in",
     "test_defs.cpp.in",
+    "conformance.hpp.in",
+    "device_conformance.cpp.in",
     "LICENSE"
   ]
 }

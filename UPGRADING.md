@@ -13,6 +13,11 @@ releases, please refer to the
 
 QDMI 1.4.1 is ABI-compatible with drivers and devices built against QDMI 1.4.0.
 
+### CMake 3.28
+
+Building QDMI, the example device, or a generated device project requires CMake
+3.28 or newer. Update your build environment before configuring.
+
 ### Optional simulator seeds
 
 Clients can set `QDMI_JOB_PARAMETER_SEED` and read the supplied base seed from
