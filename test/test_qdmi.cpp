@@ -123,24 +123,24 @@ TEST(QDMIConformanceTest, RejectsMalformedPropertyResults) {
 
 TEST(QDMIConformanceTest, RejectsMetadataAfterStringTerminator) {
   const auto query = [](int, size_t capacity, void *out, size_t *size_ret) {
-    constexpr char name[] = "A\0B";
+    constexpr auto name = std::to_array("A\0B");
     if (out != nullptr) {
-      if (capacity < sizeof(name)) {
+      if (capacity < name.size()) {
         return QDMI_ERROR_INVALIDARGUMENT;
       }
-      std::memcpy(out, name, sizeof(name));
+      std::memcpy(out, name.data(), name.size());
     }
     if (size_ret != nullptr) {
-      *size_ret = sizeof(name);
+      *size_ret = name.size();
     }
     return QDMI_SUCCESS;
   };
   for (const bool oversized : {false, true}) {
     for (const bool return_size : {false, true}) {
       const qdmi::conformance::detail::Properties reader{
-          query,
-          [](int) {},
-          {.oversized = oversized, .return_size = return_size}};
+          .query = query,
+          .check_null = [](int) {},
+          .variant = {.oversized = oversized, .return_size = return_size}};
       EXPECT_NONFATAL_FAILURE(
           (void)reader.read_array<char>(QDMI_DEVICE_PROPERTY_NAME),
           "embedded NUL");
