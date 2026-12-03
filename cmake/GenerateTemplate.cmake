@@ -108,8 +108,10 @@ file(
 # Pin generated projects to the revision that supplied their conformance suite.
 # Release archives use the matching version tag.
 if(EXISTS "${QDMI_TEMPLATE_SOURCE_DIR}/../../.git")
+  find_package(Git REQUIRED)
   execute_process(
-    COMMAND git -C "${QDMI_TEMPLATE_SOURCE_DIR}/../.." rev-parse HEAD
+    COMMAND "${GIT_EXECUTABLE}" -C "${QDMI_TEMPLATE_SOURCE_DIR}/../.." rev-parse
+            HEAD
     OUTPUT_VARIABLE template_qdmi_rev
     OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
 endif()
