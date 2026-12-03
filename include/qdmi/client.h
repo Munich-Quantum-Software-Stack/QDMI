@@ -72,7 +72,7 @@ extern "C" {
  * @details Drivers and applications must agree on major and minor versions;
  * patch differences do not affect compatibility.
  */
-#define QDMI_CLIENT_ABI_VERSION QDMI_MAKE_VERSION(1, 4, 0)
+#define QDMI_CLIENT_ABI_VERSION QDMI_MAKE_VERSION(1, 4, 1)
 
 /**
  * @brief Return the Client Interface ABI implemented by the driver.
@@ -736,13 +736,25 @@ enum QDMI_JOB_PARAMETER_T {
    */
   QDMI_JOB_PARAMETER_SHOTSNUM = 2,
   /**
+   * @brief `uint32_t` The base seed for stochastic simulation and sampling.
+   * @details An omitted seed lets the device choose its own randomness.
+   * Every explicit seed, including zero, reproduces results for the same
+   * simulator version, program, inputs, shot count, and execution settings,
+   * independently of other jobs. The program at zero-based index `i` produces
+   * the same results as a single-program job with seed `base + i`, using
+   * unsigned 32-bit arithmetic.
+   * @note Implementations without seed support return @ref
+   * QDMI_ERROR_NOTSUPPORTED.
+   */
+  QDMI_JOB_PARAMETER_SEED = 3,
+  /**
    * @brief The maximum value of the enum.
    * @details It can be used by drivers for bounds checking and validation of
    * function parameters.
    * @attention This value must remain the last regular member of the enum
    * besides the custom members and must be updated when new members are added.
    */
-  QDMI_JOB_PARAMETER_MAX = 3,
+  QDMI_JOB_PARAMETER_MAX = 4,
   /**
    * @brief This enum value is reserved for a custom parameter.
    * @details The driver defines the meaning and the type of this parameter.
@@ -985,6 +997,13 @@ enum QDMI_JOB_PROPERTY_T {
    */
   QDMI_JOB_PROPERTY_PROGRAMSNUM = 5,
   /**
+   * @brief `uint32_t` The base seed set through @ref QDMI_JOB_PARAMETER_SEED.
+   * @details A query returns @ref QDMI_ERROR_BADSTATE if no seed has been set,
+   * or @ref QDMI_ERROR_NOTSUPPORTED if the device does not support seeding or
+   * a retrieved job has no seed metadata.
+   */
+  QDMI_JOB_PROPERTY_SEED = 6,
+  /**
    * @brief The maximum value of the enum.
    * @details It can be used by devices for bounds checking and validation of
    * function parameters.
@@ -992,7 +1011,7 @@ enum QDMI_JOB_PROPERTY_T {
    * @attention This value must remain the last regular member of the enum
    * besides the custom members and must be updated when new members are added.
    */
-  QDMI_JOB_PROPERTY_MAX = 6,
+  QDMI_JOB_PROPERTY_MAX = 7,
   /**
    * @brief This enum value is reserved for a custom parameter.
    * @details The driver defines the meaning and the type of this parameter.

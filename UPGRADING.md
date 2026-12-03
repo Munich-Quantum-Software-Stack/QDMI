@@ -11,10 +11,20 @@ releases, please refer to the
 
 ## [Unreleased]
 
+QDMI 1.4.1 is ABI-compatible with drivers and devices built against QDMI 1.4.0.
+
 ### CMake 3.28
 
 Building QDMI, the example device, or a generated device project requires CMake
 3.28 or newer. Update your build environment before configuring.
+
+### Optional simulator seeds
+
+Clients can set `QDMI_JOB_PARAMETER_SEED` and read the supplied base seed from
+`QDMI_JOB_PROPERTY_SEED`. The corresponding Device Interface identifiers are
+`QDMI_DEVICE_JOB_PARAMETER_SEED` and `QDMI_DEVICE_JOB_PROPERTY_SEED`. Drivers
+and devices built against QDMI 1.4.0 may return `QDMI_ERROR_INVALIDARGUMENT` for
+these identifiers.
 
 ### Canonical length and duration unit strings
 
@@ -28,8 +38,7 @@ outputs such as `mm`, `um`, `nm`, `ms`, `us`, and `ns` remain valid.
 Changing only a spelling preserves the raw values and scale factor. Changing the
 unit's magnitude requires adjusting the raw values or scale factor to preserve
 the physical quantity. The scale factor still multiplies the raw value in the
-reported unit: raw `5`, scale factor `2`, and unit `ns` represent `10 ns`. There
-is no ABI change.
+reported unit: raw `5`, scale factor `2`, and unit `ns` represent `10 ns`.
 
 ## [1.4.0]
 

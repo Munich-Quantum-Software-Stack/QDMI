@@ -429,7 +429,7 @@ When updating the changelog, follow these guidelines:
 
 - Add a changelog entry for every user-facing change in your PR.
 - Write entries in the imperative mood (e.g., "Add support for X" or "Fix bug in
-  Y").
+  Y"). Omit the trailing period after the contributor links.
 - A single PR may result in multiple changelog entries.
 - Entries in each category are sorted by merge time, with the latest PR
   appearing first.

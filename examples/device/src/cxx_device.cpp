@@ -27,6 +27,7 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cmath>
 #include <complex>
 #include <cstddef>
@@ -35,9 +36,9 @@
 #include <exception>
 #include <functional>
 #include <iterator>
-#include <limits>
 #include <map>
 #include <new>
+#include <optional>
 #include <random>
 #include <ranges>
 #include <stdexcept>
@@ -71,22 +72,13 @@ struct CXX_QDMI_Device_Job_impl_d {
   };
 
   CXX_QDMI_Device_Session session = nullptr;
-  int id = 0;
+  uint64_t id = 0;
   QDMI_Program_Format format = QDMI_PROGRAM_FORMAT_MAX;
   std::vector<std::vector<char>> programs;
   QDMI_Job_Status status = QDMI_JOB_STATUS_SUBMITTED;
   size_t num_shots = 0;
+  std::optional<uint32_t> seed;
   std::vector<Result_data> results;
-};
-
-struct CXX_QDMI_Device_State {
-  QDMI_Device_Status status = QDMI_DEVICE_STATUS_OFFLINE;
-  std::mt19937 gen{80333}; // Seeded with a constant for reproducibility
-  std::uniform_int_distribution<> dis =
-      std::uniform_int_distribution<>(0, std::numeric_limits<int>::max());
-  std::bernoulli_distribution dis_bin{0.5};
-  std::uniform_real_distribution<> dis_real =
-      std::uniform_real_distribution<>(-1.0, 1.0);
 };
 
 /**
@@ -106,68 +98,9 @@ struct CXX_QDMI_Operation_impl_d {
 };
 
 namespace {
-/**
- * @brief Static function to maintain the device state.
- * @return a pointer to the device state.
- * @note This function is considered private and should not be used outside of
- * this file. Hence, it is not part of any header file.
- */
-CXX_QDMI_Device_State *CXX_QDMI_get_device_state() {
-  static CXX_QDMI_Device_State device_state;
-  return &device_state;
-}
-
-/**
- * @brief Local function to read the device status.
- * @return the current device status.
- * @note This function is considered private and should not be used outside of
- * this file. Hence, it is not part of any header file.
- */
-QDMI_Device_Status CXX_QDMI_get_device_status() {
-  return CXX_QDMI_get_device_state()->status;
-}
-
-/**
- * @brief Local function to set the device status.
- * @param status the new device status.
- * @note This function is considered private and should not be used outside of
- * this file. Hence, it is not part of any header file.
- */
-void CXX_QDMI_set_device_status(QDMI_Device_Status status) {
-  CXX_QDMI_get_device_state()->status = status;
-}
-
-/**
- * @brief Generate a random job id.
- * @return a random job id.
- * @note This function is considered private and should not be used outside of
- * this file. Hence, it is not part of any header file.
- */
-int CXX_QDMI_generate_job_id() {
-  auto *state = CXX_QDMI_get_device_state();
-  return state->dis(state->gen);
-}
-
-/**
- * @brief Generate a random bit.
- * @return a random bit.
- * @note This function is considered private and should not be used outside of
- * this file. Hence, it is not part of any header file.
- */
-bool CXX_QDMI_generate_bit() {
-  auto *state = CXX_QDMI_get_device_state();
-  return state->dis_bin(state->gen);
-}
-
-/**
- * @brief Generate a random real number.
- * @return a random real number.
- * @note This function is considered private and should not be used outside of
- * this file. Hence, it is not part of any header file.
- */
-double CXX_QDMI_generate_real() {
-  auto *state = CXX_QDMI_get_device_state();
-  return state->dis_real(state->gen);
+std::atomic<QDMI_Device_Status> &Device_status() {
+  static std::atomic status{QDMI_DEVICE_STATUS_OFFLINE};
+  return status;
 }
 
 const CXX_QDMI_Operation_impl_d RX{"rx"};
@@ -327,12 +260,12 @@ constexpr std::array SUPPORTED_PROGRAM_FORMATS = {
 // NOLINTEND(bugprone-macro-parentheses)
 
 int CXX_QDMI_device_initialize() {
-  CXX_QDMI_set_device_status(QDMI_DEVICE_STATUS_IDLE);
+  Device_status() = QDMI_DEVICE_STATUS_IDLE;
   return QDMI_SUCCESS;
 } /// [DOXYGEN FUNCTION END]
 
 int CXX_QDMI_device_finalize() {
-  CXX_QDMI_set_device_status(QDMI_DEVICE_STATUS_OFFLINE);
+  Device_status() = QDMI_DEVICE_STATUS_OFFLINE;
   return QDMI_SUCCESS;
 } /// [DOXYGEN FUNCTION END]
 
@@ -351,7 +284,7 @@ int CXX_QDMI_device_session_init(CXX_QDMI_Device_Session session) {
   if (session->status != CXX_QDMI_DEVICE_SESSION_STATUS::ALLOCATED) {
     return QDMI_ERROR_BADSTATE;
   }
-  switch (CXX_QDMI_get_device_status()) {
+  switch (Device_status().load()) {
   case QDMI_DEVICE_STATUS_ERROR:
   case QDMI_DEVICE_STATUS_OFFLINE:
   case QDMI_DEVICE_STATUS_MAINTENANCE:
@@ -400,8 +333,8 @@ int CXX_QDMI_device_session_create_device_job(CXX_QDMI_Device_Session session,
 
   *job = new CXX_QDMI_Device_Job_impl_d;
   (*job)->session = session;
-  // set job id to random number for demonstration purposes
-  (*job)->id = CXX_QDMI_generate_job_id();
+  static std::atomic<uint64_t> next_job_id{1};
+  (*job)->id = next_job_id.fetch_add(1, std::memory_order_relaxed);
   (*job)->status = QDMI_JOB_STATUS_CREATED;
   return QDMI_SUCCESS;
 } /// [DOXYGEN FUNCTION END]
@@ -434,6 +367,14 @@ int CXX_QDMI_device_job_set_parameter(CXX_QDMI_Device_Job job,
         return QDMI_ERROR_INVALIDARGUMENT;
       }
       job->num_shots = *static_cast<const size_t *>(value);
+    }
+    return QDMI_SUCCESS;
+  case QDMI_DEVICE_JOB_PARAMETER_SEED:
+    if (value != nullptr) {
+      if (size != sizeof(uint32_t)) {
+        return QDMI_ERROR_INVALIDARGUMENT;
+      }
+      job->seed = *static_cast<const uint32_t *>(value);
     }
     return QDMI_SUCCESS;
   default:
@@ -543,6 +484,12 @@ int CXX_QDMI_device_job_query_property(CXX_QDMI_Device_Job job,
                             size_ret)
   ADD_SINGLE_VALUE_PROPERTY(QDMI_DEVICE_JOB_PROPERTY_SHOTSNUM, size_t,
                             job->num_shots, prop, size, value, size_ret)
+  if (job->seed) {
+    ADD_SINGLE_VALUE_PROPERTY(QDMI_DEVICE_JOB_PROPERTY_SEED, uint32_t,
+                              *job->seed, prop, size, value, size_ret)
+  } else if (prop == QDMI_DEVICE_JOB_PROPERTY_SEED) {
+    return QDMI_ERROR_BADSTATE;
+  }
   if (prop == QDMI_DEVICE_JOB_PROPERTY_PROGRAMSNUM && job->programs.empty()) {
     return QDMI_ERROR_BADSTATE;
   }
@@ -568,29 +515,32 @@ int CXX_QDMI_device_job_submit(CXX_QDMI_Device_Job job) {
   try {
     std::vector<CXX_QDMI_Device_Job_impl_d::Result_data> results(
         job->programs.size());
+    uint32_t program_seed = job->seed ? *job->seed : std::random_device{}();
+    std::uniform_real_distribution<> real(-1.0, 1.0);
     for (size_t program_index = 0; program_index < results.size();
          ++program_index) {
       auto &result = results[program_index];
-      size_t output_index = 0;
-      if (job->programs.size() > 1) {
-        const auto &program = job->programs.at(program_index);
-        const auto marker =
-            program.at(program.size() -
-                       (job->format != QDMI_PROGRAM_FORMAT_QIRBASEMODULE &&
-                                program.size() > 1
-                            ? 2
-                            : 1));
-        output_index = static_cast<unsigned char>(marker) % shot_outputs.size();
-      }
-      auto shot = std::string{shot_outputs.at(output_index)};
+      const auto &program = job->programs[program_index];
+      const bool has_text_marker =
+          job->format != QDMI_PROGRAM_FORMAT_QIRBASEMODULE &&
+          program.size() > 1;
+      const auto marker =
+          has_text_marker ? program[program.size() - 2] : program.back();
+      const auto output_index =
+          static_cast<unsigned char>(marker) % shot_outputs.size();
+      auto shot = std::string{shot_outputs[output_index]};
       shot.insert(0, num_qubits - shot.size(), '0');
+      std::mt19937 rng(program_seed++);
       result.shots.assign(job->num_shots, shot);
+      // Keep the program marker in the last two bits and sample the first bit.
+      for (auto &sample : result.shots) {
+        sample.front() = (rng() & 1U) != 0U ? '1' : '0';
+      }
       // Generate random complex numbers and calculate the norm
       result.state_vec.reserve(1U << num_qubits);
       double norm = 0.0;
       for (size_t i = 0; i < 1U << num_qubits; ++i) {
-        const auto &c = result.state_vec.emplace_back(CXX_QDMI_generate_real(),
-                                                      CXX_QDMI_generate_real());
+        const auto &c = result.state_vec.emplace_back(real(rng), real(rng));
         norm += std::norm(c);
       }
       // Normalize the vector
@@ -607,7 +557,7 @@ int CXX_QDMI_device_job_submit(CXX_QDMI_Device_Job job) {
   } catch (...) {
     return QDMI_ERROR_FATAL;
   }
-  CXX_QDMI_set_device_status(QDMI_DEVICE_STATUS_BUSY);
+  Device_status() = QDMI_DEVICE_STATUS_BUSY;
   // Here, the actual submission of the problem to the device would happen
   // ...
   // Set job status to running for demonstration purposes
@@ -621,7 +571,7 @@ int CXX_QDMI_device_job_cancel(CXX_QDMI_Device_Job job) {
   }
 
   job->status = QDMI_JOB_STATUS_CANCELED;
-  CXX_QDMI_set_device_status(QDMI_DEVICE_STATUS_IDLE);
+  Device_status() = QDMI_DEVICE_STATUS_IDLE;
   return QDMI_SUCCESS;
 } /// [DOXYGEN FUNCTION END]
 
@@ -630,9 +580,9 @@ int CXX_QDMI_device_job_check(CXX_QDMI_Device_Job job,
   if (job == nullptr || status == nullptr) {
     return QDMI_ERROR_INVALIDARGUMENT;
   }
-  // randomly decide whether job is done or not
-  if (job->status == QDMI_JOB_STATUS_RUNNING && CXX_QDMI_generate_bit()) {
-    CXX_QDMI_set_device_status(QDMI_DEVICE_STATUS_IDLE);
+  // Submission prepares the results synchronously.
+  if (job->status == QDMI_JOB_STATUS_RUNNING) {
+    Device_status() = QDMI_DEVICE_STATUS_IDLE;
     job->status = QDMI_JOB_STATUS_DONE;
   }
   *status = job->status;
@@ -650,7 +600,7 @@ int CXX_QDMI_device_job_wait(CXX_QDMI_Device_Job job,
     return QDMI_SUCCESS;
   }
   job->status = QDMI_JOB_STATUS_DONE;
-  CXX_QDMI_set_device_status(QDMI_DEVICE_STATUS_IDLE);
+  Device_status() = QDMI_DEVICE_STATUS_IDLE;
   return QDMI_SUCCESS;
 } /// [DOXYGEN FUNCTION END]
 
@@ -903,8 +853,7 @@ int CXX_QDMI_device_session_query_device_property(
   ADD_STRING_PROPERTY(QDMI_DEVICE_PROPERTY_LIBRARYVERSION, QDMI_VERSION, prop,
                       size, value, size_ret)
   ADD_SINGLE_VALUE_PROPERTY(QDMI_DEVICE_PROPERTY_STATUS, QDMI_Device_Status,
-                            CXX_QDMI_get_device_status(), prop, size, value,
-                            size_ret)
+                            Device_status().load(), prop, size, value, size_ret)
   ADD_SINGLE_VALUE_PROPERTY(QDMI_DEVICE_PROPERTY_QUBITSNUM, size_t, 5, prop,
                             size, value, size_ret)
   ADD_LIST_PROPERTY(QDMI_DEVICE_PROPERTY_SITES, CXX_QDMI_Site, CXX_DEVICE_SITES,

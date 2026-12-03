@@ -780,6 +780,72 @@ TEST_P(QDMIImplementationTest, JobLifecycle) {
   QDMI_job_free(job);
 }
 
+TEST_P(QDMIImplementationTest, SeededBatchReplaysIndividualPrograms) {
+  if (mode == TEST_SESSION_MODE::READONLY) {
+    GTEST_SKIP() << "Sampling requires a writable job";
+  }
+  constexpr auto program = std::to_array("OPENQASM 2.0; qreg q[1];");
+  const std::array<const void *, 2> programs{program.data(), program.data()};
+  const std::array<size_t, 2> sizes{program.size(), program.size()};
+  constexpr size_t shots = 32;
+  const auto submit = [&](QDMI_Job &job, size_t count, uint32_t seed) {
+    ASSERT_EQ(QDMI_device_create_job(device, &job), QDMI_SUCCESS);
+    ASSERT_EQ(QDMI_job_set_programs(job, QASM2_FORMAT, count, sizes.data(),
+                                    programs.data()),
+              QDMI_SUCCESS);
+    ASSERT_EQ(QDMI_job_set_parameter(job, QDMI_JOB_PARAMETER_SEED, sizeof(seed),
+                                     &seed),
+              QDMI_SUCCESS);
+    ASSERT_EQ(QDMI_job_set_parameter(job, QDMI_JOB_PARAMETER_SHOTSNUM,
+                                     sizeof(shots), &shots),
+              QDMI_SUCCESS);
+    ASSERT_EQ(QDMI_job_submit(job), QDMI_SUCCESS);
+    EXPECT_EQ(QDMI_job_set_parameter(job, QDMI_JOB_PARAMETER_SEED, sizeof(seed),
+                                     &seed),
+              QDMI_ERROR_BADSTATE);
+    uint32_t actual = 0;
+    EXPECT_EQ(QDMI_job_query_property(job, QDMI_JOB_PROPERTY_SEED,
+                                      sizeof(actual), &actual, nullptr),
+              QDMI_SUCCESS);
+    EXPECT_EQ(actual, seed);
+  };
+  const auto collect = [](QDMI_Job job, size_t count,
+                          std::vector<std::string> &results) {
+    ASSERT_EQ(QDMI_job_wait(job, 0), QDMI_SUCCESS);
+    for (size_t i = 0; i < count; ++i) {
+      size_t size = 0;
+      ASSERT_EQ(QDMI_job_get_results(job, i, QDMI_JOB_RESULT_SHOTS, 0, nullptr,
+                                     &size),
+                QDMI_SUCCESS);
+      auto &data = results.emplace_back(size, '\0');
+      ASSERT_EQ(QDMI_job_get_results(job, i, QDMI_JOB_RESULT_SHOTS, size,
+                                     data.data(), nullptr),
+                QDMI_SUCCESS);
+    }
+    QDMI_job_free(job);
+  };
+  std::vector<std::string> batch;
+  std::vector<std::string> singles;
+  std::array<QDMI_Job, 3> jobs{};
+  submit(jobs[0], 2, UINT32_MAX);
+  submit(jobs[1], 1, UINT32_MAX);
+  submit(jobs[2], 1, 0);
+  std::unordered_set<std::string> ids;
+  for (auto *const job : jobs) {
+    std::array<char, 32> id{};
+    ASSERT_EQ(QDMI_job_query_property(job, QDMI_JOB_PROPERTY_ID, id.size(),
+                                      id.data(), nullptr),
+              QDMI_SUCCESS);
+    EXPECT_TRUE(ids.emplace(id.data()).second);
+  }
+  collect(jobs[1], 1, singles);
+  collect(jobs[2], 1, singles);
+  collect(jobs[0], 2, batch);
+  ASSERT_EQ(batch.size(), 2U);
+  EXPECT_NE(batch.front(), batch.back());
+  EXPECT_EQ(batch, singles);
+}
+
 TEST_P(QDMIImplementationTest, MultiProgramJob) {
   if (mode == TEST_SESSION_MODE::READONLY) {
     GTEST_SKIP() << "Skipping test for read-only session";
@@ -974,8 +1040,9 @@ TEST_P(QDMIImplementationTest, MultiProgramJob) {
                                    actual.data(), nullptr),
               QDMI_SUCCESS);
     actual.pop_back();
-    EXPECT_EQ(actual, std::string(fomac.get_qubits_num() - 2, '0') +
-                          std::string(expected_shots.at(i)));
+    ASSERT_EQ(actual.size(), fomac.get_qubits_num());
+    EXPECT_EQ(actual.substr(1), std::string(fomac.get_qubits_num() - 3, '0') +
+                                    std::string(expected_shots.at(i)));
   }
 
   QDMI_job_free(job);
