@@ -5,6 +5,7 @@ var group__client__job__interface =
     [ "QDMI_Job_Property", "group__client__job__interface.html#ga107d5cd42068915f772685dae80f2d7e", null ],
     [ "QDMI_JOB_PARAMETER_T", "group__client__job__interface.html#ga1e7131664b094eb409d0f44d731f51f5", [
       [ "QDMI_JOB_PARAMETER_SHOTSNUM", "group__client__job__interface.html#gga1e7131664b094eb409d0f44d731f51f5a21a7c498f22ef05c9a72f354f6f89a81", null ],
+      [ "QDMI_JOB_PARAMETER_SEED", "group__client__job__interface.html#gga1e7131664b094eb409d0f44d731f51f5a28b31175f20429aba29aefcb7284c37e", null ],
       [ "QDMI_JOB_PARAMETER_MAX", "group__client__job__interface.html#gga1e7131664b094eb409d0f44d731f51f5aa94ff18351f57072ad1e9223583ff978", null ],
       [ "QDMI_JOB_PARAMETER_CUSTOM1", "group__client__job__interface.html#gga1e7131664b094eb409d0f44d731f51f5a06fddbae216743659f3268c0e31554c8", null ],
       [ "QDMI_JOB_PARAMETER_CUSTOM2", "group__client__job__interface.html#gga1e7131664b094eb409d0f44d731f51f5aa6438cc893fc43e5124f0ee5a969de2b", null ],
@@ -18,6 +19,7 @@ var group__client__job__interface =
       [ "QDMI_JOB_PROPERTY_SHOTSNUM", "group__client__job__interface.html#gga8f2f468604e24bab4c86cdb781b879bba63b4303048a3617aa06ac9ccb1795f23", null ],
       [ "QDMI_JOB_PROPERTY_QUEUEPOSITION", "group__client__job__interface.html#gga8f2f468604e24bab4c86cdb781b879bbaa9dc7b2d271978db909921a417b223d9", null ],
       [ "QDMI_JOB_PROPERTY_PROGRAMSNUM", "group__client__job__interface.html#gga8f2f468604e24bab4c86cdb781b879bba43d824ed6fbd28af6a95c64c9403033b", null ],
+      [ "QDMI_JOB_PROPERTY_SEED", "group__client__job__interface.html#gga8f2f468604e24bab4c86cdb781b879bba382b3a2c64d48441719bd4b6f646a5e8", null ],
       [ "QDMI_JOB_PROPERTY_MAX", "group__client__job__interface.html#gga8f2f468604e24bab4c86cdb781b879bba14db954932a0e76a751f89e75eda5351", null ],
       [ "QDMI_JOB_PROPERTY_CUSTOM1", "group__client__job__interface.html#gga8f2f468604e24bab4c86cdb781b879bba016257118753c19a5a86da3310be27cc", null ],
       [ "QDMI_JOB_PROPERTY_CUSTOM2", "group__client__job__interface.html#gga8f2f468604e24bab4c86cdb781b879bba95c21c814e579b6ac1d736ba57d69287", null ],

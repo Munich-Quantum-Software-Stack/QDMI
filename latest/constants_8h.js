@@ -47,6 +47,7 @@ var constants_8h =
     ] ],
     [ "QDMI_DEVICE_JOB_PARAMETER_T", "constants_8h.html#a40dd25c531ebf99fb4b46469083b609e", [
       [ "QDMI_DEVICE_JOB_PARAMETER_SHOTSNUM", "constants_8h.html#a40dd25c531ebf99fb4b46469083b609ea4ecec990e69afb205f9801433be37b26", null ],
+      [ "QDMI_DEVICE_JOB_PARAMETER_SEED", "constants_8h.html#a40dd25c531ebf99fb4b46469083b609ea63d2e48105542caeb215fffb58e84ab2", null ],
       [ "QDMI_DEVICE_JOB_PARAMETER_MAX", "constants_8h.html#a40dd25c531ebf99fb4b46469083b609ea535c764f6d9b057069cc2f98e5e3731d", null ],
       [ "QDMI_DEVICE_JOB_PARAMETER_CUSTOM1", "constants_8h.html#a40dd25c531ebf99fb4b46469083b609ea59a7b1b3e9da8f9b71b0aec5fd1eb0d9", null ],
       [ "QDMI_DEVICE_JOB_PARAMETER_CUSTOM2", "constants_8h.html#a40dd25c531ebf99fb4b46469083b609ea7c7b2bfd16a3fc1c8aa6820f9c76112b", null ],
@@ -60,6 +61,7 @@ var constants_8h =
       [ "QDMI_DEVICE_JOB_PROPERTY_SHOTSNUM", "constants_8h.html#a6e4d18c7fa5d383bbcc1498abe090d4faad5344a33a120865b1c6f987b9fe023c", null ],
       [ "QDMI_DEVICE_JOB_PROPERTY_QUEUEPOSITION", "constants_8h.html#a6e4d18c7fa5d383bbcc1498abe090d4fa4fdb1643973913aeb1f201e3484e7f79", null ],
       [ "QDMI_DEVICE_JOB_PROPERTY_PROGRAMSNUM", "constants_8h.html#a6e4d18c7fa5d383bbcc1498abe090d4faa24add14b040fb44b0daac7f5714fafc", null ],
+      [ "QDMI_DEVICE_JOB_PROPERTY_SEED", "constants_8h.html#a6e4d18c7fa5d383bbcc1498abe090d4faa819bec17e73ed041e3cf95d06de95dd", null ],
       [ "QDMI_DEVICE_JOB_PROPERTY_MAX", "constants_8h.html#a6e4d18c7fa5d383bbcc1498abe090d4fac476c098fa8050146b00c2857a151303", null ],
       [ "QDMI_DEVICE_JOB_PROPERTY_CUSTOM1", "constants_8h.html#a6e4d18c7fa5d383bbcc1498abe090d4fa19282bf485e4af273b4cfff5290540d6", null ],
       [ "QDMI_DEVICE_JOB_PROPERTY_CUSTOM2", "constants_8h.html#a6e4d18c7fa5d383bbcc1498abe090d4fad86d4edb36e54ab09f6c3a424d5bc8e4", null ],

@@ -205,6 +205,12 @@
       <arglist></arglist>
     </member>
     <member kind="enumvalue">
+      <name>QDMI_JOB_PARAMETER_SEED</name>
+      <anchorfile>group__client__job__interface.html</anchorfile>
+      <anchor>gga1e7131664b094eb409d0f44d731f51f5a28b31175f20429aba29aefcb7284c37e</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="enumvalue">
       <name>QDMI_JOB_PARAMETER_MAX</name>
       <anchorfile>group__client__job__interface.html</anchorfile>
       <anchor>gga1e7131664b094eb409d0f44d731f51f5aa94ff18351f57072ad1e9223583ff978</anchor>
@@ -275,6 +281,12 @@
       <name>QDMI_JOB_PROPERTY_PROGRAMSNUM</name>
       <anchorfile>group__client__job__interface.html</anchorfile>
       <anchor>gga8f2f468604e24bab4c86cdb781b879bba43d824ed6fbd28af6a95c64c9403033b</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="enumvalue">
+      <name>QDMI_JOB_PROPERTY_SEED</name>
+      <anchorfile>group__client__job__interface.html</anchorfile>
+      <anchor>gga8f2f468604e24bab4c86cdb781b879bba382b3a2c64d48441719bd4b6f646a5e8</anchor>
       <arglist></arglist>
     </member>
     <member kind="enumvalue">
@@ -761,6 +773,12 @@
       <arglist></arglist>
     </member>
     <member kind="enumvalue">
+      <name>QDMI_DEVICE_JOB_PARAMETER_SEED</name>
+      <anchorfile>constants_8h.html</anchorfile>
+      <anchor>a40dd25c531ebf99fb4b46469083b609ea63d2e48105542caeb215fffb58e84ab2</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="enumvalue">
       <name>QDMI_DEVICE_JOB_PARAMETER_MAX</name>
       <anchorfile>constants_8h.html</anchorfile>
       <anchor>a40dd25c531ebf99fb4b46469083b609ea535c764f6d9b057069cc2f98e5e3731d</anchor>
@@ -831,6 +849,12 @@
       <name>QDMI_DEVICE_JOB_PROPERTY_PROGRAMSNUM</name>
       <anchorfile>constants_8h.html</anchorfile>
       <anchor>a6e4d18c7fa5d383bbcc1498abe090d4faa24add14b040fb44b0daac7f5714fafc</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="enumvalue">
+      <name>QDMI_DEVICE_JOB_PROPERTY_SEED</name>
+      <anchorfile>constants_8h.html</anchorfile>
+      <anchor>a6e4d18c7fa5d383bbcc1498abe090d4faa819bec17e73ed041e3cf95d06de95dd</anchor>
       <arglist></arglist>
     </member>
     <member kind="enumvalue">
@@ -2021,6 +2045,12 @@
       <arglist></arglist>
     </member>
     <member kind="enumvalue">
+      <name>QDMI_JOB_PARAMETER_SEED</name>
+      <anchorfile>group__client__job__interface.html</anchorfile>
+      <anchor>gga1e7131664b094eb409d0f44d731f51f5a28b31175f20429aba29aefcb7284c37e</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="enumvalue">
       <name>QDMI_JOB_PARAMETER_MAX</name>
       <anchorfile>group__client__job__interface.html</anchorfile>
       <anchor>gga1e7131664b094eb409d0f44d731f51f5aa94ff18351f57072ad1e9223583ff978</anchor>
@@ -2091,6 +2121,12 @@
       <name>QDMI_JOB_PROPERTY_PROGRAMSNUM</name>
       <anchorfile>group__client__job__interface.html</anchorfile>
       <anchor>gga8f2f468604e24bab4c86cdb781b879bba43d824ed6fbd28af6a95c64c9403033b</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="enumvalue">
+      <name>QDMI_JOB_PROPERTY_SEED</name>
+      <anchorfile>group__client__job__interface.html</anchorfile>
+      <anchor>gga8f2f468604e24bab4c86cdb781b879bba382b3a2c64d48441719bd4b6f646a5e8</anchor>
       <arglist></arglist>
     </member>
     <member kind="enumvalue">

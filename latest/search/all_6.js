@@ -9,7 +9,7 @@ var searchData=
   ['a_20quantum_20program_6',['Does installing QDMI let me run a quantum program?',['../md_docs_2faq.html#does-installing-qdmi-let-me-run-a-quantum-program',1,'']]],
   ['a_20simulator_20or_20external_20device_7',['Move to a Simulator or External Device',['../md_docs_2getting__started.html#getting-started-runtime',1,'']]],
   ['a_20starting_20point_8',['Choose a Starting Point',['../index.html#choose-a-starting-point',1,'']]],
-  ['added_9',['Added',['../md_CHANGELOG.html#added',1,'Added'],['../md_CHANGELOG.html#added-1',1,'Added'],['../md_CHANGELOG.html#added-2',1,'Added'],['../md_CHANGELOG.html#added-3',1,'Added'],['../md_CHANGELOG.html#added-4',1,'Added'],['../md_CHANGELOG.html#added-5',1,'Added'],['../md_CHANGELOG.html#added-6',1,'Added'],['../md_CHANGELOG.html#added-7',1,'Added']]],
+  ['added_9',['Added',['../md_CHANGELOG.html#added',1,'Added'],['../md_CHANGELOG.html#added-1',1,'Added'],['../md_CHANGELOG.html#added-2',1,'Added'],['../md_CHANGELOG.html#added-3',1,'Added'],['../md_CHANGELOG.html#added-4',1,'Added'],['../md_CHANGELOG.html#added-5',1,'Added'],['../md_CHANGELOG.html#added-6',1,'Added'],['../md_CHANGELOG.html#added-7',1,'Added'],['../md_CHANGELOG.html#added-8',1,'Added']]],
   ['additional_20artwork_20and_20licenses_10',['Additional Artwork and Licenses',['../md_docs_2__static_2logos_2SOURCES.html#additional-artwork-and-licenses',1,'']]],
   ['adds_11',['What MQT Core Adds',['../md_docs_2rationale.html#what-mqt-core-adds',1,'']]],
   ['advisory_12',['Calibration advisory',['../md_UPGRADING.html#calibration-advisory',1,'']]],
