@@ -63,8 +63,8 @@ this case. The default [device template](templates.md) includes it.
   probed for support. Devices must supply a nonempty name, device version and
   QDMI library version. Supported properties are read into exact and oversized
   typed buffers, with and without a returned size. Checks cover short buffers,
-  empty lists, scalar and array sizes, NUL-terminated strings, valid handles and
-  enum values. The harness limits each property to 64 MiB.
+  empty lists, scalar and array sizes, strings with exactly one NUL at the end,
+  valid handles and enum values. The harness limits each property to 64 MiB.
 - **Relationships.** Checks include unique site indices and complete coordinate
   triples, coupling pairs, operation loci and zone membership, and canonical
   units for physical values. The suite also queries duration and fidelity on

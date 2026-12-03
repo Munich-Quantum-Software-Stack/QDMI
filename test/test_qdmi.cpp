@@ -121,6 +121,33 @@ TEST(QDMIConformanceTest, RejectsMalformedPropertyResults) {
                           "invalid payload size");
 }
 
+TEST(QDMIConformanceTest, RejectsMetadataAfterStringTerminator) {
+  const auto query = [](int, size_t capacity, void *out, size_t *size_ret) {
+    constexpr char name[] = "A\0B";
+    if (out != nullptr) {
+      if (capacity < sizeof(name)) {
+        return QDMI_ERROR_INVALIDARGUMENT;
+      }
+      std::memcpy(out, name, sizeof(name));
+    }
+    if (size_ret != nullptr) {
+      *size_ret = sizeof(name);
+    }
+    return QDMI_SUCCESS;
+  };
+  for (const bool oversized : {false, true}) {
+    for (const bool return_size : {false, true}) {
+      const qdmi::conformance::detail::Properties reader{
+          query,
+          [](int) {},
+          {.oversized = oversized, .return_size = return_size}};
+      EXPECT_NONFATAL_FAILURE(
+          (void)reader.read_array<char>(QDMI_DEVICE_PROPERTY_NAME),
+          "embedded NUL");
+    }
+  }
+}
+
 TEST(QDMIDriverLoadingTest, LazyInitializationIsTransactionalAndRetryable) {
   EXPECT_EQ(QDMI_driver_get_client_abi_version(), QDMI_CLIENT_ABI_VERSION);
   const char *original_conf = std::getenv("QDMI_CONF");

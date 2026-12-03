@@ -159,6 +159,10 @@ template <class Query, class CheckNull> struct Properties {
         ADD_FAILURE() << "string has no terminating NUL";
         return {};
       }
+      if (std::memchr(storage.data(), '\0', count - 1) != nullptr) {
+        ADD_FAILURE() << "string contains an embedded NUL";
+        return {};
+      }
     }
     if constexpr (list) {
       storage.resize(count);
