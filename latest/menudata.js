@@ -34,7 +34,8 @@ var menudata={children:[
 {text:"Architecture and Rationale",url:"md_docs_2rationale.html"},
 {text:"Using QDMI with CMake",url:"md_docs_2installation.html"},
 {text:"Examples",url:"md_docs_2examples.html"},
-{text:"Template",url:"md_docs_2templates.html"}]},
+{text:"Template",url:"md_docs_2templates.html"},
+{text:"Device Testing",url:"md_docs_2testing.html"}]},
 {text:"Changelog",url:"md_CHANGELOG.html"},
 {text:"Upgrade Guide",url:"md_UPGRADING.html"},
 {text:"Development",url:"md_docs_2contributing.html",children:[

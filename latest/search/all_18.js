@@ -40,13 +40,14 @@ var searchData=
   ['submission_37',['Calibration submission',['../md_UPGRADING.html#calibration-submission',1,'']]],
   ['submission_20and_20results_38',['Verify Discovery, Submission, and Results',['../md_docs_2getting__started.html#getting-started-checkpoint',1,'']]],
   ['submitting_20a_20job_39',['Submitting a Job',['../md_docs_2examples.html#device-submit',1,'']]],
-  ['summary_40',['Summary',['../md_docs_2ai__usage.html#summary',1,'']]],
-  ['summary_20of_20breaking_20changes_41',['Summary of Breaking Changes',['../md_UPGRADING.html#summary-of-breaking-changes',1,'']]],
-  ['support_42',['Support',['../md_docs_2support.html',1,'']]],
-  ['support_43',['support',['../md_UPGRADING.html#macos-support',1,'macOS support'],['../md_UPGRADING.html#python-support',1,'Python support']]],
-  ['support_20for_20multicore_20architectures_44',['Support for multicore architectures',['../md_UPGRADING.html#support-for-multicore-architectures',1,'']]],
-  ['support_20the_20same_20programs_20and_20results_45',['Does every device support the same programs and results?',['../md_docs_2faq.html#does-every-device-support-the-same-programs-and-results',1,'']]],
-  ['sustainable_20open_20source_46',['Sustainable Open Source',['../md_docs_2ai__usage.html#sustainable-open-source',1,'']]],
-  ['symbol_20prefixes_20exported_20from_20device_20targets_47',['Stable device IDs and symbol prefixes exported from device targets',['../md_UPGRADING.html#stable-device-ids-and-symbol-prefixes-exported-from-device-targets',1,'']]],
-  ['symbols_20of_20device_20implementations_48',['New header for managing exported symbols of device implementations',['../md_UPGRADING.html#new-header-for-managing-exported-symbols-of-device-implementations',1,'']]]
+  ['suite_20to_20a_20test_40',['Add the suite to a test',['../md_docs_2testing.html#add-the-suite-to-a-test',1,'']]],
+  ['summary_41',['Summary',['../md_docs_2ai__usage.html#summary',1,'']]],
+  ['summary_20of_20breaking_20changes_42',['Summary of Breaking Changes',['../md_UPGRADING.html#summary-of-breaking-changes',1,'']]],
+  ['support_43',['Support',['../md_docs_2support.html',1,'']]],
+  ['support_44',['support',['../md_UPGRADING.html#macos-support',1,'macOS support'],['../md_UPGRADING.html#python-support',1,'Python support']]],
+  ['support_20for_20multicore_20architectures_45',['Support for multicore architectures',['../md_UPGRADING.html#support-for-multicore-architectures',1,'']]],
+  ['support_20the_20same_20programs_20and_20results_46',['Does every device support the same programs and results?',['../md_docs_2faq.html#does-every-device-support-the-same-programs-and-results',1,'']]],
+  ['sustainable_20open_20source_47',['Sustainable Open Source',['../md_docs_2ai__usage.html#sustainable-open-source',1,'']]],
+  ['symbol_20prefixes_20exported_20from_20device_20targets_48',['Stable device IDs and symbol prefixes exported from device targets',['../md_UPGRADING.html#stable-device-ids-and-symbol-prefixes-exported-from-device-targets',1,'']]],
+  ['symbols_20of_20device_20implementations_49',['New header for managing exported symbols of device implementations',['../md_UPGRADING.html#new-header-for-managing-exported-symbols-of-device-implementations',1,'']]]
 ];

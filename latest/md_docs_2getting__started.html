@@ -195,7 +195,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2getti
 <p>The <a class="el" href="md_docs_2installation.html" title="Using QDMI with CMake">CMake installation guide</a> explains the selected revision and how to install the interface headers. A driver and its devices must implement the interface version you use; see the <a class="el" href="md_UPGRADING.html" title="Upgrade Guide">upgrade guide</a>.</p>
 <h1 class="doxsection"><a class="anchor" id="getting-started-build"></a>
 Build the Local Examples</h1>
-<p>You need Git, CMake 3.24 or newer, and C11 and C++20 compilers. Configuration fetches GoogleTest and initially needs network access. From a new checkout:</p>
+<p>You need Git, CMake 3.28 or newer, and C11 and C++20 compilers. Configuration fetches GoogleTest and initially needs network access. From a new checkout:</p>
 <div class="fragment"><div class="line">git clone \</div>
 <div class="line">  https://github.com/Munich-Quantum-Software-Stack/QDMI.git</div>
 <div class="line">cd QDMI</div>
@@ -256,7 +256,8 @@ Diagnose Configuration and Loading Failures</h1>
 <h1 class="doxsection"><a class="anchor" id="getting-started-runtime"></a>
 Move to a Simulator or External Device</h1>
 <p><a href="https://mqt.readthedocs.io/projects/core/en/latest/qdmi/index.html">MQT Core's QDMI guides</a> cover its runtime installation, local DDSIM execution, C++ and Python APIs, and SDK adapters. The <a href="https://mqt.readthedocs.io/projects/core/en/latest/tutorials/qdmi_execution.html">QDMI execution tutorial</a> walks through device discovery, compilation, submission, and result checks using the bundled DDSIM simulator. Its builtin driver supplies configured devices such as <span class="tt">mqt.ddsim.default</span>; manifest discovery and <span class="tt">builtin_driver</span> helpers are MQT Core conveniences. Follow its <a href="https://mqt.readthedocs.io/projects/core/en/latest/qdmi/configuration.html">configuration guide</a> for library registration and its <a href="https://mqt.readthedocs.io/projects/core/en/latest/qdmi/slurm.html">Slurm guide</a> for scheduler integration.</p>
-<p>For <a href="https://amazon-braket-qdmi-device.readthedocs.io/en/latest/">Amazon Braket</a>, <a href="https://iqm-finland.github.io/QDMI-on-IQM/">IQM</a>, or <a href="https://ibm-qdmi-device.readthedocs.io/en/latest/">IBM</a>, use the device project's installation and configuration guides for catalogues, endpoints, credentials, and deployment. Match the runtime and device versions before submitting work. Installing the standalone QDMI headers is not an additional runtime step when using a packaged application stack. </p>
+<p>For <a href="https://amazon-braket-qdmi-device.readthedocs.io/en/latest/">Amazon Braket</a>, <a href="https://iqm-finland.github.io/QDMI-on-IQM/">IQM</a>, or <a href="https://ibm-qdmi-device.readthedocs.io/en/latest/">IBM</a>, use the device project's installation and configuration guides for catalogues, endpoints, credentials, and deployment. Match the runtime and device versions before submitting work. Installing the standalone QDMI headers is not an additional runtime step when using a packaged application stack.</p>
+<p>Device implementers can run the <a class="el" href="md_docs_2testing.html" title="Testing a device implementation">offline conformance checks</a> in their own test suite. </p>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 </div><!-- doc-content -->

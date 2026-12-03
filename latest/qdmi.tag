@@ -2536,6 +2536,11 @@
     <docanchor file="md_docs_2templates.html" title="Building the Template and Running the Tests">template-building</docanchor>
   </compound>
   <compound kind="page">
+    <name>md_docs_2testing</name>
+    <title>Testing a device implementation</title>
+    <filename>md_docs_2testing.html</filename>
+  </compound>
+  <compound kind="page">
     <name>md_CHANGELOG</name>
     <title>Changelog</title>
     <filename>md_CHANGELOG.html</filename>

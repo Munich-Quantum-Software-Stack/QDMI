@@ -73,6 +73,7 @@ var NAVTREEINDEX1 =
 "md_docs_2rationale.html":[1,0],
 "md_docs_2support.html":[0,4],
 "md_docs_2templates.html":[1,3],
+"md_docs_2testing.html":[1,4],
 "pages.html":[],
 "topics.html":[5],
 "types_8h.html":[6,0,4],

@@ -197,16 +197,19 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_CHANGELOG.h
 <h2 class="doxsection"><a class="anchor" id="added"></a>
 Added</h2>
 <ul>
+<li>🧪 Provide reusable offline device conformance checks for session, property query, and job interfaces, including ownership and indexed retrieval of a fixture-supplied program. Use the checks in the C++ example and device template (<a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/591">#591</a>) (<a href="https://github.com/marcelwa">@marcelwa</a>, <a href="https://github.com/denialhaag">@denialhaag</a>, <a href="https://github.com/burgholzer">@burgholzer</a>).</li>
 <li>✨ Add optional per-job simulator seeds with readback and reproducible program batches (<a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/618">#618</a>) (<a href="https://github.com/burgholzer">@burgholzer</a>)</li>
 </ul>
 <h2 class="doxsection"><a class="anchor" id="changed"></a>
 Changed</h2>
 <ul>
+<li>🔧 Require CMake 3.28 for QDMI and device projects generated from its template. Support CMake policies through 4.5 (<a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/591">#591</a>) (<a href="https://github.com/marcelwa">@marcelwa</a>, <a href="https://github.com/denialhaag">@denialhaag</a>, <a href="https://github.com/burgholzer">@burgholzer</a>).</li>
 <li>📝 Define canonical ASCII symbols for length and duration units, and clarify how their prefixes combine with scale factors (<a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/593">#593</a>) (<a href="https://github.com/marcelwa">@marcelwa</a>)</li>
 </ul>
 <h2 class="doxsection"><a class="anchor" id="fixed"></a>
 Fixed</h2>
 <ul>
+<li>🐛 Return <span class="tt"><a class="el" href="constants_8h.html#a450b1adf81abc6f0accbf0ce4abe92f8a916e0810bf915e2ad67f2c1430c54fec" title="Resource is in the wrong state for the operation.">QDMI_ERROR_BADSTATE</a></span> when initializing an already initialized C++ example device session (<a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/591">#591</a>) (<a href="https://github.com/marcelwa">@marcelwa</a>, <a href="https://github.com/denialhaag">@denialhaag</a>, <a href="https://github.com/burgholzer">@burgholzer</a>).</li>
 <li>🐛 Export the <span class="tt">VERSION</span> property of the installed <span class="tt">qdmi::qdmi</span> CMake target (<a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/616">#616</a>) (<a href="https://github.com/burgholzer">@burgholzer</a>)</li>
 </ul>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md140---2026-10-11"></a>
