@@ -20,6 +20,7 @@
 #include "PropertyQuery.hpp"
 #include "@lower@_qdmi/conformance.hpp"
 #include "@lower@_qdmi/device.h"
+#include "qdmi/constants.h"
 
 #include <algorithm>
 #include <array>
@@ -50,11 +51,12 @@ constexpr auto SITE_QUERY = @prefix@_QDMI_device_session_query_site_property;
 constexpr auto OPERATION_QUERY =
     @prefix@_QDMI_device_session_query_operation_property;
 
-constexpr std::array<Buffer_variant, 4> BUFFER_VARIANTS{
-    {{.oversized = false, .return_size = false},
-     {.oversized = false, .return_size = true},
-     {.oversized = true, .return_size = false},
-     {.oversized = true, .return_size = true}}};
+constexpr auto BUFFER_VARIANTS = std::to_array<Buffer_variant>({
+    {.oversized = false, .return_size = false},
+    {.oversized = false, .return_size = true},
+    {.oversized = true, .return_size = false},
+    {.oversized = true, .return_size = true},
+});
 constexpr auto SET_PROGRAMS = @prefix@_QDMI_device_job_set_programs;
 constexpr auto JOB_QUERY = @prefix@_QDMI_device_job_query_property;
 constexpr auto GET_PROGRAM = @prefix@_QDMI_device_job_get_program;
@@ -99,9 +101,12 @@ void Check_session(Session session) {
   EXPECT_TRUE(retrieval == QDMI_ERROR_BADSTATE ||
               retrieval == QDMI_ERROR_NOTSUPPORTED)
       << retrieval;
-  for (const auto result :
-       {RETRIEVE(nullptr, "id", &job), RETRIEVE(session, nullptr, &job),
-        RETRIEVE(session, "", &job), RETRIEVE(session, "id", nullptr)}) {
+  for (const auto result : {
+           RETRIEVE(nullptr, "id", &job),
+           RETRIEVE(session, nullptr, &job),
+           RETRIEVE(session, "", &job),
+           RETRIEVE(session, "id", nullptr),
+       }) {
     EXPECT_TRUE(result == QDMI_ERROR_INVALIDARGUMENT ||
                 result == QDMI_ERROR_NOTSUPPORTED)
         << result;
@@ -154,25 +159,32 @@ void Check_program_readback(Job job, QDMI_Program_Format format,
               result == QDMI_ERROR_NOTSUPPORTED)
       << result;
   for (const auto variant : BUFFER_VARIANTS) {
-    const Properties props{std::bind_front(JOB_QUERY, job),
-                           [](auto prop) {
-                             EXPECT_EQ(
-                                 JOB_QUERY(nullptr, prop, 0, nullptr, nullptr),
-                                 QDMI_ERROR_INVALIDARGUMENT);
-                           },
-                           variant};
+    const Properties props{
+        .query = std::bind_front(JOB_QUERY, job),
+        .check_null = [](auto prop) {
+          EXPECT_EQ(JOB_QUERY(nullptr, prop, 0, nullptr, nullptr),
+                    QDMI_ERROR_INVALIDARGUMENT);
+        },
+        .variant = variant,
+    };
     EXPECT_EQ(
         props.read<QDMI_Program_Format>(QDMI_DEVICE_JOB_PROPERTY_PROGRAMFORMAT),
         format);
     EXPECT_EQ(props.read<size_t>(QDMI_DEVICE_JOB_PROPERTY_PROGRAMSNUM), count);
-    const Properties inputs{std::bind_front(GET_PROGRAM, job), [](size_t) {},
-                            variant};
-    for (size_t i = 0; i < count; ++i) {
+    const Properties inputs{
+        .query = std::bind_front(GET_PROGRAM, job),
+        .check_null = [](size_t) {},
+        .variant = variant,
+    };
+    for (size_t i = 0; const auto sample : samples) {
       SCOPED_TRACE(i);
       const auto copy = inputs.read_array<std::byte>(i);
-      ASSERT_TRUE(copy.has_value());
-      EXPECT_TRUE(std::ranges::equal(*copy, std::as_bytes(samples[i])))
+      if (!copy) {
+        FAIL() << "program bytes could not be read";
+      }
+      EXPECT_TRUE(std::ranges::equal(*copy, std::as_bytes(sample)))
           << "program bytes changed";
+      ++i;
     }
   }
 }
@@ -185,7 +197,7 @@ void Check_program(Job job, QDMI_Program_Format format,
   ASSERT_EQ(set(1, nullptr, nullptr), QDMI_SUCCESS);
   const std::array samples{sample, second.empty() ? sample : second};
   std::vector<char> source(sample.begin(), sample.end());
-  std::vector<char> other(samples[1].begin(), samples[1].end());
+  std::vector<char> other(samples.back().begin(), samples.back().end());
   std::array<const void *, 2> programs{source.data(), other.data()};
   std::array sizes{source.size(), other.size()};
   const auto batch = set(2, sizes.data(), nullptr);
@@ -206,10 +218,10 @@ void Check_program(Job job, QDMI_Program_Format format,
   }
   // A rejecting setter and a support probe both preserve the configured list.
   EXPECT_EQ(set(1, nullptr, programs.data()), QDMI_ERROR_INVALIDARGUMENT);
-  sizes[count - 1] = 0;
+  sizes.at(count - 1) = 0;
   EXPECT_EQ(set(count, sizes.data(), programs.data()),
             QDMI_ERROR_INVALIDARGUMENT);
-  sizes[count - 1] = samples[count - 1].size();
+  sizes.at(count - 1) = samples.at(count - 1).size();
   // Standard text formats require exactly one NUL, at the end. Custom
   // formats define their own payload encoding.
   if (format == QDMI_PROGRAM_FORMAT_QASM2 ||
@@ -229,18 +241,18 @@ void Check_program(Job job, QDMI_Program_Format format,
       source.front() = sample.front();
     }
   }
-  programs[count - 1] = nullptr;
+  programs.at(count - 1) = nullptr;
   EXPECT_EQ(set(count, sizes.data(), programs.data()),
             QDMI_ERROR_INVALIDARGUMENT);
   EXPECT_EQ(set(1, sizes.data(), nullptr), QDMI_SUCCESS);
-  source.front() ^= 1;
-  other.front() ^= 1;
+  std::as_writable_bytes(std::span{source}).front() ^= std::byte{1};
+  std::as_writable_bytes(std::span{other}).front() ^= std::byte{1};
   sizes.fill(0);
 
   Check_program_readback(job, format, std::span{samples}.first(count));
   if (count == 2) {
-    const void *replacement = samples[1].data();
-    const size_t length = samples[1].size();
+    const void *replacement = samples.back().data();
+    const size_t length = samples.back().size();
     ASSERT_EQ(set(1, &length, &replacement), QDMI_SUCCESS);
     Check_program_readback(job, format, std::span{samples}.last(1));
   }
@@ -301,27 +313,31 @@ void Check_jobs(Session session, QDMI_Program_Format format,
             QDMI_ERROR_INVALIDARGUMENT);
   EXPECT_EQ(SET_PROGRAMS(job, QDMI_PROGRAM_FORMAT_QASM2, 0, nullptr, nullptr),
             QDMI_ERROR_INVALIDARGUMENT);
-  for (int reserved : {6, 9}) {
+  for (const int reserved : {6, 9}) {
     EXPECT_EQ(SET_PROGRAMS(job, static_cast<QDMI_Program_Format>(reserved), 1,
                            nullptr, nullptr),
               QDMI_ERROR_NOTSUPPORTED);
   }
-  for (int reserved : {0, 1}) {
+  for (const int reserved : {0, 1}) {
     EXPECT_EQ(
         @prefix@_QDMI_device_job_set_parameter(
             job, static_cast<QDMI_Device_Job_Parameter>(reserved), 0, nullptr),
         QDMI_ERROR_NOTSUPPORTED);
   }
-  EXPECT_EQ(JOB_QUERY(job, static_cast<QDMI_Device_Job_Property>(2), 0, nullptr,
-                      nullptr),
+  // Value 2 is reserved in the ABI and intentionally has no enumerator.
+  // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange)
+  constexpr auto reserved_property = static_cast<QDMI_Device_Job_Property>(2);
+  EXPECT_EQ(JOB_QUERY(job, reserved_property, 0, nullptr, nullptr),
             QDMI_ERROR_NOTSUPPORTED);
   const auto position = JOB_QUERY(job, QDMI_DEVICE_JOB_PROPERTY_QUEUEPOSITION,
                                   0, nullptr, nullptr);
   EXPECT_TRUE(position == QDMI_ERROR_BADSTATE ||
               position == QDMI_ERROR_NOTSUPPORTED)
       << position;
-  for (auto prop : {QDMI_DEVICE_JOB_PROPERTY_PROGRAMFORMAT,
-                    QDMI_DEVICE_JOB_PROPERTY_PROGRAMSNUM}) {
+  for (const auto prop : {
+           QDMI_DEVICE_JOB_PROPERTY_PROGRAMFORMAT,
+           QDMI_DEVICE_JOB_PROPERTY_PROGRAMSNUM,
+       }) {
     EXPECT_EQ(@prefix@_QDMI_device_job_query_property(job, prop, 0, nullptr, nullptr),
               QDMI_ERROR_BADSTATE);
   }
@@ -347,7 +363,8 @@ void Check_jobs(Session session, QDMI_Program_Format format,
 bool Valid_unit(std::span<const char> unit, char base) {
   constexpr std::array<std::string_view, 25> prefixes{
       "q",  "r", "y", "z", "a", "f", "p", "n", "u", "m", "c", "d", "",
-      "da", "h", "k", "M", "G", "T", "P", "E", "Z", "Y", "R", "Q"};
+      "da", "h", "k", "M", "G", "T", "P", "E", "Z", "Y", "R", "Q",
+  };
   const std::string_view symbol(unit.data(), unit.size() - 1);
   return symbol.ends_with(base) &&
          std::ranges::find(prefixes, symbol.substr(0, symbol.size() - 1)) !=
@@ -378,14 +395,15 @@ void Check_sites(Session session, Buffer_variant variant, Units units,
     ASSERT_NE(site, nullptr);
 
     const Properties props{
-        std::bind_front(SITE_QUERY, session, site),
-        [&](auto prop) {
+        .query = std::bind_front(SITE_QUERY, session, site),
+        .check_null = [&](auto prop) {
           EXPECT_EQ(SITE_QUERY(nullptr, site, prop, 0, nullptr, nullptr),
                     QDMI_ERROR_INVALIDARGUMENT);
           EXPECT_EQ(SITE_QUERY(session, nullptr, prop, 0, nullptr, nullptr),
                     QDMI_ERROR_INVALIDARGUMENT);
         },
-        variant};
+        .variant = variant,
+    };
     EXPECT_EQ(
         SITE_QUERY(session, site, QDMI_SITE_PROPERTY_MAX, 0, nullptr, nullptr),
         QDMI_ERROR_INVALIDARGUMENT);
@@ -397,7 +415,7 @@ void Check_sites(Session session, Buffer_variant variant, Units units,
     props.read_array<char>(QDMI_SITE_PROPERTY_NAME);
     props.read<uint64_t>(QDMI_SITE_PROPERTY_MODULEINDEX);
     props.read<uint64_t>(QDMI_SITE_PROPERTY_SUBMODULEINDEX);
-    for (auto prop : {QDMI_SITE_PROPERTY_T1, QDMI_SITE_PROPERTY_T2}) {
+    for (const auto prop : {QDMI_SITE_PROPERTY_T1, QDMI_SITE_PROPERTY_T2}) {
       if (props.read<uint64_t>(prop)) {
         EXPECT_TRUE(units.duration);
       }
@@ -405,8 +423,11 @@ void Check_sites(Session session, Buffer_variant variant, Units units,
     const auto zone =
         props.read<bool>(QDMI_SITE_PROPERTY_ISZONE).value_or(false);
     sites.emplace(site, zone);
-    for (auto prop : {QDMI_SITE_PROPERTY_XEXTENT, QDMI_SITE_PROPERTY_YEXTENT,
-                      QDMI_SITE_PROPERTY_ZEXTENT}) {
+    for (const auto prop : {
+             QDMI_SITE_PROPERTY_XEXTENT,
+             QDMI_SITE_PROPERTY_YEXTENT,
+             QDMI_SITE_PROPERTY_ZEXTENT,
+         }) {
       if (props.read<uint64_t>(prop)) {
         EXPECT_TRUE(zone);
         EXPECT_TRUE(units.length);
@@ -431,9 +452,9 @@ void Check_operation(Session session, Buffer_variant variant, Units units,
   ASSERT_NE(operation, nullptr);
   const auto properties = [&](std::span<const Site> locus) {
     return Properties{
-        std::bind_front(OPERATION_QUERY, session, operation, locus.size(),
-                        locus.data(), size_t{0}, nullptr),
-        [=](auto prop) {
+        .query = std::bind_front(OPERATION_QUERY, session, operation,
+                                 locus.size(), locus.data(), size_t{0}, nullptr),
+        .check_null = [=](auto prop) {
           EXPECT_EQ(OPERATION_QUERY(nullptr, operation, locus.size(),
                                     locus.data(), 0, nullptr, prop, 0, nullptr,
                                     nullptr),
@@ -443,7 +464,8 @@ void Check_operation(Session session, Buffer_variant variant, Units units,
                                     nullptr),
                     QDMI_ERROR_INVALIDARGUMENT);
         },
-        variant};
+        .variant = variant,
+    };
   };
   const auto props = properties({});
   EXPECT_EQ(props.query(QDMI_OPERATION_PROPERTY_MAX, 0, nullptr, nullptr),
@@ -454,8 +476,10 @@ void Check_operation(Session session, Buffer_variant variant, Units units,
   const auto zoned =
       props.read<bool>(QDMI_OPERATION_PROPERTY_ISZONED).value_or(false);
   Check_fidelity(props.read<double>(QDMI_OPERATION_PROPERTY_IDLINGFIDELITY));
-  for (auto prop : {QDMI_OPERATION_PROPERTY_BLOCKINGRADIUS,
-                    QDMI_OPERATION_PROPERTY_INTERACTIONRADIUS}) {
+  for (const auto prop : {
+           QDMI_OPERATION_PROPERTY_BLOCKINGRADIUS,
+           QDMI_OPERATION_PROPERTY_INTERACTIONRADIUS,
+       }) {
     if (props.read<uint64_t>(prop)) {
       EXPECT_TRUE(units.length);
     }
@@ -501,17 +525,23 @@ void Check_operation(Session session, Buffer_variant variant, Units units,
 void Check_queries(Session session, Buffer_variant variant,
                    QDMI_Program_Format format) {
   const Properties device{
-      std::bind_front(DEVICE_QUERY, session),
-      [](auto prop) {
+      .query = std::bind_front(DEVICE_QUERY, session),
+      .check_null = [](auto prop) {
         EXPECT_EQ(DEVICE_QUERY(nullptr, prop, 0, nullptr, nullptr),
                   QDMI_ERROR_INVALIDARGUMENT);
       },
-      variant};
-  for (auto prop : {QDMI_DEVICE_PROPERTY_NAME, QDMI_DEVICE_PROPERTY_VERSION,
-                    QDMI_DEVICE_PROPERTY_LIBRARYVERSION}) {
+      .variant = variant,
+  };
+  for (const auto prop : {
+           QDMI_DEVICE_PROPERTY_NAME,
+           QDMI_DEVICE_PROPERTY_VERSION,
+           QDMI_DEVICE_PROPERTY_LIBRARYVERSION,
+       }) {
     SCOPED_TRACE(prop);
     const auto value = device.read_array<char>(prop);
-    ASSERT_TRUE(value) << "required device metadata is missing";
+    if (!value) {
+      FAIL() << "required device metadata is missing";
+    }
     EXPECT_NE(value->front(), '\0') << "required device metadata is empty";
   }
   if (const auto id = device.read_array<char>(QDMI_DEVICE_PROPERTY_ID)) {
@@ -551,8 +581,10 @@ void Check_queries(Session session, Buffer_variant variant,
   const auto sites = device.read_array<Site>(QDMI_DEVICE_PROPERTY_SITES);
   const auto operations =
       device.read_array<Operation>(QDMI_DEVICE_PROPERTY_OPERATIONS);
-  const Units units{.length = length.has_value(),
-                    .duration = duration.has_value()};
+  const Units units{
+      .length = length.has_value(),
+      .duration = duration.has_value(),
+  };
   std::optional<Sites> advertised;
   if (sites) {
     Check_sites(session, variant, units, *sites, advertised.emplace());
@@ -597,7 +629,7 @@ void qdmi::conformance::check_device(Session session,
   EXPECT_EQ(OPERATION_QUERY(session, nullptr, 0, nullptr, 0, nullptr,
                             QDMI_OPERATION_PROPERTY_NAME, 0, nullptr, nullptr),
             QDMI_ERROR_INVALIDARGUMENT);
-  for (int reserved : {8, 9}) {
+  for (const int reserved : {8, 9}) {
     EXPECT_EQ(DEVICE_QUERY(session, static_cast<QDMI_Device_Property>(reserved),
                            0, nullptr, nullptr),
               QDMI_ERROR_NOTSUPPORTED);

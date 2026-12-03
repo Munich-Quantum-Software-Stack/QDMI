@@ -68,7 +68,7 @@ TEST_F(QDMIImplementationTest, DeviceConformance) {
 
 // These properties are part of this device's advertised capabilities.
 TEST_F(QDMIImplementationTest, AdvertisedMetadata) {
-  for (auto property :
+  for (const auto property :
        {QDMI_DEVICE_PROPERTY_SITES, QDMI_DEVICE_PROPERTY_QUBITSNUM}) {
     EXPECT_EQ(CXX_QDMI_device_session_query_device_property(
                   session, property, 0, nullptr, nullptr),

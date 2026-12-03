@@ -43,7 +43,8 @@ struct Buffer_variant {
   bool return_size;
 
   template <class Query, class T>
-  bool retrieve(Query query, size_t bytes, std::span<T> storage) const {
+  [[nodiscard]] bool retrieve(Query query, size_t bytes,
+                              std::span<T> storage) const {
     auto raw = std::as_writable_bytes(storage);
     constexpr auto guard = std::byte{0x7f};
     const auto intact = [&](size_t end) {
@@ -85,7 +86,9 @@ template <class Query, class CheckNull> struct Properties {
   CheckNull check_null;
   Buffer_variant variant;
 
-  template <class T, class Enum> auto read_array(Enum property) const {
+  // Reads also run conformance checks when the caller ignores the value.
+  template <class T, class Enum>
+  auto read_array(Enum property) const { // NOLINT(modernize-use-nodiscard)
     return read<T, true>(property);
   }
 
@@ -155,7 +158,7 @@ template <class Query, class CheckNull> struct Properties {
         }
       }
     } else if constexpr (std::is_same_v<T, char>) {
-      if (count == 0 || storage[count - 1] != '\0') {
+      if (count == 0 || storage.at(count - 1) != '\0') {
         ADD_FAILURE() << "string has no terminating NUL";
         return {};
       }

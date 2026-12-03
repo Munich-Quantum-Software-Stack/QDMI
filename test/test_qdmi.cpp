@@ -95,7 +95,8 @@ TEST(QDMIConformanceTest, RejectsMalformedPropertyResults) {
       return Properties{
           .query = query,
           .check_null = [](int) {},
-          .variant = {.oversized = oversized, .return_size = true}};
+          .variant = {.oversized = oversized, .return_size = true},
+      };
     };
     const auto reader = malformed(sizeof(QDMI_Device_Status));
     EXPECT_NONFATAL_FAILURE((void)reader.read<QDMI_Device_Status>(0),
@@ -106,6 +107,8 @@ TEST(QDMIConformanceTest, RejectsMalformedPropertyResults) {
       EXPECT_NONFATAL_FAILURE((void)malformed(sizeof(bool)).read<bool>(0),
                               "invalid bool representation");
     }
+    EXPECT_NONFATAL_FAILURE((void)malformed(0).read_array<char>(0),
+                            "terminating NUL");
     EXPECT_EQ(malformed(0).read_array<size_t>(0), std::vector<size_t>{});
     for (const size_t bytes : {size_t{0}, sizeof(size_t)}) {
       EXPECT_NONFATAL_FAILURE(
@@ -116,7 +119,8 @@ TEST(QDMIConformanceTest, RejectsMalformedPropertyResults) {
   const Properties missing_size{
       .query = [](int, size_t, void *, size_t *) { return QDMI_SUCCESS; },
       .check_null = [](int) {},
-      .variant = {.oversized = false, .return_size = true}};
+      .variant = {.oversized = false, .return_size = true},
+  };
   EXPECT_NONFATAL_FAILURE((void)missing_size.read<size_t>(0),
                           "invalid payload size");
 }
@@ -140,7 +144,8 @@ TEST(QDMIConformanceTest, RejectsMetadataAfterStringTerminator) {
       const qdmi::conformance::detail::Properties reader{
           .query = query,
           .check_null = [](int) {},
-          .variant = {.oversized = oversized, .return_size = return_size}};
+          .variant = {.oversized = oversized, .return_size = return_size},
+      };
       EXPECT_NONFATAL_FAILURE(
           (void)reader.read_array<char>(QDMI_DEVICE_PROPERTY_NAME),
           "embedded NUL");
