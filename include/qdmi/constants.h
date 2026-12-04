@@ -910,6 +910,29 @@ enum QDMI_OPERATION_PROPERTY_T {
    */
   QDMI_OPERATION_PROPERTY_MEANSHUTTLINGSPEED = 10,
   /**
+   * @brief `double*` (list) The parameter values the device supports for this
+   * operation.
+   * @details The parameter domain consists of one or more alternatives. Each
+   * alternative specifies one inclusive range per parameter, in parameter
+   * order. A combination of values is valid if every value falls within its
+   * corresponding range in the same alternative.
+   *
+   * For an operation with P parameters (see @ref
+   * QDMI_OPERATION_PROPERTY_PARAMETERSNUM), each alternative occupies P
+   * consecutive pairs of lower and upper bounds in the operation's units.
+   * A successful query requires P > 0 and returns complete alternatives.
+   * Both bounds must be finite, and the lower bound must be less than or equal
+   * to the upper bound. Equal bounds specify a fixed value. The range
+   * `[-DBL_MAX, DBL_MAX]` includes every finite double.
+   *
+   * The domain applies to every valid placement of the operation and is
+   * independent of the supplied parameter values. Clients can query it with
+   * both sites and parameters set to `NULL`. If this property returns @ref
+   * QDMI_ERROR_NOTSUPPORTED, clients treat the operation's numeric parameters
+   * as unrestricted.
+   */
+  QDMI_OPERATION_PROPERTY_PARAMETERDOMAIN = 11,
+  /**
    * @brief The maximum value of the enum.
    * @details It can be used by devices for bounds checking and validation of
    * function parameters.
@@ -917,7 +940,7 @@ enum QDMI_OPERATION_PROPERTY_T {
    * @attention This value must remain the last regular member of the enum
    * besides the custom members and must be updated when new members are added.
    */
-  QDMI_OPERATION_PROPERTY_MAX = 11,
+  QDMI_OPERATION_PROPERTY_MAX = 12,
   /**
    * @brief This enum value is reserved for a custom property.
    * @details The device defines the meaning and the type of this property.

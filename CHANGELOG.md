@@ -14,6 +14,9 @@ clients compiled against a different minor or major version.
 
 ### Added
 
+- ✨ Let devices report the parameter values they support for each operation
+  ([#619]) ([\@burgholzer])
+
 - 🧪 Provide reusable offline device conformance checks for session, property
   query, and job interfaces, including ownership and indexed retrieval of a
   fixture-supplied program. Use the checks in the C++ example and device
@@ -325,6 +328,7 @@ for previous changelogs._
 
 <!-- PR links -->
 
+[#619]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/619
 [#618]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/618
 [#616]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/616
 [#591]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/591

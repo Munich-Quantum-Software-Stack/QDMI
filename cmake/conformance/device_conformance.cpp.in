@@ -24,6 +24,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -471,7 +472,21 @@ void Check_operation(Session session, Buffer_variant variant, Units units,
   EXPECT_EQ(props.query(QDMI_OPERATION_PROPERTY_MAX, 0, nullptr, nullptr),
             QDMI_ERROR_INVALIDARGUMENT);
   props.read_array<char>(QDMI_OPERATION_PROPERTY_NAME);
-  props.read<size_t>(QDMI_OPERATION_PROPERTY_PARAMETERSNUM);
+  const auto parameters =
+      props.read<size_t>(QDMI_OPERATION_PROPERTY_PARAMETERSNUM);
+  if (const auto domain =
+          props.read_array<double>(QDMI_OPERATION_PROPERTY_PARAMETERDOMAIN)) {
+    ASSERT_TRUE(parameters);
+    ASSERT_GT(*parameters, 0U);
+    ASSERT_FALSE(domain->empty());
+    ASSERT_EQ(domain->size() % 2, 0U);
+    ASSERT_EQ((domain->size() / 2) % *parameters, 0U);
+    for (size_t i = 0; i < domain->size(); i += 2) {
+      EXPECT_TRUE(std::isfinite(domain->at(i)));
+      EXPECT_TRUE(std::isfinite(domain->at(i + 1)));
+      EXPECT_LE(domain->at(i), domain->at(i + 1));
+    }
+  }
   const auto arity = props.read<size_t>(QDMI_OPERATION_PROPERTY_QUBITSNUM);
   const auto zoned =
       props.read<bool>(QDMI_OPERATION_PROPERTY_ISZONED).value_or(false);
