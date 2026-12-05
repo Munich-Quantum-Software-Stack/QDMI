@@ -24,7 +24,8 @@ clients compiled against a different minor or major version.
 
 ### Changed
 
-- ⬆️ Update [munich-quantum-toolkit/workflows] to `v3.0.0` ([\@denialhaag])
+- ⬆️ Update [munich-quantum-toolkit/workflows] to `v3.0.0` ([#620])
+  ([\@denialhaag])
 - 🔧 Require CMake 3.28 for QDMI and device projects generated from its
   template. Support CMake policies through 4.5 ([#591]) ([\@marcelwa],
   [\@denialhaag], [\@burgholzer]).
@@ -34,7 +35,7 @@ clients compiled against a different minor or major version.
 ### Removed
 
 - 🔥 Remove the package-level `__version__` attribute from the example device
-  and generated device packages ([\@denialhaag])
+  and generated device packages ([#620]) ([\@denialhaag])
 
 ### Fixed
 
@@ -330,6 +331,7 @@ for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#620]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/620
 [#618]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/618
 [#616]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/616
 [#593]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/593
