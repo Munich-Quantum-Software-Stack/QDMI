@@ -23,7 +23,7 @@ if(BUILD_QDMI_DOCS)
       1.18.0
       CACHE STRING "Doxygen version")
   set(DOXYGEN_REV
-      "8e760943e5d9581a444cf327f43a0b4d20d29482" # Release_1_18_0
+      "8e760943e5d9581a444cf327f43a0b4d20d29482"
       CACHE STRING "Doxygen identifier (tag, branch or commit hash)")
   FetchContent_Declare(
     Doxygen
