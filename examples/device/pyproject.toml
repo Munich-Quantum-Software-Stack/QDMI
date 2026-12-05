@@ -62,13 +62,13 @@ cxx-qdmi = "cxx.qdmi.__main__:main"
 [dependency-groups]
 dev = [
   { include-group = "test" },
-  "nox>=2026.8.17",
+  "mqt-nox~=1.0.2",
+  "nox>=2026.10.20",
 ]
 test = [
   "pytest>=9.1.1",
   "pytest-console-scripts>=1.4.1",
   "pytest-cov>=7.1",
-  "pytest-sugar>=1.1.1",
   "pytest-xdist>=3.8",
 ]
 
@@ -213,6 +213,7 @@ disable_warnings = [
 ]
 
 [tool.coverage.report]
+precision = 1
 exclude_also = [
   "@overload",                 # Overloads are only for static typing
   '\.\.\.',
@@ -221,3 +222,5 @@ exclude_also = [
   "raise AssertionError",
   "raise NotImplementedError"
 ]
+skip_empty = true
+show_missing = true

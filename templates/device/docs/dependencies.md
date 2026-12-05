@@ -30,7 +30,6 @@ Used for testing only, **not shipped** in any binary or wheel.
 | [pytest]                 | ≥9.1.1  | MIT License  | Testing framework               |
 | [pytest-console-scripts] | ≥1.4.1  | MIT License  | Testing CLI entry points        |
 | [pytest-cov]             | ≥7.1.0  | MIT License  | Test coverage reporting         |
-| [pytest-sugar]           | ≥1.1.1  | BSD-3-Clause | Prettier test output formatting |
 | [pytest-xdist]           | ≥3.8.0  | MIT License  | Parallel test execution         |
 
 ## Documentation Dependencies
@@ -53,7 +52,6 @@ Used to generate the API documentation, **not shipped** in any binary or wheel.
 [pytest]: https://github.com/pytest-dev/pytest
 [pytest-console-scripts]: https://github.com/pytest-dev/pytest-console-scripts
 [pytest-cov]: https://github.com/pytest-dev/pytest-cov
-[pytest-sugar]: https://github.com/Teemu/pytest-sugar
 [pytest-xdist]: https://github.com/pytest-dev/pytest-xdist
 [Doxygen]: https://doxygen.nl/
 [doxygen-awesome-css]: https://github.com/jothepro/doxygen-awesome-css
