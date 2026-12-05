@@ -398,9 +398,6 @@ Maintaining the Changelog and Upgrade Guide</h2>
 <li>Each entry links to the PR and all contributing authors. The links are defined at the bottom of the file. If this is your first contribution to this project, do not forget to add a link to your GitHub profile.</li>
 </ul>
 <p>If your PR introduces major or breaking changes, or if you think additional context would help users, please also add a section to the upgrade guide. The upgrade guide is intended to provide a general overview of significant changes in a more descriptive and prose-oriented form than the changelog. Use it to explain how users may need to adapt their usage of QDMI, highlight new workflows, or clarify the impact of important updates. Feel free to write in a style that is helpful and accessible for users seeking to understand the broader implications of recent changes.</p>
-<h1 class="doxsection"><a class="anchor" id="releasing-a-new-version"></a>
-Releasing a New Version</h1>
-<p>Prepare the changelog and upgrade guide for the new version and remove the development suffix in <span class="tt">CMakeLists.txt</span> in the release preparation PR. After merging, run the <a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/actions/workflows/release.yml">release workflow</a> from <span class="tt">develop</span> with the version without the <span class="tt">v</span> prefix and approve the <span class="tt">release</span> environment when prompted. Publishing the GitHub release also triggers the versioned documentation build.</p>
 <hr  />
 <p>This document was inspired by and partially adapted from</p>
 <ul>

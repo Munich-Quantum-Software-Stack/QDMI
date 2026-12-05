@@ -195,9 +195,6 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_UPGRADING.h
 <h1 class="doxsection"><a class="anchor" id="unreleased-1"></a>
 <a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/compare/v1.4.0...HEAD">Unreleased</a></h1>
 <p>QDMI 1.4.1 is ABI-compatible with drivers and devices built against QDMI 1.4.0.</p>
-<h2 class="doxsection"><a class="anchor" id="python-package-version"></a>
-Python package version</h2>
-<p>This release removes the package-level <span class="tt">__version__</span> attribute from the example device and generated device packages. Use <span class="tt">importlib.metadata.version("cxx-qdmi")</span> for the example, or pass your generated project's distribution name. On the command line, use <span class="tt">cxx-qdmi --version</span> or the corresponding CLI for your device.</p>
 <h2 class="doxsection"><a class="anchor" id="cmake-328"></a>
 CMake 3.28</h2>
 <p>Building QDMI, the example device, or a generated device project requires CMake 3.28 or newer. Update your build environment before configuring.</p>
