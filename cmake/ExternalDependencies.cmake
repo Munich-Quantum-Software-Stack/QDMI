@@ -35,8 +35,9 @@ if(BUILD_QDMI_DOCS)
   set(DOXYGEN_AWESOME_VERSION
       2.5.0
       CACHE STRING "Doxygen Awesome version")
+  # renovate: datasource=github-tags depName=jothepro/doxygen-awesome-css
   set(DOXYGEN_AWESOME_REV
-      "46483f1e5a70ffb9ecd3b82d0a1cd1b24edf13da"
+      "46483f1e5a70ffb9ecd3b82d0a1cd1b24edf13da" # tag=v2.5.0
       CACHE STRING "Doxygen Awesome identifier (tag, branch or commit hash)")
   FetchContent_Declare(
     doxygen-awesome-css
@@ -50,14 +51,15 @@ if(BUILD_QDMI_TESTS)
   set(GTEST_VERSION
       1.18.0
       CACHE STRING "Google Test version")
+  # renovate: datasource=github-tags depName=google/googletest
+  set(GTEST_REV
+      "063de7e9578f82b369302001269680b4b1553359" # tag=v1.18.0
+      CACHE STRING "Google Test identifier (tag, branch or commit hash)")
   FetchContent_Declare(
     googletest
-    SYSTEM EXCLUDE_FROM_ALL
-    URL https://github.com/google/googletest/archive/refs/tags/v${GTEST_VERSION}.tar.gz
-        FIND_PACKAGE_ARGS
-        ${GTEST_VERSION}
-        NAMES
-        GTest)
+    GIT_REPOSITORY https://github.com/google/googletest.git
+    GIT_TAG ${GTEST_REV}
+    SYSTEM EXCLUDE_FROM_ALL FIND_PACKAGE_ARGS ${GTEST_VERSION} NAMES GTest)
   list(APPEND FETCH_PACKAGES googletest)
 endif()
 

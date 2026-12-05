@@ -7,7 +7,7 @@ quantum hardware. The mock returns synthetic results; it does not simulate the
 supplied quantum circuit.
 
 For circuit execution, start with
-[MQT Core's simulator tutorial](https://mqt.readthedocs.io/projects/core/en/latest/tutorials/qdmi_execution.html).
+[MQT Core's simulator tutorial](https://mqt.readthedocs.io/projects/core/stable/tutorials/qdmi_execution.html).
 
 The [CMake installation guide](installation.md) explains the selected revision
 and how to install the interface headers. A driver and its devices must
@@ -128,17 +128,17 @@ see the [architecture](rationale.md).
 
 ## Move to a Simulator or External Device {#getting-started-runtime}
 
-[MQT Core's QDMI guides](https://mqt.readthedocs.io/projects/core/en/latest/qdmi/index.html)
+[MQT Core's QDMI guides](https://mqt.readthedocs.io/projects/core/stable/qdmi/index.html)
 cover its runtime installation, local DDSIM execution, C++ and Python APIs, and
 SDK adapters. The
-[QDMI execution tutorial](https://mqt.readthedocs.io/projects/core/en/latest/tutorials/qdmi_execution.html)
+[QDMI execution tutorial](https://mqt.readthedocs.io/projects/core/stable/tutorials/qdmi_execution.html)
 walks through device discovery, compilation, submission, and result checks using
 the bundled DDSIM simulator. Its builtin driver supplies configured devices such
 as `mqt.ddsim.default`; manifest discovery and `builtin_driver` helpers are MQT
 Core conveniences. Follow its
-[configuration guide](https://mqt.readthedocs.io/projects/core/en/latest/qdmi/configuration.html)
+[configuration guide](https://mqt.readthedocs.io/projects/core/stable/qdmi/configuration.html)
 for library registration and its
-[Slurm guide](https://mqt.readthedocs.io/projects/core/en/latest/qdmi/slurm.html)
+[Slurm guide](https://mqt.readthedocs.io/projects/core/stable/qdmi/slurm.html)
 for scheduler integration.
 
 For

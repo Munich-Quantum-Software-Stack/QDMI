@@ -4,93 +4,128 @@ on:
     branches:
       - develop
   pull_request:
-    types:
-      - opened
-      - reopened
-      - synchronize
-      - closed
+    types: [opened, reopened, synchronize, ready_for_review, closed]
   merge_group:
   workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   change-detection:
     name: 🔍 Change
     uses: $/.github/workflows/reusable-change-detection.yml
+    permissions:
+      pull-requests: read
 
-  tests:
-    name: 🇨 Test
+  cpp-tests-ubuntu:
+    name: 🇨 Test 🐧
     needs: change-detection
-    if: fromJSON(needs.change-detection.outputs.run-tests) && github.event.action != 'closed'
+    if: fromJSON(needs.change-detection.outputs.run-cpp-tests) && github.event.action != 'closed'
+    uses: munich-quantum-toolkit/workflows/.github/workflows/reusable-cpp-tests-ubuntu.yml@ffe0f2765a034310f50e3e17715e744daf9789b1 # v3.0.0
+    with:
+      preset-name: release
+    permissions:
+      contents: read
+
+  cpp-tests-macos:
+    name: 🇨 Test 🍎
+    needs: change-detection
+    if: fromJSON(needs.change-detection.outputs.run-cpp-tests) && github.event.action != 'closed'
+    uses: munich-quantum-toolkit/workflows/.github/workflows/reusable-cpp-tests-macos.yml@ffe0f2765a034310f50e3e17715e744daf9789b1 # v3.0.0
+    with:
+      preset-name: release
+    permissions:
+      contents: read
+
+  cpp-tests-install:
+    name: 🇨 Test 📦
+    needs: change-detection
+    if: fromJSON(needs.change-detection.outputs.run-cpp-tests) && github.event.action != 'closed'
+    strategy:
+      matrix:
+        runs-on: [ubuntu-26.04, macos-26]
+      fail-fast: false
+    uses: munich-quantum-toolkit/workflows/.github/workflows/reusable-cpp-install-tests.yml@ffe0f2765a034310f50e3e17715e744daf9789b1 # v3.0.0
+    with:
+      runs-on: ${{ matrix.runs-on }}
+    permissions:
+      contents: read
+
+  cpp-coverage:
+    name: 🇨 Coverage
+    needs: change-detection
+    if: fromJSON(needs.change-detection.outputs.run-cpp-tests) && github.event.action != 'closed'
+    uses: munich-quantum-toolkit/workflows/.github/workflows/reusable-cpp-coverage.yml@ffe0f2765a034310f50e3e17715e744daf9789b1 # v3.0.0
     permissions:
       contents: read
       id-token: write
-    uses: $/.github/workflows/reusable-cpp-ci.yml
-    secrets:
-      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
-  linter:
+  cpp-linter:
     name: 🇨 Lint
-    permissions:
-      contents: read
-      pull-requests: write
     needs: change-detection
-    if: fromJSON(needs.change-detection.outputs.run-linter) && github.event.action != 'closed'
-    uses: munich-quantum-toolkit/workflows/.github/workflows/reusable-cpp-linter.yml@4e380c0bb1774aa8b9dd53194f4a7f6575cc3d42 # v2.5.10
+    if: fromJSON(needs.change-detection.outputs.run-cpp-linter) && github.event.action != 'closed'
+    uses: munich-quantum-toolkit/workflows/.github/workflows/reusable-cpp-linter.yml@ffe0f2765a034310f50e3e17715e744daf9789b1 # v3.0.0
     with:
       clang-version: 21
-      cpp-linter-extra-args: "-std=c++20"
+      files-changed-only: true
+    permissions:
+      contents: read
+      pull-requests: write # Needed to post review comments
 
   template:
     name: 🏗️ Build and Test Templates
     needs: change-detection
     if: fromJSON(needs.change-detection.outputs.run-template) && github.event.action != 'closed'
     uses: $/.github/workflows/reusable-template-ci.yml
+    permissions:
+      contents: read
 
   docs:
     name: 📝 Build and Deploy Docs
     needs: change-detection
-    if: fromJSON(needs.change-detection.outputs.run-docs)
+    if: fromJSON(needs.change-detection.outputs.run-docs) || github.event.action == 'closed'
     uses: $/.github/workflows/reusable-docs.yml
     permissions:
       contents: write
       pull-requests: write
 
-  required-checks-pass: # This job does nothing and is only used for branch protection
+  # this job does nothing and is only used for branch protection
+  required-checks-pass:
     name: 🚦 Check
     if: always()
     needs:
       - change-detection
-      - tests
-      - linter
+      - cpp-tests-ubuntu
+      - cpp-tests-macos
+      - cpp-tests-install
+      - cpp-coverage
+      - cpp-linter
       - template
       - docs
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-slim
     steps:
       - name: Decide whether the needed jobs succeeded or failed
         uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
         with:
           allowed-skips: >-
             ${{
-              (github.event.action == 'closed'
-              || !fromJSON(needs.change-detection.outputs.run-tests))
-              && 'tests,' || ''
-            }} ${{
-              (github.event.action == 'closed'
-              || !fromJSON(needs.change-detection.outputs.run-linter))
-              && 'linter,' || ''
-            }} ${{
-              (github.event.action == 'closed'
-              || !fromJSON(needs.change-detection.outputs.run-template))
+              (github.event.action == 'closed' || !fromJSON(needs.change-detection.outputs.run-cpp-tests))
+              && 'cpp-tests-ubuntu, cpp-tests-macos, cpp-tests-install, cpp-coverage,' || ''
+            }}
+            ${{
+              (github.event.action == 'closed' || !fromJSON(needs.change-detection.outputs.run-cpp-linter))
+              && 'cpp-linter,' || ''
+            }}
+            ${{
+              (github.event.action == 'closed' || !fromJSON(needs.change-detection.outputs.run-template))
               && 'template,' || ''
-            }} ${{
-             !fromJSON(needs.change-detection.outputs.run-docs)
+            }}
+            ${{
+              (github.event.action != 'closed' && !fromJSON(needs.change-detection.outputs.run-docs))
               && 'docs,' || ''
             }}
           jobs: ${{ toJSON(needs) }}

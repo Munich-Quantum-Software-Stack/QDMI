@@ -23,6 +23,8 @@ requires = [ "scikit-build-core>=1.1.1" ]
 [project]
 name = "my-qdmi"
 version = "0.1.0"
+import-names = [ "my.qdmi" ]
+import-namespaces = [ "my" ]
 description = "Implementation of a MY QDMI device"
 readme = "README.md"
 license = "Apache-2.0 WITH LLVM-exception"
@@ -66,7 +68,6 @@ test = [
   "pytest>=9.1.1",
   "pytest-console-scripts>=1.4.1",
   "pytest-cov>=7.1",
-  "pytest-sugar>=1.1.1",
   "pytest-xdist>=3.8",
 ]
 
@@ -90,7 +91,6 @@ make-fallback = true
 
 [tool.scikit-build.sdist]
 
-include = [ "python/my/qdmi/_version.py" ]
 exclude = [
   "**/docs",
   "**/test",
@@ -106,12 +106,6 @@ install-dir = "my/qdmi/data"
 
 [tool.scikit-build.install]
 components = [ "my-qdmi-device_Runtime", "my-qdmi-device_Development" ]
-
-[[tool.scikit-build.generate]]
-path = "my/qdmi/_version.py"
-template = '''
-version = "${version}"
-'''
 
 
 [tool.uv]
@@ -218,6 +212,7 @@ disable_warnings = [
 ]
 
 [tool.coverage.report]
+precision = 1
 exclude_also = [
   "@overload",                 # Overloads are only for static typing
   '\.\.\.',
@@ -226,3 +221,5 @@ exclude_also = [
   "raise AssertionError",
   "raise NotImplementedError"
 ]
+skip_empty = true
+show_missing = true
