@@ -32,11 +32,6 @@ clients compiled against a different minor or major version.
 - 📝 Define canonical ASCII symbols for length and duration units, and clarify
   how their prefixes combine with scale factors ([#593]) ([\@marcelwa])
 
-### Removed
-
-- 🔥 Remove the package-level `__version__` attribute from the example device
-  and generated device packages ([#620]) ([\@denialhaag])
-
 ### Fixed
 
 - 🐛 Return `QDMI_ERROR_BADSTATE` when initializing an already initialized C++
