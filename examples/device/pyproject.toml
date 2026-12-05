@@ -62,8 +62,7 @@ cxx-qdmi = "cxx.qdmi.__main__:main"
 [dependency-groups]
 dev = [
   { include-group = "test" },
-  "mqt-nox~=1.0.2",
-  "nox>=2026.10.20",
+  "nox>=2026.8.17",
 ]
 test = [
   "pytest>=9.1.1",

@@ -21,12 +21,8 @@
     "github-actions",
     "npm",
     "pep621",
-    "pep723",
     "pre-commit",
   ],
-  pep723: {
-    managerFilePatterns: ["/\\.py$/"],
-  },
   lockFileMaintenance: {
     enabled: true,
     automerge: true,
@@ -50,7 +46,7 @@
       commitMessagePrefix: "⬆\uFE0F\uD83D\uDCDC",
     },
     {
-      matchManagers: ["pep621", "pep723"],
+      matchManagers: ["pep621"],
       addLabels: ["python"],
       commitMessagePrefix: "⬆\uFE0F\uD83D\uDC0D",
     },
