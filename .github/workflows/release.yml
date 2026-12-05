@@ -15,44 +15,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  check-release:
-    name: 🔍 Check release
-    permissions:
-      contents: read
-    runs-on: ubuntu-26.04
-    outputs:
-      version: ${{ steps.version.outputs.version }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Check branch and project version
-        id: version
-        env:
-          RELEASE_VERSION: ${{ inputs.version }}
-        run: |
-          if [[ ! "$RELEASE_VERSION" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ || "$GITHUB_REF" != "refs/heads/develop" ]]; then
-            echo "Release requires a stable X.Y.Z version on develop." >&2
-            exit 1
-          fi
-          cmake -S . -B build -DBUILD_QDMI_DOCS=OFF -DBUILD_QDMI_TESTS=OFF \
-            -DBUILD_QDMI_EXAMPLES=OFF -DBUILD_QDMI_TEMPLATES=OFF \
-            "-DQDMI_RELEASE_VERSION=$RELEASE_VERSION"
-          echo "version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
-
-      - name: Check release App configuration
-        env:
-          APP_CONFIGURED: ${{ secrets.APP_ID != '' && secrets.APP_PRIVATE_KEY != '' }}
-        run: |
-          if [[ "$APP_CONFIGURED" != "true" ]]; then
-            echo "Configure the release App so publication triggers the release docs workflow." >&2
-            exit 1
-          fi
-
   approve-release:
     name: 🔐 Approve release
-    needs: check-release
+    if: github.ref == 'refs/heads/develop'
     runs-on: ubuntu-slim
     environment: release
     steps:
@@ -60,7 +25,7 @@ jobs:
 
   publish-github:
     name: 🚀 Publish to GitHub
-    needs: [check-release, approve-release]
+    needs: approve-release
     permissions:
       contents: write # Needed to create the GitHub release and tag
     uses: munich-quantum-toolkit/workflows/.github/workflows/reusable-github-release.yml@ffe0f2765a034310f50e3e17715e744daf9789b1 # v3.0.0
@@ -68,6 +33,6 @@ jobs:
       APP_ID: ${{ secrets.APP_ID }}
       APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
     with:
-      version: ${{ needs.check-release.outputs.version }}
-      release-name: QDMI ${{ needs.check-release.outputs.version }} Release
+      version: ${{ inputs.version }}
+      release-name: QDMI ${{ inputs.version }} Release
       has-upgrade-guide: true

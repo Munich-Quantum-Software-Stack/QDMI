@@ -446,14 +446,6 @@ workflows, or clarify the impact of important updates. Feel free to write in a
 style that is helpful and accessible for users seeking to understand the broader
 implications of recent changes.
 
-## Releasing a New Version
-
-Prepare the changelog and upgrade guide for the new version and remove the
-development suffix in `CMakeLists.txt` in the release preparation PR. After
-merging, run the [release workflow] from `develop` with the version without the
-`v` prefix and approve the `release` environment when prompted. Publishing the
-GitHub release also triggers the versioned documentation build.
-
 ---
 
 This document was inspired by and partially adapted from
@@ -471,4 +463,3 @@ This document was inspired by and partially adapted from
 [Keep a Changelog]: https://keepachangelog.com/en/1.1.0/
 [Common Changelog]: https://common-changelog.org
 [Semantic Versioning]: https://semver.org/spec/v2.0.0.html
-[release workflow]: https://github.com/Munich-Quantum-Software-Stack/QDMI/actions/workflows/release.yml
