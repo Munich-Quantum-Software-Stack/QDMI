@@ -175,7 +175,7 @@ perfect. We will guide you through the process.
    - <b class="tab-title">via `uv`</b> The easiest way to install `prek` is
      via [uv](https://docs.astral.sh/uv/).
 
-     \code{.shell} uv tool install --upgrade prek \endcode
+     \code{.shell} uv tool install prek \endcode
 
    - <b class="tab-title">via `brew`</b> If you use macOS, `prek` is also
      available via Homebrew.
