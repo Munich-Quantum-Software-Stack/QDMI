@@ -13,6 +13,14 @@ releases, please refer to the
 
 QDMI 1.4.1 is ABI-compatible with drivers and devices built against QDMI 1.4.0.
 
+### Python package version
+
+This release removes the package-level `__version__` attribute from the example
+device and generated device packages. Use
+`importlib.metadata.version("cxx-qdmi")` for the example, or pass your generated
+project's distribution name. On the command line, use `cxx-qdmi --version` or
+the corresponding CLI for your device.
+
 ### CMake 3.28
 
 Building QDMI, the example device, or a generated device project requires CMake

@@ -23,9 +23,7 @@ import sys
 from importlib.metadata import distribution
 from pathlib import Path
 
-from ._version import version as __version__
-
-__all__ = ["CXX_QDMI_CMAKE_DIR", "CXX_QDMI_INCLUDE_DIR", "CXX_QDMI_LIBRARY_PATH", "__version__"]
+__all__ = ["CXX_QDMI_CMAKE_DIR", "CXX_QDMI_INCLUDE_DIR", "CXX_QDMI_LIBRARY_PATH"]
 
 
 def __dir__() -> list[str]:

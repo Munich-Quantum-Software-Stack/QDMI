@@ -23,6 +23,8 @@ requires = [ "scikit-build-core>=1.1.1" ]
 [project]
 name = "my-qdmi"
 version = "0.1.0"
+import-names = [ "my.qdmi" ]
+import-namespaces = [ "my" ]
 description = "Implementation of a MY QDMI device"
 readme = "README.md"
 license = "Apache-2.0 WITH LLVM-exception"
@@ -90,7 +92,6 @@ make-fallback = true
 
 [tool.scikit-build.sdist]
 
-include = [ "python/my/qdmi/_version.py" ]
 exclude = [
   "**/docs",
   "**/test",
@@ -106,12 +107,6 @@ install-dir = "my/qdmi/data"
 
 [tool.scikit-build.install]
 components = [ "my-qdmi-device_Runtime", "my-qdmi-device_Development" ]
-
-[[tool.scikit-build.generate]]
-path = "my/qdmi/_version.py"
-template = '''
-version = "${version}"
-'''
 
 
 [tool.uv]
