@@ -14,6 +14,9 @@ clients compiled against a different minor or major version.
 
 ### Added
 
+- ✨ Report full connectivity and operation applicability through standard QDMI
+  properties ([#621]) ([\@burgholzer])
+
 - ✨ Let devices report the parameter values they support for each operation
   ([#619]) ([\@burgholzer])
 
@@ -329,6 +332,7 @@ for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#621]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/621
 [#620]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/620
 [#619]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/619
 [#618]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/618

@@ -392,6 +392,12 @@ TEST_P(QDMIImplementationTest, QueryOperationSet) {
 
 TEST_P(QDMIImplementationTest, QueryCouplingMap) {
   const auto fomac = FoMaC(device);
+  bool fully_connected = true;
+  ASSERT_EQ(QDMI_device_query_device_property(
+                device, QDMI_DEVICE_PROPERTY_ISFULLYCONNECTED,
+                sizeof(fully_connected), &fully_connected, nullptr),
+            QDMI_SUCCESS);
+  EXPECT_FALSE(fully_connected);
   const auto coupling_map = fomac.get_coupling_map();
   const auto num_qubits = fomac.get_qubits_num();
   if (num_qubits == 1) {
@@ -410,6 +416,13 @@ TEST_P(QDMIImplementationTest, QueryGatePropertiesForEachGate) {
 
   for (const auto &[name, op] : ops) {
     const auto gate_num_qubits = fomac.get_operands_num(op);
+    bool everywhere = false;
+    ASSERT_EQ(QDMI_device_query_operation_property(
+                  device, op, 0, nullptr, 0, nullptr,
+                  QDMI_OPERATION_PROPERTY_ISAPPLICABLEEVERYWHERE,
+                  sizeof(everywhere), &everywhere, nullptr),
+              QDMI_SUCCESS);
+    EXPECT_EQ(everywhere, name != "cx") << name;
     const auto gate_num_params = fomac.get_parameters_num(op);
 
     std::random_device rd;
