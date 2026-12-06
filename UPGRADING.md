@@ -23,8 +23,8 @@ Building QDMI, the example device, or a generated device project requires CMake
 Query `QDMI_OPERATION_PROPERTY_PARAMETERDOMAIN` to find the parameter values a
 device supports for an operation. If the property returns
 `QDMI_ERROR_NOTSUPPORTED`, treat the operation's numeric parameters as
-unrestricted. QDMI 1.4.0 drivers and devices may reject the new identifier with
-`QDMI_ERROR_INVALIDARGUMENT` on an otherwise valid size query.
+unrestricted. QDMI 1.4.0 and earlier drivers and devices may reject the new
+identifier with `QDMI_ERROR_INVALIDARGUMENT` on an otherwise valid size query.
 
 ### Optional simulator seeds
 
