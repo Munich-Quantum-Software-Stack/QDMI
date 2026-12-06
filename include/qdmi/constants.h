@@ -910,6 +910,45 @@ enum QDMI_OPERATION_PROPERTY_T {
    */
   QDMI_OPERATION_PROPERTY_MEANSHUTTLINGSPEED = 10,
   /**
+   * @brief `double*` (list) The parameter values the device supports for this
+   * operation.
+   * @details For an operation with one parameter, the device returns pairs of
+   * lower and upper bounds. It supports any value in any of these ranges,
+   * including the endpoints. Equal bounds specify a single supported value.
+   *
+   * For an operation with P parameters (see @ref
+   * QDMI_OPERATION_PROPERTY_PARAMETERSNUM), read the list in groups of P
+   * pairs, one pair per parameter in declaration order. The device supports a
+   * combination of values if all parameters fall within their respective
+   * ranges in at least one group.
+   *
+   * A successful query requires P > 0 and returns one or more complete
+   * groups. Bounds use the operation's units and must be finite, with the
+   * lower bound less than or equal to the upper bound. Use `-DBL_MAX` or
+   * `DBL_MAX` to leave the corresponding end of a range unrestricted.
+   *
+   * The domain applies to every valid placement and is independent of the
+   * supplied parameter values. Clients can query it with both sites and
+   * parameters set to `NULL`. If the query returns @ref
+   * QDMI_ERROR_NOTSUPPORTED, clients treat the operation's numeric parameters
+   * as unrestricted.
+   *
+   * @par Examples
+   * @code{.c}
+   * const double half_pi = acos(0.0);
+   * // RZZ supports every angle from 0 to pi/2 radians.
+   * const double rzz[] = {0, half_pi};
+   * // RX supports only the two angles -pi/2 and pi/2 radians.
+   * const double rx[] = {-half_pi, -half_pi, half_pi, half_pi};
+   * // A duration can be any nonnegative finite value.
+   * const double duration[] = {0, DBL_MAX};
+   * // Two parameters: when the first is 0, the second is in [0, 1].
+   * // When the first is 1, the second is in [2, 3].
+   * const double two_params[] = {0, 0, 0, 1,  1, 1, 2, 3};
+   * @endcode
+   */
+  QDMI_OPERATION_PROPERTY_PARAMETERDOMAIN = 11,
+  /**
    * @brief The maximum value of the enum.
    * @details It can be used by devices for bounds checking and validation of
    * function parameters.
@@ -917,7 +956,7 @@ enum QDMI_OPERATION_PROPERTY_T {
    * @attention This value must remain the last regular member of the enum
    * besides the custom members and must be updated when new members are added.
    */
-  QDMI_OPERATION_PROPERTY_MAX = 11,
+  QDMI_OPERATION_PROPERTY_MAX = 12,
   /**
    * @brief This enum value is reserved for a custom property.
    * @details The device defines the meaning and the type of this property.

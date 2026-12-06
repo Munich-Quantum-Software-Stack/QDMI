@@ -957,6 +957,11 @@ int CXX_QDMI_device_session_query_operation_property(
         (params != nullptr && num_params != 1)) {
       return QDMI_ERROR_INVALIDARGUMENT;
     }
+    if (operation == &RX) {
+      constexpr std::array domain{-1.0, -1.0, 0.0, 1.0};
+      ADD_LIST_PROPERTY(QDMI_OPERATION_PROPERTY_PARAMETERDOMAIN, double, domain,
+                        prop, size, value, size_ret)
+    }
     ADD_SINGLE_VALUE_PROPERTY(QDMI_OPERATION_PROPERTY_DURATION, double, 0.01,
                               prop, size, value, size_ret)
     ADD_SINGLE_VALUE_PROPERTY(QDMI_OPERATION_PROPERTY_QUBITSNUM, size_t, 1,
