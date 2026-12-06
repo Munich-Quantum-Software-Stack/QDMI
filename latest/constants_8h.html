@@ -394,14 +394,15 @@ Enumerations</h2></td></tr>
 &#160;&#160;<a class="el" href="#ab23d5f0c5296e3eab4243e91f1213726a281ffac29395af251ebd38ffdbc65d3f">QDMI_OPERATION_PROPERTY_ISZONED</a> = 8
 , <a class="el" href="#ab23d5f0c5296e3eab4243e91f1213726af054d7cd138407618e7b8fca7d642364">QDMI_OPERATION_PROPERTY_SITES</a> = 9
 , <a class="el" href="#ab23d5f0c5296e3eab4243e91f1213726ad543f00e2cb82fd850c738fc38ac09aa">QDMI_OPERATION_PROPERTY_MEANSHUTTLINGSPEED</a> = 10
-, <a class="el" href="#ab23d5f0c5296e3eab4243e91f1213726a049ae95ba8acfe7191dd7d5139389468">QDMI_OPERATION_PROPERTY_MAX</a> = 11
+, <a class="el" href="#ab23d5f0c5296e3eab4243e91f1213726ad9b9486c3a78aa49cc6c537b666ee112">QDMI_OPERATION_PROPERTY_PARAMETERDOMAIN</a> = 11
 , <br />
-&#160;&#160;<a class="el" href="#ab23d5f0c5296e3eab4243e91f1213726aa8a314f70a9f754463dd1b8861230322">QDMI_OPERATION_PROPERTY_CUSTOM1</a> = 999999995
+&#160;&#160;<a class="el" href="#ab23d5f0c5296e3eab4243e91f1213726a049ae95ba8acfe7191dd7d5139389468">QDMI_OPERATION_PROPERTY_MAX</a> = 12
+, <a class="el" href="#ab23d5f0c5296e3eab4243e91f1213726aa8a314f70a9f754463dd1b8861230322">QDMI_OPERATION_PROPERTY_CUSTOM1</a> = 999999995
 , <a class="el" href="#ab23d5f0c5296e3eab4243e91f1213726a0475dc2bb362d79e84f539f09ea43160">QDMI_OPERATION_PROPERTY_CUSTOM2</a> = 999999996
 , <a class="el" href="#ab23d5f0c5296e3eab4243e91f1213726ad091b00466f4429b0b4a61df3ecee07e">QDMI_OPERATION_PROPERTY_CUSTOM3</a> = 999999997
-, <a class="el" href="#ab23d5f0c5296e3eab4243e91f1213726af340d37b0cb6a28660c0a064088125d0">QDMI_OPERATION_PROPERTY_CUSTOM4</a> = 999999998
 , <br />
-&#160;&#160;<a class="el" href="#ab23d5f0c5296e3eab4243e91f1213726ae4414f8e1b54a24d9db057f8214ad579">QDMI_OPERATION_PROPERTY_CUSTOM5</a> = 999999999
+&#160;&#160;<a class="el" href="#ab23d5f0c5296e3eab4243e91f1213726af340d37b0cb6a28660c0a064088125d0">QDMI_OPERATION_PROPERTY_CUSTOM4</a> = 999999998
+, <a class="el" href="#ab23d5f0c5296e3eab4243e91f1213726ae4414f8e1b54a24d9db057f8214ad579">QDMI_OPERATION_PROPERTY_CUSTOM5</a> = 999999999
 <br />
  }</td></tr>
 <tr class="memitem:a04e5c793bcbe8b354a9223bb60f828a6" id="r_a04e5c793bcbe8b354a9223bb60f828a6"><td class="memItemLeft">enum &#160;</td><td class="memItemRight"><a class="el" href="#a04e5c793bcbe8b354a9223bb60f828a6">QDMI_JOB_STATUS_T</a> { <br />
@@ -1031,7 +1032,24 @@ scale_factor</span>, where <span class="tt">scale_factor</span> is the value of 
 length_scale_factor / duration_scale_factor</span>. The <span class="tt">length_scale_factor</span> is the value of <a class="el" href="#ad251d8ae8fbbe9a5c7a10d66b243d526a27e6f6733d8b32f0adada480f3af328f" title="QDMI_DEVICE_PROPERTY_LENGTHSCALEFACTOR">QDMI_DEVICE_PROPERTY_LENGTHSCALEFACTOR</a> and the <span class="tt">duration_scale_factor</span> is the value of <a class="el" href="#ad251d8ae8fbbe9a5c7a10d66b243d526a8a160116a17df106ad975d457eabb848" title="QDMI_DEVICE_PROPERTY_DURATIONSCALEFACTOR">QDMI_DEVICE_PROPERTY_DURATIONSCALEFACTOR</a>. The resulting value is in units of <a class="el" href="#ad251d8ae8fbbe9a5c7a10d66b243d526a3a25e71a82af0c1ef7343dd602a3921e" title="QDMI_DEVICE_PROPERTY_LENGTHUNIT">QDMI_DEVICE_PROPERTY_LENGTHUNIT</a> per <a class="el" href="#ad251d8ae8fbbe9a5c7a10d66b243d526a9302820728da104e22ff1c3acb1f1ec8" title="QDMI_DEVICE_PROPERTY_DURATIONUNIT">QDMI_DEVICE_PROPERTY_DURATIONUNIT</a>. </p><dl class="section note"><dt>Note</dt><dd>This property is mainly required for neutral atom devices where atoms representing qubits can be moved to different sites. </dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="#ad251d8ae8fbbe9a5c7a10d66b243d526a3a25e71a82af0c1ef7343dd602a3921e" title="char* (string) The length unit reported by the device.">QDMI_DEVICE_PROPERTY_LENGTHUNIT</a> <a class="el" href="#ad251d8ae8fbbe9a5c7a10d66b243d526a27e6f6733d8b32f0adada480f3af328f" title="double A scale factor for all length values.">QDMI_DEVICE_PROPERTY_LENGTHSCALEFACTOR</a> <a class="el" href="#ad251d8ae8fbbe9a5c7a10d66b243d526a9302820728da104e22ff1c3acb1f1ec8" title="char* (string) The duration unit reported by the device.">QDMI_DEVICE_PROPERTY_DURATIONUNIT</a> <a class="el" href="#ad251d8ae8fbbe9a5c7a10d66b243d526a8a160116a17df106ad975d457eabb848" title="double A scale factor for all duration values.">QDMI_DEVICE_PROPERTY_DURATIONSCALEFACTOR</a> </dd></dl>
 </td></tr>
-<tr><td class="fieldname"><a id="ab23d5f0c5296e3eab4243e91f1213726a049ae95ba8acfe7191dd7d5139389468" name="ab23d5f0c5296e3eab4243e91f1213726a049ae95ba8acfe7191dd7d5139389468"></a>QDMI_OPERATION_PROPERTY_MAX&#160;</td><td class="fieldinit">11&#160;</td><td class="fielddoc"><p>The maximum value of the enum. </p>
+<tr><td class="fieldname"><a id="ab23d5f0c5296e3eab4243e91f1213726ad9b9486c3a78aa49cc6c537b666ee112" name="ab23d5f0c5296e3eab4243e91f1213726ad9b9486c3a78aa49cc6c537b666ee112"></a>QDMI_OPERATION_PROPERTY_PARAMETERDOMAIN&#160;</td><td class="fieldinit">11&#160;</td><td class="fielddoc"><p><span class="tt">double*</span> (list) The parameter values the device supports for this operation. </p>
+<p>For an operation with one parameter, the device returns pairs of lower and upper bounds. It supports any value in any of these ranges, including the endpoints. Equal bounds specify a single supported value.</p>
+<p>For an operation with P parameters (see <a class="el" href="#ab23d5f0c5296e3eab4243e91f1213726a6589ef2b6a82aa9891cb505acb8af00c" title="QDMI_OPERATION_PROPERTY_PARAMETERSNUM">QDMI_OPERATION_PROPERTY_PARAMETERSNUM</a>), read the list in groups of P pairs, one pair per parameter in declaration order. The device supports a combination of values if all parameters fall within their respective ranges in at least one group.</p>
+<p>A successful query requires P &gt; 0 and returns one or more complete groups. Bounds use the operation's units and must be finite, with the lower bound less than or equal to the upper bound. Use <span class="tt">-DBL_MAX</span> or <span class="tt">DBL_MAX</span> to leave the corresponding end of a range unrestricted.</p>
+<p>The domain applies to every valid placement and is independent of the supplied parameter values. Clients can query it with both sites and parameters set to <span class="tt">NULL</span>. If the query returns <a class="el" href="#a450b1adf81abc6f0accbf0ce4abe92f8a327c1ff469cce7beacddd9c6d428b651" title="QDMI_ERROR_NOTSUPPORTED">QDMI_ERROR_NOTSUPPORTED</a>, clients treat the operation's numeric parameters as unrestricted.</p>
+<dl class="section user"><dt>Examples</dt><dd><div class="fragment"><div class="line"><span class="keyword">const</span> <span class="keywordtype">double</span> half_pi = acos(0.0);</div>
+<div class="line"><span class="comment">// RZZ supports every angle from 0 to pi/2 radians.</span></div>
+<div class="line"><span class="keyword">const</span> <span class="keywordtype">double</span> rzz[] = {0, half_pi};</div>
+<div class="line"><span class="comment">// RX supports only the two angles -pi/2 and pi/2 radians.</span></div>
+<div class="line"><span class="keyword">const</span> <span class="keywordtype">double</span> rx[] = {-half_pi, -half_pi, half_pi, half_pi};</div>
+<div class="line"><span class="comment">// A duration can be any nonnegative finite value.</span></div>
+<div class="line"><span class="keyword">const</span> <span class="keywordtype">double</span> duration[] = {0, DBL_MAX};</div>
+<div class="line"><span class="comment">// Two parameters: when the first is 0, the second is in [0, 1].</span></div>
+<div class="line"><span class="comment">// When the first is 1, the second is in [2, 3].</span></div>
+<div class="line"><span class="keyword">const</span> <span class="keywordtype">double</span> two_params[] = {0, 0, 0, 1,  1, 1, 2, 3};</div>
+</div><!-- fragment --> </dd></dl>
+</td></tr>
+<tr><td class="fieldname"><a id="ab23d5f0c5296e3eab4243e91f1213726a049ae95ba8acfe7191dd7d5139389468" name="ab23d5f0c5296e3eab4243e91f1213726a049ae95ba8acfe7191dd7d5139389468"></a>QDMI_OPERATION_PROPERTY_MAX&#160;</td><td class="fieldinit">12&#160;</td><td class="fielddoc"><p>The maximum value of the enum. </p>
 <p>It can be used by devices for bounds checking and validation of function parameters.</p>
 <dl class="section attention"><dt>Attention</dt><dd>This value must remain the last regular member of the enum besides the custom members and must be updated when new members are added. </dd></dl>
 </td></tr>

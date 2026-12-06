@@ -1282,6 +1282,12 @@
       <arglist></arglist>
     </member>
     <member kind="enumvalue">
+      <name>QDMI_OPERATION_PROPERTY_PARAMETERDOMAIN</name>
+      <anchorfile>constants_8h.html</anchorfile>
+      <anchor>ab23d5f0c5296e3eab4243e91f1213726ad9b9486c3a78aa49cc6c537b666ee112</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="enumvalue">
       <name>QDMI_OPERATION_PROPERTY_MAX</name>
       <anchorfile>constants_8h.html</anchorfile>
       <anchor>ab23d5f0c5296e3eab4243e91f1213726a049ae95ba8acfe7191dd7d5139389468</anchor>

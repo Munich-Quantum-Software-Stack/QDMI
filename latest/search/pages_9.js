@@ -35,9 +35,10 @@ var searchData=
   ['does_20installing_20qdmi_20let_20me_20run_20a_20quantum_20program_32',['Does installing QDMI let me run a quantum program?',['../md_docs_2faq.html#does-installing-qdmi-let-me-run-a-quantum-program',1,'']]],
   ['does_20qdmi_20not_20define_20individual_20functions_20for_20each_20property_33',['Why does QDMI not define individual functions for each property?',['../md_docs_2rationale.html#rationale-properties',1,'']]],
   ['does_20qdmi_20use_20opaque_20pointers_34',['Why does QDMI use opaque pointers?',['../md_docs_2rationale.html#rationale-opaque-pointers',1,'']]],
-  ['driver_35',['Implementing a QDMI Driver',['../md_docs_2examples.html#driver',1,'']]],
-  ['drivers_20and_20stable_20device_20ids_36',['Replaceable QDMI drivers and stable device IDs',['../md_UPGRADING.html#replaceable-qdmi-drivers-and-stable-device-ids',1,'']]],
-  ['duration_20breaking_20change_37',['Units for Length and Duration (Breaking Change)',['../md_UPGRADING.html#units-for-length-and-duration-breaking-change',1,'']]],
-  ['duration_20unit_20strings_38',['Canonical length and duration unit strings',['../md_UPGRADING.html#canonical-length-and-duration-unit-strings',1,'']]],
-  ['dynamic_20content_39',['Dynamic Content',['../md_docs_2contributing.html#dynamic-content',1,'']]]
+  ['domains_35',['Operation parameter domains',['../md_UPGRADING.html#operation-parameter-domains',1,'']]],
+  ['driver_36',['Implementing a QDMI Driver',['../md_docs_2examples.html#driver',1,'']]],
+  ['drivers_20and_20stable_20device_20ids_37',['Replaceable QDMI drivers and stable device IDs',['../md_UPGRADING.html#replaceable-qdmi-drivers-and-stable-device-ids',1,'']]],
+  ['duration_20breaking_20change_38',['Units for Length and Duration (Breaking Change)',['../md_UPGRADING.html#units-for-length-and-duration-breaking-change',1,'']]],
+  ['duration_20unit_20strings_39',['Canonical length and duration unit strings',['../md_UPGRADING.html#canonical-length-and-duration-unit-strings',1,'']]],
+  ['dynamic_20content_40',['Dynamic Content',['../md_docs_2contributing.html#dynamic-content',1,'']]]
 ];
