@@ -1003,6 +1003,12 @@
       <arglist></arglist>
     </member>
     <member kind="enumvalue">
+      <name>QDMI_DEVICE_PROPERTY_ISFULLYCONNECTED</name>
+      <anchorfile>constants_8h.html</anchorfile>
+      <anchor>ad251d8ae8fbbe9a5c7a10d66b243d526a4dbae2973c34722af308c5241cb778c1</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="enumvalue">
       <name>QDMI_DEVICE_PROPERTY_MAX</name>
       <anchorfile>constants_8h.html</anchorfile>
       <anchor>ad251d8ae8fbbe9a5c7a10d66b243d526afe696a25133fa887276e666460981688</anchor>
@@ -1285,6 +1291,12 @@
       <name>QDMI_OPERATION_PROPERTY_PARAMETERDOMAIN</name>
       <anchorfile>constants_8h.html</anchorfile>
       <anchor>ab23d5f0c5296e3eab4243e91f1213726ad9b9486c3a78aa49cc6c537b666ee112</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="enumvalue">
+      <name>QDMI_OPERATION_PROPERTY_ISAPPLICABLEEVERYWHERE</name>
+      <anchorfile>constants_8h.html</anchorfile>
+      <anchor>ab23d5f0c5296e3eab4243e91f1213726afe90bffbc01d4012bcf44800933b7282</anchor>
       <arglist></arglist>
     </member>
     <member kind="enumvalue">

@@ -1,5 +1,7 @@
 var NAVTREEINDEX1 =
 {
+"group__client__session__interface.html":[5,0,0],
+"group__client__session__interface.html#ga24d3efdb64f9ae6d88b32b011f7549ae":[5,0,0,9],
 "group__client__session__interface.html#ga39d34b2a95cd9e2b8d9d6ab551bff078":[5,0,0,6],
 "group__client__session__interface.html#ga4dd0162b0321d12934f815f29504106e":[5,0,0,0],
 "group__client__session__interface.html#ga53bf25dd42852f40468b30a47996d1a0":[5,0,0,8],
