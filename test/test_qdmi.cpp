@@ -423,6 +423,13 @@ TEST_P(QDMIImplementationTest, QueryGatePropertiesForEachGate) {
                   sizeof(everywhere), &everywhere, nullptr),
               QDMI_SUCCESS);
     EXPECT_EQ(everywhere, name != "cx") << name;
+    bool controls = true;
+    ASSERT_EQ(QDMI_device_query_operation_property(
+                  device, op, 0, nullptr, 0, nullptr,
+                  QDMI_OPERATION_PROPERTY_SUPPORTSARBITRARYCONTROLS,
+                  sizeof(controls), &controls, nullptr),
+              QDMI_SUCCESS);
+    EXPECT_FALSE(controls) << name;
     const auto gate_num_params = fomac.get_parameters_num(op);
 
     std::random_device rd;
