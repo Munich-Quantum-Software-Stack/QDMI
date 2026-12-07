@@ -172,8 +172,7 @@ TEST(QDMIDriverLoadingTest, LazyInitializationIsTransactionalAndRetryable) {
   const std::string invalid_library_config = "qdmi_invalid_library.conf";
   {
     std::ofstream config(invalid_library_config);
-    config << "/nonexistent/path/to/library" << Shared_library_file_extension()
-           << " CXX missing.device\n";
+    config << "/nonexistent/path/to/library CXX missing.device\n";
   }
 #ifdef _WIN32
   _putenv_s("QDMI_CONF", invalid_library_config.c_str());
@@ -186,10 +185,8 @@ TEST(QDMIDriverLoadingTest, LazyInitializationIsTransactionalAndRetryable) {
   const std::string duplicate_id_config = "qdmi_duplicate_id.conf";
   {
     std::ofstream config(duplicate_id_config);
-    const std::string library = "../examples/device/src/libcxx-qdmi-device" +
-                                std::string(Shared_library_file_extension());
-    config << library << " CXX duplicate.device\n"
-           << library << " CXX duplicate.device\n";
+    config << QDMI_TEST_EXAMPLE_DEVICE_PATH << " CXX duplicate.device\n"
+           << QDMI_TEST_EXAMPLE_DEVICE_PATH << " CXX duplicate.device\n";
   }
 #ifdef _WIN32
   _putenv_s("QDMI_CONF", duplicate_id_config.c_str());
@@ -202,10 +199,8 @@ TEST(QDMIDriverLoadingTest, LazyInitializationIsTransactionalAndRetryable) {
   const std::string duplicate_library_config = "qdmi_duplicate_library.conf";
   {
     std::ofstream config(duplicate_library_config);
-    const std::string library = "../examples/device/src/libcxx-qdmi-device" +
-                                std::string(Shared_library_file_extension());
-    config << library << " CXX first.device\n"
-           << library << " CXX second.device\n";
+    config << QDMI_TEST_EXAMPLE_DEVICE_PATH << " CXX first.device\n"
+           << QDMI_TEST_EXAMPLE_DEVICE_PATH << " CXX second.device\n";
   }
 #ifdef _WIN32
   _putenv_s("QDMI_CONF", duplicate_library_config.c_str());
@@ -249,8 +244,7 @@ TEST(QDMIDriverLoadingTest, LazyInitializationIsTransactionalAndRetryable) {
   const std::string failing_initialize_config = "qdmi_failing_initialize.conf";
   {
     std::ofstream config(failing_initialize_config);
-    config << "../templates/device/src/libmy-qdmi-device"
-           << Shared_library_file_extension() << " MY template.device\n";
+    config << QDMI_TEST_TEMPLATE_DEVICE_PATH << " MY template.device\n";
   }
 #ifdef _WIN32
   _putenv_s("QDMI_CONF", failing_initialize_config.c_str());
@@ -264,8 +258,7 @@ TEST(QDMIDriverLoadingTest, LazyInitializationIsTransactionalAndRetryable) {
   {
     std::ofstream config(default_config);
     config << "\n# Ignore comments and empty lines.\n"
-           << "../examples/device/src/libcxx-qdmi-device"
-           << Shared_library_file_extension() << " CXX example.cxx-simulator\n";
+           << QDMI_TEST_EXAMPLE_DEVICE_PATH << " CXX example.cxx-simulator\n";
   }
 #ifdef _WIN32
   _putenv_s("QDMI_CONF", "");
@@ -334,19 +327,16 @@ INSTANTIATE_TEST_SUITE_P(
     QDMIImplementationTest,
     // Test suite name
     // Parameters to test with
-    ::testing::Values(std::tuple{"../examples/device/src/libcxx-qdmi-device",
-                                 "CXX", "example.cxx-simulator",
+    ::testing::Values(std::tuple{QDMI_TEST_EXAMPLE_DEVICE_PATH, "CXX",
+                                 "example.cxx-simulator",
                                  TEST_SESSION_MODE::READONLY},
-                      std::tuple{"../examples/device/src/libcxx-qdmi-device",
-                                 "CXX", "example.cxx-simulator",
+                      std::tuple{QDMI_TEST_EXAMPLE_DEVICE_PATH, "CXX",
+                                 "example.cxx-simulator",
                                  TEST_SESSION_MODE::READWRITE}),
     [](const testing::TestParamInfo<std::tuple<
            std::string, std::string, std::string, TEST_SESSION_MODE>> &inf) {
-      // Extract the last part of the file path
-      const size_t pos = std::get<0>(inf.param).find_last_of("/\\");
-      std::string filename = (pos == std::string::npos)
-                                 ? std::get<0>(inf.param)
-                                 : std::get<0>(inf.param).substr(pos + 1);
+      auto filename =
+          std::filesystem::path(std::get<0>(inf.param)).stem().string();
 
       // Replace '-' by '_' for valid test names
       std::ranges::replace(filename, '-', '_');

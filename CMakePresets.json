@@ -5,12 +5,7 @@
       "name": "base",
       "hidden": true,
       "binaryDir": "${sourceDir}/build/${presetName}",
-      "condition": {
-        "type": "inList",
-        "string": "${hostSystemName}",
-        "list": ["Linux", "Darwin"]
-      },
-      "description": "Default configuration for Linux and macOS builds. Uses the Ninja generator",
+      "description": "Default configuration using the Ninja generator",
       "generator": "Ninja"
     },
     {
@@ -33,6 +28,11 @@
       "name": "coverage",
       "inherits": "base",
       "displayName": "Coverage config",
+      "condition": {
+        "type": "inList",
+        "string": "${hostSystemName}",
+        "list": ["Linux", "Darwin"]
+      },
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "ENABLE_COVERAGE": "ON"
