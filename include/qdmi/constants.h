@@ -163,6 +163,18 @@ enum QDMI_DEVICE_SESSION_PARAMETER_T {
    */
   QDMI_DEVICE_SESSION_PARAMETER_REQUESTTIMEOUT = 7,
   /**
+   * @brief `char*` (string) The project ID to use for this device session.
+   * @details A device may use this ID to associate work with a provider
+   * project, for example for accounting. The device documentation must describe
+   * which identifiers it accepts and when one is required.
+   * @par
+   * The size includes the terminating null character. A device that supports
+   * this parameter must return `QDMI_ERROR_INVALIDARGUMENT` if the supplied
+   * string has no terminator within that size.
+   * @see QDMI_SESSION_PARAMETER_PROJECTID
+   */
+  QDMI_DEVICE_SESSION_PARAMETER_PROJECTID = 8,
+  /**
    * @brief The maximum value of the enum.
    * @details It can be used by devices for bounds checking and validation of
    * function parameters.
@@ -170,7 +182,7 @@ enum QDMI_DEVICE_SESSION_PARAMETER_T {
    * @attention This value must remain the last regular member of the enum
    * besides the custom members and must be updated when new members are added.
    */
-  QDMI_DEVICE_SESSION_PARAMETER_MAX = 8,
+  QDMI_DEVICE_SESSION_PARAMETER_MAX = 9,
   /**
    * @brief This enum value is reserved for a custom parameter.
    * @details The device defines the meaning and the type of this parameter.

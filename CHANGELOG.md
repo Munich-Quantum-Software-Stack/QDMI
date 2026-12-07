@@ -14,6 +14,7 @@ clients compiled against a different minor or major version.
 
 ### Added
 
+- ✨ Add an optional project ID for device sessions ([#623]) ([\@burgholzer])
 - ✨ Add an optional device session timeout for individual transport requests
   ([#622]) ([\@burgholzer])
 - ✨ Report full connectivity and operation applicability through standard QDMI
@@ -331,6 +332,7 @@ for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#623]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/623
 [#622]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/622
 [#621]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/621
 [#620]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/620
