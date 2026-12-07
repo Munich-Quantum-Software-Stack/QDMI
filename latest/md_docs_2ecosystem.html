@@ -219,7 +219,7 @@ Hardware, Cloud Services, and Simulators</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><a href="https://aws.amazon.com/braket/">Amazon Web Services (AWS)</a>  </td><td class="markdownTableBodyNone"><b>Cloud access.</b> The <a href="https://github.com/munich-quantum-software/amazon-braket-qdmi-device">Amazon Braket QDMI device</a> connects to gate-model QPUs and simulators through Amazon Braket. See the <a href="https://arxiv.org/abs/2603.05138">cloud integration study</a> and <a href="https://amazon-braket-qdmi-device.readthedocs.io/en/latest/">configuration and deployment guides</a>.  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><a href="https://mqt.readthedocs.io/projects/core/en/latest/qdmi/ddsim_device.html">DDSIM</a>  </td><td class="markdownTableBodyNone"><b>Simulator.</b> The DDSIM QDMI device bundled with <a href="https://github.com/munich-quantum-toolkit/core">MQT Core</a> executes quantum circuits locally using decision diagrams. Start with the <a href="https://mqt.readthedocs.io/projects/core/en/latest/tutorials/qdmi_execution.html">executable simulator tutorial</a>.  </td></tr>
+<td class="markdownTableBodyNone"><a href="https://mqt.readthedocs.io/projects/core/stable/qdmi/ddsim_device.html">DDSIM</a>  </td><td class="markdownTableBodyNone"><b>Simulator.</b> The DDSIM QDMI device bundled with <a href="https://github.com/munich-quantum-toolkit/core">MQT Core</a> executes quantum circuits locally using decision diagrams. Start with the <a href="https://mqt.readthedocs.io/projects/core/stable/tutorials/qdmi_execution.html">executable simulator tutorial</a>.  </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><a href="https://www.ibm.com/quantum">IBM Quantum</a>  </td><td class="markdownTableBodyNone"><b>Hardware.</b> The <a href="https://github.com/munich-quantum-software/ibm-qdmi-device">IBM QDMI device</a> connects to IBM Quantum Platform. See its <a href="https://ibm-qdmi-device.readthedocs.io/en/latest/">installation and integration guides</a>.  </td></tr>
 <tr class="markdownTableRowOdd">
@@ -237,26 +237,26 @@ Hardware, Cloud Services, and Simulators</h2>
 Software</h2>
 <h3 class="doxsection"><a class="anchor" id="mqt-core"></a>
 MQT Core</h3>
-<div class="qdmi-logos"> <a href="https://github.com/munich-quantum-toolkit/core"><img src="_static/logos/mqt.svg" alt="" width="160" style="pointer-events: none;" class="inline"/>MQT Core</a> </div><p><a href="https://github.com/munich-quantum-toolkit/core">MQT Core</a> connects applications, compilation, and infrastructure to QDMI devices. Its <a href="https://mqt.readthedocs.io/projects/core/en/latest/qdmi/index.html">QDMI guides</a> cover the following facilities:</p>
+<div class="qdmi-logos"> <a href="https://github.com/munich-quantum-toolkit/core"><img src="_static/logos/mqt.svg" alt="" width="160" style="pointer-events: none;" class="inline"/>MQT Core</a> </div><p><a href="https://github.com/munich-quantum-toolkit/core">MQT Core</a> connects applications, compilation, and infrastructure to QDMI devices. Its <a href="https://mqt.readthedocs.io/projects/core/stable/qdmi/index.html">QDMI guides</a> cover the following facilities:</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Component  </th><th class="markdownTableHeadNone">Role in the stack  </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><a href="https://mqt.readthedocs.io/projects/core/en/latest/qdmi/driver.html">Driver</a>  </td><td class="markdownTableBodyNone">Loads QDMI device libraries and manages configured devices through the Client Interface.  </td></tr>
+<td class="markdownTableBodyNone"><a href="https://mqt.readthedocs.io/projects/core/stable/qdmi/driver.html">Driver</a>  </td><td class="markdownTableBodyNone">Loads QDMI device libraries and manages configured devices through the Client Interface.  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><a href="https://mqt.readthedocs.io/projects/core/en/latest/qdmi/driver.html">C++ abstraction</a>  </td><td class="markdownTableBodyNone">Owning wrappers for sessions, devices, and jobs, with support for replaceable QDMI drivers.  </td></tr>
+<td class="markdownTableBodyNone"><a href="https://mqt.readthedocs.io/projects/core/stable/qdmi/driver.html">C++ abstraction</a>  </td><td class="markdownTableBodyNone">Owning wrappers for sessions, devices, and jobs, with support for replaceable QDMI drivers.  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><a href="https://mqt.readthedocs.io/projects/core/en/latest/tutorials/qdmi_execution.html">Python bindings</a>  </td><td class="markdownTableBodyNone">Discover devices, query capabilities, submit programs, and retrieve results from Python.  </td></tr>
+<td class="markdownTableBodyNone"><a href="https://mqt.readthedocs.io/projects/core/stable/tutorials/qdmi_execution.html">Python bindings</a>  </td><td class="markdownTableBodyNone">Discover devices, query capabilities, submit programs, and retrieve results from Python.  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><a href="https://mqt.readthedocs.io/projects/core/en/latest/qdmi/qdmi_backend.html">Qiskit adapter</a>  </td><td class="markdownTableBodyNone">Provides a Qiskit backend for circuit execution through QDMI devices.  </td></tr>
+<td class="markdownTableBodyNone"><a href="https://mqt.readthedocs.io/projects/core/stable/qdmi/qdmi_backend.html">Qiskit adapter</a>  </td><td class="markdownTableBodyNone">Provides a Qiskit backend for circuit execution through QDMI devices.  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><a href="https://mqt.readthedocs.io/projects/core/en/latest/qdmi/pennylane_device.html">PennyLane adapter</a>  </td><td class="markdownTableBodyNone">Provides a PennyLane device for QDMI execution.  </td></tr>
+<td class="markdownTableBodyNone"><a href="https://mqt.readthedocs.io/projects/core/stable/qdmi/pennylane_device.html">PennyLane adapter</a>  </td><td class="markdownTableBodyNone">Provides a PennyLane device for QDMI execution.  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><a href="https://mqt.readthedocs.io/projects/core/en/latest/qdmi/slurm.html">Slurm integration</a>  </td><td class="markdownTableBodyNone">Connects QDMI device access with HPC resource allocation and job workflows.  </td></tr>
+<td class="markdownTableBodyNone"><a href="https://mqt.readthedocs.io/projects/core/stable/qdmi/slurm.html">Slurm integration</a>  </td><td class="markdownTableBodyNone">Connects QDMI device access with HPC resource allocation and job workflows.  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><a href="https://mqt.readthedocs.io/projects/core/en/latest/mlir/target_compilation.html">MQT Compiler Collection integration</a>  </td><td class="markdownTableBodyNone">Queries target capabilities and compiles compatible programs for subsequent submission through QDMI.  </td></tr>
+<td class="markdownTableBodyNone"><a href="https://mqt.readthedocs.io/projects/core/stable/mlir/target_compilation.html">MQT Compiler Collection integration</a>  </td><td class="markdownTableBodyNone">Queries target capabilities and compiles compatible programs for subsequent submission through QDMI.  </td></tr>
 </table>
-<p>JSON manifests, discovery helpers, bindings, SDK adapters, and scheduler integration are MQT Core facilities, not requirements of the QDMI interface. The <a href="https://mqt.readthedocs.io/projects/core/en/latest/compilation/index.html">compilation and execution guide</a> explains how to combine them with a device such as DDSIM.</p>
+<p>JSON manifests, discovery helpers, bindings, SDK adapters, and scheduler integration are MQT Core facilities, not requirements of the QDMI interface. The <a href="https://mqt.readthedocs.io/projects/core/stable/compilation/index.html">compilation and execution guide</a> explains how to combine them with a device such as DDSIM.</p>
 <h3 class="doxsection"><a class="anchor" id="mqss-components"></a>
 MQSS Components</h3>
 <div class="qdmi-logos"> <a href="https://github.com/Munich-Quantum-Software-Stack"><img src="_static/mqss_logo.svg" alt="" width="160" style="pointer-events: none;" class="inline"/>MQSS</a> </div><p>The public <a href="https://github.com/Munich-Quantum-Software-Stack">MQSS repositories</a> provide device implementations and the surrounding software for compilation, execution, and HPC integration:</p>
@@ -289,13 +289,13 @@ Deployment Responsibilities</h1>
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Responsibility  </th><th class="markdownTableHeadNone">Where to start  </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">Driver selection, device registration, and library loading  </td><td class="markdownTableBodyNone">The <a class="el" href="md_docs_2rationale.html" title="Architecture and Rationale">architecture</a> and <a href="https://mqt.readthedocs.io/projects/core/en/latest/qdmi/configuration.html">MQT Core configuration guide</a>  </td></tr>
+<td class="markdownTableBodyNone">Driver selection, device registration, and library loading  </td><td class="markdownTableBodyNone">The <a class="el" href="md_docs_2rationale.html" title="Architecture and Rationale">architecture</a> and <a href="https://mqt.readthedocs.io/projects/core/stable/qdmi/configuration.html">MQT Core configuration guide</a>  </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">Provider endpoints, authentication, calibration, accepted programs, and results  </td><td class="markdownTableBodyNone">The IQM, IBM, or Amazon Braket implementation guides linked above  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">Local execution and application bindings  </td><td class="markdownTableBodyNone"><a href="https://mqt.readthedocs.io/projects/core/en/latest/tutorials/qdmi_execution.html">MQT Core's simulator tutorial</a>  </td></tr>
+<td class="markdownTableBodyNone">Local execution and application bindings  </td><td class="markdownTableBodyNone"><a href="https://mqt.readthedocs.io/projects/core/stable/tutorials/qdmi_execution.html">MQT Core's simulator tutorial</a>  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">HPC allocation, scheduling, and access policy  </td><td class="markdownTableBodyNone"><a href="https://mqt.readthedocs.io/projects/core/en/latest/qdmi/slurm.html">MQT Core's Slurm guide</a> and the site's provider deployment guide  </td></tr>
+<td class="markdownTableBodyNone">HPC allocation, scheduling, and access policy  </td><td class="markdownTableBodyNone"><a href="https://mqt.readthedocs.io/projects/core/stable/qdmi/slurm.html">MQT Core's Slurm guide</a> and the site's provider deployment guide  </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">Implementing and validating a new device  </td><td class="markdownTableBodyNone">The <a class="el" href="group__device__interface.html" title="QDMI Device Interface">QDMI Device Interface</a>, <a class="el" href="md_docs_2examples.html" title="Examples">examples</a>, <a class="el" href="md_docs_2templates.html" title="Template">template</a>, and <a class="el" href="md_docs_2getting__started.html" title="Getting Started">implementation smoke test</a>  </td></tr>
 </table>
