@@ -22,9 +22,10 @@ var searchData=
   ['from_20interface_20to_20execution_19',['From Interface to Execution',['../index.html#from-interface-to-execution',1,'']]],
   ['from_20munich_20origins_20to_20international_20collaboration_20',['From Munich Origins to International Collaboration',['../md_docs_2ecosystem.html#ecosystem-reach',1,'']]],
   ['from_20python_21',['Can I use QDMI from Python?',['../md_docs_2faq.html#can-i-use-qdmi-from-python',1,'']]],
-  ['fullstaqd_20reference_20architecture_22',['Germany: FullStaQD Reference Architecture',['../md_docs_2ecosystem.html#germany-fullstaqd-reference-architecture',1,'']]],
-  ['functions_20for_20each_20property_23',['Why does QDMI not define individual functions for each property?',['../md_docs_2rationale.html#rationale-properties',1,'']]],
-  ['functions_20non_20breaking_24',['New Job Property Query Functions (Non-Breaking)',['../md_UPGRADING.html#new-job-property-query-functions-non-breaking',1,'']]],
-  ['further_20links_20and_20resources_25',['Further Links and Resources',['../md_docs_2contributing.html#further-links-and-resources',1,'']]],
-  ['further_20reading_26',['Versions and Further Reading',['../index.html#versions-and-further-reading',1,'']]]
+  ['full_20connectivity_20and_20operation_20applicability_22',['Full connectivity and operation applicability',['../md_UPGRADING.html#full-connectivity-and-operation-applicability',1,'']]],
+  ['fullstaqd_20reference_20architecture_23',['Germany: FullStaQD Reference Architecture',['../md_docs_2ecosystem.html#germany-fullstaqd-reference-architecture',1,'']]],
+  ['functions_20for_20each_20property_24',['Why does QDMI not define individual functions for each property?',['../md_docs_2rationale.html#rationale-properties',1,'']]],
+  ['functions_20non_20breaking_25',['New Job Property Query Functions (Non-Breaking)',['../md_UPGRADING.html#new-job-property-query-functions-non-breaking',1,'']]],
+  ['further_20links_20and_20resources_26',['Further Links and Resources',['../md_docs_2contributing.html#further-links-and-resources',1,'']]],
+  ['further_20reading_27',['Versions and Further Reading',['../index.html#versions-and-further-reading',1,'']]]
 ];
