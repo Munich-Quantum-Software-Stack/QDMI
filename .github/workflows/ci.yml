@@ -17,7 +17,11 @@ permissions: {}
 jobs:
   change-detection:
     name: 🔍 Change
-    uses: $/.github/workflows/reusable-change-detection.yml
+    uses: munich-quantum-toolkit/workflows/.github/workflows/reusable-change-detection.yml@ffe0f2765a034310f50e3e17715e744daf9789b1 # v3.0.0
+    with:
+      additional-cpp-files: '["{examples,templates,cmake}/**", "CMakeLists.txt"]'
+      additional-test-files: '[".github/workflows/reusable-template-ci.yml"]'
+      additional-docs-files: '["examples/**", ".github/scripts/{inject-version-selector.sh,version-selector.html}", ".github/workflows/reusable-docs.yml"]'
     permissions:
       pull-requests: read
 
@@ -79,7 +83,7 @@ jobs:
   template:
     name: 🏗️ Build and Test Templates
     needs: change-detection
-    if: fromJSON(needs.change-detection.outputs.run-template) && github.event.action != 'closed'
+    if: fromJSON(needs.change-detection.outputs.run-cpp-tests) && github.event.action != 'closed'
     uses: $/.github/workflows/reusable-template-ci.yml
     permissions:
       contents: read
@@ -114,15 +118,11 @@ jobs:
           allowed-skips: >-
             ${{
               (github.event.action == 'closed' || !fromJSON(needs.change-detection.outputs.run-cpp-tests))
-              && 'cpp-tests-ubuntu, cpp-tests-macos, cpp-tests-install, cpp-coverage,' || ''
+              && 'cpp-tests-ubuntu, cpp-tests-macos, cpp-tests-install, cpp-coverage, template,' || ''
             }}
             ${{
               (github.event.action == 'closed' || !fromJSON(needs.change-detection.outputs.run-cpp-linter))
               && 'cpp-linter,' || ''
-            }}
-            ${{
-              (github.event.action == 'closed' || !fromJSON(needs.change-detection.outputs.run-template))
-              && 'template,' || ''
             }}
             ${{
               (github.event.action != 'closed' && !fromJSON(needs.change-detection.outputs.run-docs))
