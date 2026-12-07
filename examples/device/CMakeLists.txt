@@ -20,7 +20,7 @@ cmake_minimum_required(VERSION 3.28...4.5)
 project(
   cxx-qdmi-device
   LANGUAGES C CXX
-  VERSION 0.1.0
+  VERSION 0.2.0
   DESCRIPTION "CXX QDMI Device Implementation")
 
 set(PROJECT_VERSION_PRERELEASE "")

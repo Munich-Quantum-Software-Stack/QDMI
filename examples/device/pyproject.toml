@@ -22,7 +22,7 @@ requires = [ "scikit-build-core>=1.1.1" ]
 
 [project]
 name = "cxx-qdmi"
-version = "0.1.0"
+version = "0.2.0"
 import-names = [ "cxx.qdmi" ]
 import-namespaces = [ "cxx" ]
 description = "Implementation of a CXX QDMI device"
