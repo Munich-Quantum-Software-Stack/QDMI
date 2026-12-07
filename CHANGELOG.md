@@ -14,6 +14,7 @@ clients compiled against a different minor or major version.
 
 ### Added
 
+- ✨ Add an optional provider backend selector for device sessions
 - ✨ Add an optional project ID for device sessions ([#623]) ([\@burgholzer])
 - ✨ Add an optional device session timeout for individual transport requests
   ([#622]) ([\@burgholzer])
