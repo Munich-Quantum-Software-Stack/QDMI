@@ -14,17 +14,16 @@ clients compiled against a different minor or major version.
 
 ### Added
 
+- ✨ Add an optional device session timeout for individual transport requests
+  ([#622]) ([\@burgholzer])
 - ✨ Report full connectivity and operation applicability through standard QDMI
   properties ([#621]) ([\@burgholzer])
-
 - ✨ Let devices report the parameter values they support for each operation
   ([#619]) ([\@burgholzer])
-
 - 🧪 Provide reusable offline device conformance checks for session, property
   query, and job interfaces, including ownership and indexed retrieval of a
   fixture-supplied program. Use the checks in the C++ example and device
   template ([#591]) ([\@marcelwa], [\@denialhaag], [\@burgholzer]).
-
 - ✨ Add optional per-job simulator seeds with readback and reproducible program
   batches ([#618]) ([\@burgholzer])
 
@@ -332,6 +331,7 @@ for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#622]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/622
 [#621]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/621
 [#620]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/620
 [#619]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/619
