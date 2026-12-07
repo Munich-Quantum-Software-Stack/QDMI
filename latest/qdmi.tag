@@ -724,6 +724,12 @@
       <arglist></arglist>
     </member>
     <member kind="enumvalue">
+      <name>QDMI_DEVICE_SESSION_PARAMETER_REQUESTTIMEOUT</name>
+      <anchorfile>constants_8h.html</anchorfile>
+      <anchor>a9f1e467b2b3870263b0e9d7e5d36cea4a33f71ef67cfd82571b2db9a131fafd64</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="enumvalue">
       <name>QDMI_DEVICE_SESSION_PARAMETER_MAX</name>
       <anchorfile>constants_8h.html</anchorfile>
       <anchor>a9f1e467b2b3870263b0e9d7e5d36cea4a08c16fae1a1083cf6aae5b0131b0c6e1</anchor>

@@ -38,6 +38,7 @@ var constants_8h =
       [ "QDMI_DEVICE_SESSION_PARAMETER_USERNAME", "constants_8h.html#a9f1e467b2b3870263b0e9d7e5d36cea4a5588159e3e38ae5186eebc2b9fc2cac7", null ],
       [ "QDMI_DEVICE_SESSION_PARAMETER_PASSWORD", "constants_8h.html#a9f1e467b2b3870263b0e9d7e5d36cea4a29fd3a0ea9c9f2e06ea50c032cd78ea0", null ],
       [ "QDMI_DEVICE_SESSION_PARAMETER_CHILDDEVICE", "constants_8h.html#a9f1e467b2b3870263b0e9d7e5d36cea4ac137dfd9d9edc8d822bc7bfb9d574fcb", null ],
+      [ "QDMI_DEVICE_SESSION_PARAMETER_REQUESTTIMEOUT", "constants_8h.html#a9f1e467b2b3870263b0e9d7e5d36cea4a33f71ef67cfd82571b2db9a131fafd64", null ],
       [ "QDMI_DEVICE_SESSION_PARAMETER_MAX", "constants_8h.html#a9f1e467b2b3870263b0e9d7e5d36cea4a08c16fae1a1083cf6aae5b0131b0c6e1", null ],
       [ "QDMI_DEVICE_SESSION_PARAMETER_CUSTOM1", "constants_8h.html#a9f1e467b2b3870263b0e9d7e5d36cea4a90b1f07e865a147dfba3d1531b4f8275", null ],
       [ "QDMI_DEVICE_SESSION_PARAMETER_CUSTOM2", "constants_8h.html#a9f1e467b2b3870263b0e9d7e5d36cea4a741c03ce313a4b09a4ef26721e544140", null ],
