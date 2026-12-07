@@ -35,9 +35,9 @@ valid size query.
 
 Query `QDMI_OPERATION_PROPERTY_SUPPORTSARBITRARYCONTROLS` before using a gate
 with additional positive controls. Only a successful `true` result guarantees
-the entire family. Older libraries can reject the new property identifier with
-`QDMI_ERROR_INVALIDARGUMENT` on an otherwise valid size query. In that case, use
-the operations the device explicitly advertises.
+the entire family. QDMI 1.4.0 and earlier drivers and devices may reject the new
+property identifier with `QDMI_ERROR_INVALIDARGUMENT` on an otherwise valid size
+query. In that case, use the operations the device explicitly advertises.
 
 ### Operation parameter domains
 
