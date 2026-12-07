@@ -63,7 +63,7 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "client_8h.html",
-"group__client__query__interface.html#ga4cac0fe85f5405e58ea4892e7b9080b6"
+"group__client__query__interface.html#ga3ed6ddec5adc23e3b08706807dda8430"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';
