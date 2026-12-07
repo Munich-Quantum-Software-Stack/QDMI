@@ -104,6 +104,6 @@ For deployment, hardware, cloud, and reference-architecture studies, see the
 [device-api]: https://munich-quantum-software-stack.github.io/QDMI/v1.4.0/group__device__interface.html
 [issues]: https://github.com/Munich-Quantum-Software-Stack/QDMI/issues
 [discussions]: https://github.com/Munich-Quantum-Software-Stack/QDMI/discussions
-[core-qdmi]: https://mqt.readthedocs.io/projects/core/en/latest/qdmi/index.html
-[core-slurm]: https://mqt.readthedocs.io/projects/core/en/latest/qdmi/slurm.html
-[core-tutorial]: https://mqt.readthedocs.io/projects/core/en/latest/tutorials/qdmi_execution.html
+[core-qdmi]: https://mqt.readthedocs.io/projects/core/stable/qdmi/index.html
+[core-slurm]: https://mqt.readthedocs.io/projects/core/stable/qdmi/slurm.html
+[core-tutorial]: https://mqt.readthedocs.io/projects/core/stable/tutorials/qdmi_execution.html

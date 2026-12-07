@@ -27,10 +27,11 @@ clients compiled against a different minor or major version.
 
 ### Changed
 
+- ⬆️ Update [munich-quantum-toolkit/workflows] to `v3.0.0` ([#620])
+  ([\@denialhaag])
 - 🔧 Require CMake 3.28 for QDMI and device projects generated from its
   template. Support CMake policies through 4.5 ([#591]) ([\@marcelwa],
   [\@denialhaag], [\@burgholzer]).
-
 - 📝 Define canonical ASCII symbols for length and duration units, and clarify
   how their prefixes combine with scale factors ([#593]) ([\@marcelwa])
 
@@ -326,13 +327,14 @@ for previous changelogs._
 [1.2.0]: https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.2.0
 [1.1.0]: https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.1.0
 
-<!-- PR links -->
+<!-- PR links (sorted by PR number in descending order) -->
 
+[#620]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/620
 [#619]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/619
 [#618]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/618
 [#616]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/616
-[#591]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/591
 [#593]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/593
+[#591]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/591
 [#576]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/576
 [#575]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/575
 [#559]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/559

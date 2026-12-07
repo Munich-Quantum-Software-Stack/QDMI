@@ -105,7 +105,7 @@ headers, drivers, and device libraries for compatible interface versions. See
 
 ### What MQT Core Adds
 
-[MQT Core](https://mqt.readthedocs.io/projects/core/en/latest/qdmi/index.html)
+[MQT Core](https://mqt.readthedocs.io/projects/core/stable/qdmi/index.html)
 implements a replaceable QDMI driver and supplies owning C++ and Python
 wrappers, device implementations, compiler integration, and SDK adapters. Its
 builtin driver discovers versioned JSON device manifests, can enumerate
@@ -114,11 +114,11 @@ time. These discovery helpers and manifest conventions are MQT Core facilities;
 another QDMI driver can use a different catalogue mechanism.
 
 Use MQT Core's
-[driver and configuration guides](https://mqt.readthedocs.io/projects/core/en/latest/qdmi/configuration.html)
+[driver and configuration guides](https://mqt.readthedocs.io/projects/core/stable/qdmi/configuration.html)
 for those facilities, its
-[compiler guide](https://mqt.readthedocs.io/projects/core/en/latest/compilation/index.html)
+[compiler guide](https://mqt.readthedocs.io/projects/core/stable/compilation/index.html)
 for preparing target-compatible programs, and its
-[Slurm guide](https://mqt.readthedocs.io/projects/core/en/latest/qdmi/slurm.html)
+[Slurm guide](https://mqt.readthedocs.io/projects/core/stable/qdmi/slurm.html)
 for scheduler integration. Device projects own their provider-specific setup:
 [Amazon Braket](https://amazon-braket-qdmi-device.readthedocs.io/en/latest/),
 [IQM](https://iqm-finland.github.io/QDMI-on-IQM/), and

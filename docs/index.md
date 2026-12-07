@@ -8,12 +8,12 @@
 
 ## Choose a Starting Point
 
-| Your goal                          | Guide                                                                                                                                                                                                              |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Evaluate or adopt QDMI             | [Ecosystem and Community](ecosystem.md): deployments, integrations, publications, stewardship, and participation                                                                                                   |
-| Develop applications or middleware | The @ref client_interface, [architecture](rationale.md), and [MQT Core guides](https://mqt.readthedocs.io/projects/core/en/latest/qdmi/index.html) for drivers, C++/Python bindings, compilation, and SDK adapters |
-| Connect hardware or services       | The @ref device_interface, [examples](examples.md), [device template](templates.md), and [implementation smoke test](getting_started.md)                                                                           |
-| Operate infrastructure             | @ref ecosystem-operations "Deployment responsibilities", provider configuration and authentication guides, and [MQT Core's Slurm integration](https://mqt.readthedocs.io/projects/core/en/latest/qdmi/slurm.html)  |
+| Your goal                          | Guide                                                                                                                                                                                                           |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Evaluate or adopt QDMI             | [Ecosystem and Community](ecosystem.md): deployments, integrations, publications, stewardship, and participation                                                                                                |
+| Develop applications or middleware | The @ref client_interface, [architecture](rationale.md), and [MQT Core guides](https://mqt.readthedocs.io/projects/core/stable/qdmi/index.html) for drivers, C++/Python bindings, compilation, and SDK adapters |
+| Connect hardware or services       | The @ref device_interface, [examples](examples.md), [device template](templates.md), and [implementation smoke test](getting_started.md)                                                                        |
+| Operate infrastructure             | @ref ecosystem-operations "Deployment responsibilities", provider configuration and authentication guides, and [MQT Core's Slurm integration](https://mqt.readthedocs.io/projects/core/stable/qdmi/slurm.html)  |
 
 ## From Interface to Execution
 
@@ -26,10 +26,10 @@ stable device IDs, and handle ownership. The
 build helpers.
 
 To execute circuits locally, follow
-[MQT Core's simulator tutorial](https://mqt.readthedocs.io/projects/core/en/latest/tutorials/qdmi_execution.html).
+[MQT Core's simulator tutorial](https://mqt.readthedocs.io/projects/core/stable/tutorials/qdmi_execution.html).
 MQT Core supplies a driver, C++ and Python APIs, DDSIM execution, and Qiskit and
 PennyLane adapters. Its
-[compilation guide](https://mqt.readthedocs.io/projects/core/en/latest/compilation/index.html)
+[compilation guide](https://mqt.readthedocs.io/projects/core/stable/compilation/index.html)
 explains preparing programs for a target. These facilities build on QDMI; their
 APIs and configuration formats belong to MQT Core.
 

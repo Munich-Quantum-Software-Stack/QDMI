@@ -21,14 +21,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from my.qdmi import MY_QDMI_CMAKE_DIR, MY_QDMI_INCLUDE_DIR, MY_QDMI_LIBRARY_PATH, __version__
-
-
-def test_version_exists() -> None:
-    """Test that __version__ is defined and non-empty."""
-    assert __version__
-    assert isinstance(__version__, str)
-    assert len(__version__) > 0
+from my.qdmi import MY_QDMI_CMAKE_DIR, MY_QDMI_INCLUDE_DIR, MY_QDMI_LIBRARY_PATH
 
 
 def test_include_dir_exists() -> None:

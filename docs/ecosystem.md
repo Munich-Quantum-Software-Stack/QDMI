@@ -95,7 +95,7 @@ interface while retaining their own capabilities and deployment requirements.
 | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [IQM](https://iqm.tech/)                                                                             | **Hardware.** [QDMI-on-IQM](https://github.com/iqm-finland/QDMI-on-IQM) connects to IQM systems for architecture and calibration queries and job execution. See the [integration study][iqm-paper] and [deployment guide](https://iqm-finland.github.io/QDMI-on-IQM/).                                                                            |
 | [Amazon Web Services (AWS)](https://aws.amazon.com/braket/)                                          | **Cloud access.** The [Amazon Braket QDMI device](https://github.com/munich-quantum-software/amazon-braket-qdmi-device) connects to gate-model QPUs and simulators through Amazon Braket. See the [cloud integration study][braket-paper] and [configuration and deployment guides](https://amazon-braket-qdmi-device.readthedocs.io/en/latest/). |
-| [DDSIM](https://mqt.readthedocs.io/projects/core/en/latest/qdmi/ddsim_device.html)                   | **Simulator.** The DDSIM QDMI device bundled with [MQT Core](https://github.com/munich-quantum-toolkit/core) executes quantum circuits locally using decision diagrams. Start with the [executable simulator tutorial](https://mqt.readthedocs.io/projects/core/en/latest/tutorials/qdmi_execution.html).                                         |
+| [DDSIM](https://mqt.readthedocs.io/projects/core/stable/qdmi/ddsim_device.html)                      | **Simulator.** The DDSIM QDMI device bundled with [MQT Core](https://github.com/munich-quantum-toolkit/core) executes quantum circuits locally using decision diagrams. Start with the [executable simulator tutorial](https://mqt.readthedocs.io/projects/core/stable/tutorials/qdmi_execution.html).                                            |
 | [IBM Quantum](https://www.ibm.com/quantum)                                                           | **Hardware.** The [IBM QDMI device](https://github.com/munich-quantum-software/ibm-qdmi-device) connects to IBM Quantum Platform. See its [installation and integration guides](https://ibm-qdmi-device.readthedocs.io/en/latest/).                                                                                                               |
 | [AQT](https://www.aqt.eu/)                                                                           | **Hardware.** Trapped-ion hardware integration.                                                                                                                                                                                                                                                                                                   |
 | [planqc](https://planqc.eu/)                                                                         | **Hardware.** Neutral-atom hardware integration.                                                                                                                                                                                                                                                                                                  |
@@ -126,22 +126,22 @@ interface while retaining their own capabilities and deployment requirements.
 
 [MQT Core](https://github.com/munich-quantum-toolkit/core) connects
 applications, compilation, and infrastructure to QDMI devices. Its
-[QDMI guides](https://mqt.readthedocs.io/projects/core/en/latest/qdmi/index.html)
+[QDMI guides](https://mqt.readthedocs.io/projects/core/stable/qdmi/index.html)
 cover the following facilities:
 
-| Component                                                                                                              | Role in the stack                                                                                    |
-| ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| [Driver](https://mqt.readthedocs.io/projects/core/en/latest/qdmi/driver.html)                                          | Loads QDMI device libraries and manages configured devices through the Client Interface.             |
-| [C++ abstraction](https://mqt.readthedocs.io/projects/core/en/latest/qdmi/driver.html)                                 | Owning wrappers for sessions, devices, and jobs, with support for replaceable QDMI drivers.          |
-| [Python bindings](https://mqt.readthedocs.io/projects/core/en/latest/tutorials/qdmi_execution.html)                    | Discover devices, query capabilities, submit programs, and retrieve results from Python.             |
-| [Qiskit adapter](https://mqt.readthedocs.io/projects/core/en/latest/qdmi/qdmi_backend.html)                            | Provides a Qiskit backend for circuit execution through QDMI devices.                                |
-| [PennyLane adapter](https://mqt.readthedocs.io/projects/core/en/latest/qdmi/pennylane_device.html)                     | Provides a PennyLane device for QDMI execution.                                                      |
-| [Slurm integration](https://mqt.readthedocs.io/projects/core/en/latest/qdmi/slurm.html)                                | Connects QDMI device access with HPC resource allocation and job workflows.                          |
-| [MQT Compiler Collection integration](https://mqt.readthedocs.io/projects/core/en/latest/mlir/target_compilation.html) | Queries target capabilities and compiles compatible programs for subsequent submission through QDMI. |
+| Component                                                                                                           | Role in the stack                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| [Driver](https://mqt.readthedocs.io/projects/core/stable/qdmi/driver.html)                                          | Loads QDMI device libraries and manages configured devices through the Client Interface.             |
+| [C++ abstraction](https://mqt.readthedocs.io/projects/core/stable/qdmi/driver.html)                                 | Owning wrappers for sessions, devices, and jobs, with support for replaceable QDMI drivers.          |
+| [Python bindings](https://mqt.readthedocs.io/projects/core/stable/tutorials/qdmi_execution.html)                    | Discover devices, query capabilities, submit programs, and retrieve results from Python.             |
+| [Qiskit adapter](https://mqt.readthedocs.io/projects/core/stable/qdmi/qdmi_backend.html)                            | Provides a Qiskit backend for circuit execution through QDMI devices.                                |
+| [PennyLane adapter](https://mqt.readthedocs.io/projects/core/stable/qdmi/pennylane_device.html)                     | Provides a PennyLane device for QDMI execution.                                                      |
+| [Slurm integration](https://mqt.readthedocs.io/projects/core/stable/qdmi/slurm.html)                                | Connects QDMI device access with HPC resource allocation and job workflows.                          |
+| [MQT Compiler Collection integration](https://mqt.readthedocs.io/projects/core/stable/mlir/target_compilation.html) | Queries target capabilities and compiles compatible programs for subsequent submission through QDMI. |
 
 JSON manifests, discovery helpers, bindings, SDK adapters, and scheduler
 integration are MQT Core facilities, not requirements of the QDMI interface. The
-[compilation and execution guide](https://mqt.readthedocs.io/projects/core/en/latest/compilation/index.html)
+[compilation and execution guide](https://mqt.readthedocs.io/projects/core/stable/compilation/index.html)
 explains how to combine them with a device such as DDSIM.
 
 #### MQSS Components
@@ -177,13 +177,13 @@ licenses.
 QDMI supplies the interface at the device boundary. An installation combines it
 with a driver, device libraries, and the surrounding infrastructure:
 
-| Responsibility                                                                  | Where to start                                                                                                                                  |
-| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Driver selection, device registration, and library loading                      | The [architecture](rationale.md) and [MQT Core configuration guide](https://mqt.readthedocs.io/projects/core/en/latest/qdmi/configuration.html) |
-| Provider endpoints, authentication, calibration, accepted programs, and results | The IQM, IBM, or Amazon Braket implementation guides linked above                                                                               |
-| Local execution and application bindings                                        | [MQT Core's simulator tutorial](https://mqt.readthedocs.io/projects/core/en/latest/tutorials/qdmi_execution.html)                               |
-| HPC allocation, scheduling, and access policy                                   | [MQT Core's Slurm guide](https://mqt.readthedocs.io/projects/core/en/latest/qdmi/slurm.html) and the site's provider deployment guide           |
-| Implementing and validating a new device                                        | The @ref device_interface, [examples](examples.md), [template](templates.md), and [implementation smoke test](getting_started.md)               |
+| Responsibility                                                                  | Where to start                                                                                                                               |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Driver selection, device registration, and library loading                      | The [architecture](rationale.md) and [MQT Core configuration guide](https://mqt.readthedocs.io/projects/core/stable/qdmi/configuration.html) |
+| Provider endpoints, authentication, calibration, accepted programs, and results | The IQM, IBM, or Amazon Braket implementation guides linked above                                                                            |
+| Local execution and application bindings                                        | [MQT Core's simulator tutorial](https://mqt.readthedocs.io/projects/core/stable/tutorials/qdmi_execution.html)                               |
+| HPC allocation, scheduling, and access policy                                   | [MQT Core's Slurm guide](https://mqt.readthedocs.io/projects/core/stable/qdmi/slurm.html) and the site's provider deployment guide           |
+| Implementing and validating a new device                                        | The @ref device_interface, [examples](examples.md), [template](templates.md), and [implementation smoke test](getting_started.md)            |
 
 Drivers and providers own configuration and credential handling. Site operators
 own allocation and access policies. QDMI does not prescribe a manifest format,

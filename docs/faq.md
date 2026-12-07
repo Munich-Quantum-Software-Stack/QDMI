@@ -30,7 +30,7 @@ requires a compatible driver and device implementation. For an implementation
 smoke test with synthetic results, use the
 [bundled mock device](getting_started.md).
 For execution APIs and a local simulator, see
-[MQT Core](https://mqt.readthedocs.io/projects/core/en/latest/qdmi/index.html).
+[MQT Core](https://mqt.readthedocs.io/projects/core/stable/qdmi/index.html).
 
 ## Why is it written in C and not in Python?
 
@@ -42,7 +42,7 @@ wrappers supplied by MQT Core.
 ## Can I use QDMI from Python?
 
 Yes. QDMI uses a C ABI that other languages can call.
-[MQT Core](https://mqt.readthedocs.io/projects/core/en/latest/qdmi/index.html)
+[MQT Core](https://mqt.readthedocs.io/projects/core/stable/qdmi/index.html)
 provides C++ and Python wrappers, plus Qiskit and PennyLane adapters. These
 wrappers and adapters are implementation facilities, rather than part of the
 QDMI C specification.

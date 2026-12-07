@@ -49,8 +49,7 @@ void QDMIImplementationTest::SetUp() {
 
   config_file_name = "qdmi_" + test_name + ".conf";
   std::ofstream conf_file(config_file_name);
-  conf_file << library_name << Shared_library_file_extension() << " " << prefix
-            << " " << device_id << "\n";
+  conf_file << library_name << " " << prefix << " " << device_id << "\n";
   conf_file.close();
 
 #ifdef _WIN32

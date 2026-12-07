@@ -2,6 +2,7 @@
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   extends: [
     "config:recommended",
+    "github>munich-quantum-toolkit/templates//renovate/cmake",
     ":gitSignOff",
     "helpers:pinGitHubActionDigestsToSemver",
     ":automergeDigest",
@@ -14,7 +15,14 @@
   ],
   // The device example is maintained alongside the source template.
   ignorePresets: [":ignoreModulesAndTests"],
-  enabledManagers: ["cargo", "github-actions", "npm", "pep621", "pre-commit"],
+  enabledManagers: [
+    "cargo",
+    "custom.regex",
+    "github-actions",
+    "npm",
+    "pep621",
+    "pre-commit",
+  ],
   lockFileMaintenance: {
     enabled: true,
     automerge: true,
@@ -58,6 +66,13 @@
       groupSlug: "all-patch",
       matchUpdateTypes: ["patch"],
       automerge: true,
+    },
+    {
+      description: "Review FetchContent updates individually",
+      matchManagers: ["custom.regex"],
+      matchFileNames: ["cmake/ExternalDependencies.cmake"],
+      groupName: null,
+      automerge: false,
     },
   ],
 }
