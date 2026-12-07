@@ -201,6 +201,9 @@ enum QDMI_SESSION_PARAMETER_T {
    * @details Can be used to associate the session with a certain project, for
    * example, for accounting purposes. The driver documentation *must* document
    * when the implementation requires this parameter to be set.
+   * A driver may map this ID to a device-specific project ID when opening a
+   * device session.
+   * @see QDMI_DEVICE_SESSION_PARAMETER_PROJECTID
    */
   QDMI_SESSION_PARAMETER_PROJECTID = 5,
   /**
