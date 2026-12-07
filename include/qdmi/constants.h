@@ -151,6 +151,18 @@ enum QDMI_DEVICE_SESSION_PARAMETER_T {
    */
   QDMI_DEVICE_SESSION_PARAMETER_CHILDDEVICE = 6,
   /**
+   * @brief `uint64_t` The timeout for an individual transport request, in
+   * milliseconds.
+   * @details Each request made by the device on behalf of this session has its
+   * own timeout. An earlier deadline, such as the deadline of a call to
+   * @ref QDMI_device_job_wait, still applies. If this optional parameter is
+   * omitted, the device uses its default request timeout.
+   * @par
+   * A device that supports this parameter must return
+   * `QDMI_ERROR_INVALIDARGUMENT` for zero or a duration it cannot represent.
+   */
+  QDMI_DEVICE_SESSION_PARAMETER_REQUESTTIMEOUT = 7,
+  /**
    * @brief The maximum value of the enum.
    * @details It can be used by devices for bounds checking and validation of
    * function parameters.
@@ -158,7 +170,7 @@ enum QDMI_DEVICE_SESSION_PARAMETER_T {
    * @attention This value must remain the last regular member of the enum
    * besides the custom members and must be updated when new members are added.
    */
-  QDMI_DEVICE_SESSION_PARAMETER_MAX = 7,
+  QDMI_DEVICE_SESSION_PARAMETER_MAX = 8,
   /**
    * @brief This enum value is reserved for a custom parameter.
    * @details The device defines the meaning and the type of this parameter.

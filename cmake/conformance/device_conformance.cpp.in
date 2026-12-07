@@ -87,6 +87,19 @@ void Check_session(Session session) {
       continue;
     }
     EXPECT_EQ(support, QDMI_SUCCESS);
+    if (prop == QDMI_DEVICE_SESSION_PARAMETER_REQUESTTIMEOUT) {
+      uint64_t timeout = 0;
+      EXPECT_EQ(@prefix@_QDMI_device_session_set_parameter(
+                    fresh, prop, sizeof(timeout), &timeout),
+                QDMI_ERROR_INVALIDARGUMENT);
+      timeout = 1;
+      EXPECT_EQ(@prefix@_QDMI_device_session_set_parameter(
+                    fresh, prop, sizeof(timeout) - 1, &timeout),
+                QDMI_ERROR_INVALIDARGUMENT);
+      EXPECT_EQ(@prefix@_QDMI_device_session_set_parameter(
+                    fresh, prop, sizeof(timeout), &timeout),
+                QDMI_SUCCESS);
+    }
     EXPECT_EQ(@prefix@_QDMI_device_session_set_parameter(nullptr, prop, 0, nullptr),
               QDMI_ERROR_INVALIDARGUMENT);
     EXPECT_EQ(@prefix@_QDMI_device_session_set_parameter(fresh, prop, 0, ""),
