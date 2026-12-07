@@ -18,6 +18,14 @@ QDMI 1.4.1 is ABI-compatible with drivers and devices built against QDMI 1.4.0.
 Building QDMI, the example device, or a generated device project requires CMake
 3.28 or newer. Update your build environment before configuring.
 
+### Operation parameter domains
+
+Query `QDMI_OPERATION_PROPERTY_PARAMETERDOMAIN` to find the parameter values a
+device supports for an operation. If the property returns
+`QDMI_ERROR_NOTSUPPORTED`, treat the operation's numeric parameters as
+unrestricted. QDMI 1.4.0 and earlier drivers and devices may reject the new
+identifier with `QDMI_ERROR_INVALIDARGUMENT` on an otherwise valid size query.
+
 ### Optional simulator seeds
 
 Clients can set `QDMI_JOB_PARAMETER_SEED` and read the supplied base seed from

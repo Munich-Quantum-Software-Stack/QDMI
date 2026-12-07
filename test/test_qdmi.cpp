@@ -386,6 +386,17 @@ TEST_P(QDMIImplementationTest, QueryOperationSet) {
                   nullptr),
               QDMI_SUCCESS);
     EXPECT_EQ(op_name, name);
+    std::array<double, 4> domain{};
+    const auto status = QDMI_device_query_operation_property(
+        device, op, 0, nullptr, 0, nullptr,
+        QDMI_OPERATION_PROPERTY_PARAMETERDOMAIN, sizeof(domain), domain.data(),
+        nullptr);
+    if (name == "rx") {
+      ASSERT_EQ(status, QDMI_SUCCESS);
+      EXPECT_THAT(domain, ::testing::ElementsAre(-1., -1., 0., 1.));
+    } else {
+      EXPECT_EQ(status, QDMI_ERROR_NOTSUPPORTED);
+    }
   }
 }
 
