@@ -546,6 +546,11 @@ void Check_operation(Session session, Buffer_variant variant, Units units,
       props.read<bool>(QDMI_OPERATION_PROPERTY_ISZONED).value_or(false);
   const auto everywhere =
       props.read<bool>(QDMI_OPERATION_PROPERTY_ISAPPLICABLEEVERYWHERE);
+  if (props.read<bool>(QDMI_OPERATION_PROPERTY_SUPPORTSARBITRARYCONTROLS)
+          .value_or(false)) {
+    EXPECT_TRUE(arity.has_value());
+    EXPECT_TRUE(everywhere.value_or(false));
+  }
   if (everywhere.has_value()) {
     EXPECT_FALSE(zoned);
     if (arity == 0) {

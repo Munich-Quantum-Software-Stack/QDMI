@@ -921,6 +921,8 @@ int CXX_QDMI_device_session_query_operation_property(
                       size, value, size_ret)
   ADD_SINGLE_VALUE_PROPERTY(QDMI_OPERATION_PROPERTY_ISZONED, bool, false, prop,
                             size, value, size_ret)
+  ADD_SINGLE_VALUE_PROPERTY(QDMI_OPERATION_PROPERTY_SUPPORTSARBITRARYCONTROLS,
+                            bool, false, prop, size, value, size_ret)
   if (operation == CXX_DEVICE_OPERATIONS[3]) {
     if (sites != nullptr && num_sites != 2) {
       return QDMI_ERROR_INVALIDARGUMENT;
