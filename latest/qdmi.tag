@@ -730,6 +730,12 @@
       <arglist></arglist>
     </member>
     <member kind="enumvalue">
+      <name>QDMI_DEVICE_SESSION_PARAMETER_PROJECTID</name>
+      <anchorfile>constants_8h.html</anchorfile>
+      <anchor>a9f1e467b2b3870263b0e9d7e5d36cea4a974592d335b293881fd7a869304e1526</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="enumvalue">
       <name>QDMI_DEVICE_SESSION_PARAMETER_MAX</name>
       <anchorfile>constants_8h.html</anchorfile>
       <anchor>a9f1e467b2b3870263b0e9d7e5d36cea4a08c16fae1a1083cf6aae5b0131b0c6e1</anchor>
