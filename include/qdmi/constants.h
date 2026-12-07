@@ -375,6 +375,7 @@ enum QDMI_DEVICE_PROPERTY_T {
    * For example, consider a 3-site device with a coupling map `(0, 1), (1, 2)`.
    * Additionally, assume `site_i` is the handle for the i-th site. Then,
    * `{site_0, site_1, site_1, site_2}` would be returned.
+   * @see QDMI_DEVICE_PROPERTY_ISFULLYCONNECTED
    */
   QDMI_DEVICE_PROPERTY_COUPLINGMAP = 7,
   /**
@@ -525,6 +526,19 @@ enum QDMI_DEVICE_PROPERTY_T {
    */
   QDMI_DEVICE_PROPERTY_ID = 18,
   /**
+   * @brief `bool` Whether every ordered pair of distinct regular sites is
+   * coupled.
+   * @details A device that reports `true` may omit @ref
+   * QDMI_DEVICE_PROPERTY_COUPLINGMAP. If it also provides a coupling map,
+   * the two properties must agree. A device that reports `false` has at
+   * least one pair without a coupling. If the property returns @ref
+   * QDMI_ERROR_NOTSUPPORTED, clients can query the coupling map.
+   *
+   * Individual operations may have placement restrictions even on a fully
+   * connected device. See @ref QDMI_OPERATION_PROPERTY_ISAPPLICABLEEVERYWHERE.
+   */
+  QDMI_DEVICE_PROPERTY_ISFULLYCONNECTED = 19,
+  /**
    * @brief The maximum value of the enum.
    * @details It can be used by devices for bounds checking and validation of
    * function parameters.
@@ -532,7 +546,7 @@ enum QDMI_DEVICE_PROPERTY_T {
    * @attention This value must remain the last regular member of the enum
    * besides the custom members and must be updated when new members are added.
    */
-  QDMI_DEVICE_PROPERTY_MAX = 19,
+  QDMI_DEVICE_PROPERTY_MAX = 20,
   /**
    * @brief This enum value is reserved for a custom property.
    * @details The device defines the meaning and the type of this property.
@@ -889,6 +903,7 @@ enum QDMI_OPERATION_PROPERTY_T {
    * - For global operations (see @ref QDMI_OPERATION_PROPERTY_ISZONED), this
    * property returns a list of zone sites, i.e., zones where the operation can
    * be applied.
+   * @see QDMI_OPERATION_PROPERTY_ISAPPLICABLEEVERYWHERE
    */
   QDMI_OPERATION_PROPERTY_SITES = 9,
   /**
@@ -949,6 +964,33 @@ enum QDMI_OPERATION_PROPERTY_T {
    */
   QDMI_OPERATION_PROPERTY_PARAMETERDOMAIN = 11,
   /**
+   * @brief `bool` Whether a local operation can be applied to every ordered
+   * tuple of distinct regular sites at each supported arity.
+   * @details Query this property with sites and parameters set to `NULL`.
+   * A device that reports `true` may omit @ref QDMI_OPERATION_PROPERTY_SITES.
+   * For a fixed positive arity, an explicit list must agree with this flag.
+   * A value of `false` means that at least one placement at a supported
+   * arity is unavailable.
+   * If the property returns @ref QDMI_ERROR_NOTSUPPORTED, clients can use an
+   * explicit site list when available.
+   *
+   * Parameter restrictions still apply, and duration and fidelity can vary
+   * with placement. A zero-qubit operation, such as global phase, has one
+   * placement (the empty tuple) and reports `true` if it provides this
+   * property. A variable-arity operation can report `true` even when
+   * @ref QDMI_OPERATION_PROPERTY_QUBITSNUM is unavailable. The flag does
+   * not specify which arities the operation accepts. Zoned operations
+   * return @ref QDMI_ERROR_NOTSUPPORTED.
+   *
+   * @par Example
+   * On a ring of five qubits, a single-qubit rotation available on every
+   * qubit reports `true`. A controlled gate available only on neighboring
+   * qubits reports `false` and can list those pairs in @ref
+   * QDMI_OPERATION_PROPERTY_SITES. On an all-to-all simulator, a controlled
+   * gate available on every ordered pair reports `true`.
+   */
+  QDMI_OPERATION_PROPERTY_ISAPPLICABLEEVERYWHERE = 12,
+  /**
    * @brief The maximum value of the enum.
    * @details It can be used by devices for bounds checking and validation of
    * function parameters.
@@ -956,7 +998,7 @@ enum QDMI_OPERATION_PROPERTY_T {
    * @attention This value must remain the last regular member of the enum
    * besides the custom members and must be updated when new members are added.
    */
-  QDMI_OPERATION_PROPERTY_MAX = 12,
+  QDMI_OPERATION_PROPERTY_MAX = 13,
   /**
    * @brief This enum value is reserved for a custom property.
    * @details The device defines the meaning and the type of this property.

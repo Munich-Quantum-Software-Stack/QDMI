@@ -387,6 +387,41 @@ struct Units {
 // Site handles map to their zone flag when the device advertises a site list.
 using Sites = std::unordered_map<Site, bool>;
 
+// Compare an explicit list with the compact claim without generating placements.
+bool Covers_all_placements(const Sites &sites, size_t arity,
+                           std::span<const Site> flat) {
+  const auto regular = static_cast<size_t>(std::ranges::count_if(
+      sites, [](const auto &entry) { return !entry.second; }));
+  if (arity > regular) {
+    return true; // There are no tuples of this arity to cover.
+  }
+  const auto listed = flat.size() / arity;
+  size_t expected = 1;
+  for (size_t i = 0; i < arity; ++i) {
+    const auto choices = regular - i;
+    if (expected > listed / choices) {
+      return false;
+    }
+    expected *= choices;
+  }
+  const auto less = [](auto lhs, auto rhs) {
+    return std::ranges::lexicographical_compare(lhs, rhs);
+  };
+  std::set<std::span<const Site>, decltype(less)> unique;
+  const auto regular_site = [&](Site site) {
+    const auto it = sites.find(site);
+    return it != sites.end() && !it->second;
+  };
+  for (size_t i = 0; i < flat.size(); i += arity) {
+    const auto tuple = flat.subspan(i, arity);
+    if (std::ranges::all_of(tuple, regular_site) &&
+        std::set<Site>(tuple.begin(), tuple.end()).size() == arity) {
+      unique.insert(tuple);
+    }
+  }
+  return unique.size() == expected;
+}
+
 void Check_sites(Session session, Buffer_variant variant, Units units,
                  std::span<const Site> handles, Sites &sites) {
   std::unordered_set<size_t> indices;
@@ -490,6 +525,14 @@ void Check_operation(Session session, Buffer_variant variant, Units units,
   const auto arity = props.read<size_t>(QDMI_OPERATION_PROPERTY_QUBITSNUM);
   const auto zoned =
       props.read<bool>(QDMI_OPERATION_PROPERTY_ISZONED).value_or(false);
+  const auto everywhere =
+      props.read<bool>(QDMI_OPERATION_PROPERTY_ISAPPLICABLEEVERYWHERE);
+  if (everywhere.has_value()) {
+    EXPECT_FALSE(zoned);
+    if (arity == 0) {
+      EXPECT_TRUE(*everywhere) << "expected the empty placement";
+    }
+  }
   Check_fidelity(props.read<double>(QDMI_OPERATION_PROPERTY_IDLINGFIDELITY));
   for (const auto prop : {
            QDMI_OPERATION_PROPERTY_BLOCKINGRADIUS,
@@ -525,15 +568,23 @@ void Check_operation(Session session, Buffer_variant variant, Units units,
       }
     }
   }
-  if (!zoned && arity && !applicable->empty()) {
-    ASSERT_NE(*arity, 0U)
+  if (zoned || !arity) {
+    return;
+  }
+  if (*arity == 0) {
+    EXPECT_TRUE(applicable->empty())
         << "nonempty local site tuples require positive arity";
-    ASSERT_EQ(applicable->size() % *arity, 0U)
-        << "incomplete operation site tuple";
-    for (size_t i = 0; i < applicable->size(); i += *arity) {
-      SCOPED_TRACE(::testing::Message() << "site tuple " << i / *arity);
-      calibration(std::span{*applicable}.subspan(i, *arity));
-    }
+    return;
+  }
+  ASSERT_EQ(applicable->size() % *arity, 0U)
+      << "incomplete operation site tuple";
+  if (everywhere.has_value() && sites) {
+    EXPECT_EQ(*everywhere, Covers_all_placements(*sites, *arity, *applicable))
+        << "operation applicability disagrees with its site tuples";
+  }
+  for (size_t i = 0; i < applicable->size(); i += *arity) {
+    SCOPED_TRACE(::testing::Message() << "site tuple " << i / *arity);
+    calibration(std::span{*applicable}.subspan(i, *arity));
   }
 }
 
@@ -604,9 +655,15 @@ void Check_queries(Session session, Buffer_variant variant,
   if (sites) {
     Check_sites(session, variant, units, *sites, advertised.emplace());
   }
+  const auto fully_connected =
+      device.read<bool>(QDMI_DEVICE_PROPERTY_ISFULLYCONNECTED);
   const auto edges = device.read_array<Site>(QDMI_DEVICE_PROPERTY_COUPLINGMAP);
   if (edges) {
-    EXPECT_EQ(edges->size() % 2, 0U);
+    ASSERT_EQ(edges->size() % 2, 0U);
+    if (fully_connected.has_value() && advertised) {
+      EXPECT_EQ(*fully_connected, Covers_all_placements(*advertised, 2, *edges))
+          << "fully connected property disagrees with the coupling map";
+    }
     for (auto *site : *edges) {
       EXPECT_NE(site, nullptr);
       if (advertised) {

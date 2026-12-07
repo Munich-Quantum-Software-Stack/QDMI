@@ -860,6 +860,8 @@ int CXX_QDMI_device_session_query_device_property(
                     prop, size, value, size_ret)
   ADD_LIST_PROPERTY(QDMI_DEVICE_PROPERTY_OPERATIONS, CXX_QDMI_Operation,
                     CXX_DEVICE_OPERATIONS, prop, size, value, size_ret)
+  ADD_SINGLE_VALUE_PROPERTY(QDMI_DEVICE_PROPERTY_ISFULLYCONNECTED, bool, false,
+                            prop, size, value, size_ret)
   ADD_LIST_PROPERTY(QDMI_DEVICE_PROPERTY_COUPLINGMAP, CXX_QDMI_Site,
                     DEVICE_COUPLING_MAP, prop, size, value, size_ret)
 
@@ -928,6 +930,8 @@ int CXX_QDMI_device_session_query_operation_property(
     ADD_SINGLE_VALUE_PROPERTY(QDMI_OPERATION_PROPERTY_DURATION, uint64_t,
                               OPERATION_PROPERTIES.at(operation).second, prop,
                               size, value, size_ret)
+    ADD_SINGLE_VALUE_PROPERTY(QDMI_OPERATION_PROPERTY_ISAPPLICABLEEVERYWHERE,
+                              bool, false, prop, size, value, size_ret)
     ADD_LIST_PROPERTY(QDMI_OPERATION_PROPERTY_SITES, CXX_QDMI_Site,
                       DEVICE_COUPLING_MAP, prop, size, value, size_ret)
     if (sites == nullptr) {
@@ -970,6 +974,8 @@ int CXX_QDMI_device_session_query_operation_property(
                               prop, size, value, size_ret)
     ADD_SINGLE_VALUE_PROPERTY(QDMI_OPERATION_PROPERTY_FIDELITY, double, 0.999,
                               prop, size, value, size_ret)
+    ADD_SINGLE_VALUE_PROPERTY(QDMI_OPERATION_PROPERTY_ISAPPLICABLEEVERYWHERE,
+                              bool, true, prop, size, value, size_ret)
     ADD_LIST_PROPERTY(QDMI_OPERATION_PROPERTY_SITES, CXX_QDMI_Site,
                       CXX_DEVICE_SITES, prop, size, value, size_ret)
   }

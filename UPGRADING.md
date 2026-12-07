@@ -18,6 +18,19 @@ QDMI 1.4.1 is ABI-compatible with drivers and devices built against QDMI 1.4.0.
 Building QDMI, the example device, or a generated device project requires CMake
 3.28 or newer. Update your build environment before configuring.
 
+### Full connectivity and operation applicability
+
+Query `QDMI_DEVICE_PROPERTY_ISFULLYCONNECTED` before reading the coupling map
+and `QDMI_OPERATION_PROPERTY_ISAPPLICABLEEVERYWHERE` before reading a local
+operation's site tuples. A `true` result lets clients use all pairs or all
+placements at each arity the operation supports. A global phase has one empty
+placement. For a variable-arity operation, determine the supported arities
+separately. For `false` or `QDMI_ERROR_NOTSUPPORTED`, query the corresponding
+list when needed. If neither query supplies the information, connectivity or
+operation applicability remains unknown. QDMI 1.4.0 and earlier implementations
+may reject the new identifiers with `QDMI_ERROR_INVALIDARGUMENT` on an otherwise
+valid size query.
+
 ### Operation parameter domains
 
 Query `QDMI_OPERATION_PROPERTY_PARAMETERDOMAIN` to find the parameter values a
