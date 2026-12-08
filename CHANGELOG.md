@@ -29,6 +29,7 @@ clients compiled against a different minor or major version.
   template ([#591]) ([\@marcelwa], [\@denialhaag], [\@burgholzer]).
 - ✨ Add optional per-job simulator seeds with readback and reproducible program
   batches ([#618]) ([\@burgholzer])
+- ✨ Add the `QDMI_PROGRAM_FORMAT_QUIL` program format for Quil programs.
 
 ### Changed
 
