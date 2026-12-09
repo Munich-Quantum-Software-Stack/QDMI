@@ -14,6 +14,8 @@ clients compiled against a different minor or major version.
 
 ### Added
 
+- ✨ Add the `QDMI_PROGRAM_FORMAT_QUIL` program format for Quil programs ([#626])
+  ([\@stonea])
 - ✨ Report support for arbitrary positive controls on individual gates ([#625])
   ([\@burgholzer])
 - ✨ Add an optional project ID for device sessions ([#623]) ([\@burgholzer])
@@ -29,7 +31,6 @@ clients compiled against a different minor or major version.
   template ([#591]) ([\@marcelwa], [\@denialhaag], [\@burgholzer]).
 - ✨ Add optional per-job simulator seeds with readback and reproducible program
   batches ([#618]) ([\@burgholzer])
-- ✨ Add the `QDMI_PROGRAM_FORMAT_QUIL` program format for Quil programs.
 
 ### Changed
 
@@ -335,6 +336,7 @@ for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#626]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/626
 [#625]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/625
 [#623]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/623
 [#622]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/622
