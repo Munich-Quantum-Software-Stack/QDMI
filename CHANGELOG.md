@@ -413,6 +413,7 @@ for previous changelogs._
 [\@marcelwa]: https://github.com/marcelwa
 [\@denialhaag]: https://github.com/denialhaag
 [\@kabu-planqc]: https://github.com/kabu-planqc
+[\@stonea]: https://github.com/stonea
 
 <!-- General links -->
 
