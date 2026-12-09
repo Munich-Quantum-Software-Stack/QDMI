@@ -14,8 +14,8 @@ clients compiled against a different minor or major version.
 
 ### Added
 
-- ✨ Add the `QDMI_PROGRAM_FORMAT_QUIL` program format for Quil programs ([#626])
-  ([\@stonea])
+- ✨ Add the `QDMI_PROGRAM_FORMAT_QUIL` program format for Quil programs
+  ([#626]) ([\@stonea])
 - ✨ Report support for arbitrary positive controls on individual gates ([#625])
   ([\@burgholzer])
 - ✨ Add an optional project ID for device sessions ([#623]) ([\@burgholzer])
