@@ -1247,6 +1247,13 @@ enum QDMI_PROGRAM_FORMAT_T {
   QDMI_PROGRAM_FORMAT_IQMJSON = 8,
   /// Value 9 is reserved for the removed batch-job format; do not reuse it.
   /**
+   * @brief `char*` (string) A Quil program.
+   * @details A text-based representation of a quantum program in
+   * [Quil](https://quil-lang.github.io/), the Quantum Instruction Language
+   * used by Rigetti.
+   */
+  QDMI_PROGRAM_FORMAT_QUIL = 10,
+  /**
    * @brief The maximum value of the enum.
    * @details It can be used by devices for bounds checking and validation of
    * function parameters.
@@ -1254,7 +1261,7 @@ enum QDMI_PROGRAM_FORMAT_T {
    * @attention This value must remain the last regular member of the enum
    * besides the custom members and must be updated when new members are added.
    */
-  QDMI_PROGRAM_FORMAT_MAX = 10,
+  QDMI_PROGRAM_FORMAT_MAX = 11,
   /**
    * @brief This enum value is reserved for a custom program format.
    * @details The device defines the meaning and the type of this value.

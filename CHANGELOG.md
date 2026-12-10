@@ -14,6 +14,8 @@ clients compiled against a different minor or major version.
 
 ### Added
 
+- ✨ Add the `QDMI_PROGRAM_FORMAT_QUIL` program format for Quil programs
+  ([#626]) ([\@stonea])
 - ✨ Add an optional provider backend selector for device sessions ([#624])
   ([\@marcelwa])
 - ✨ Report support for arbitrary positive controls on individual gates ([#625])
@@ -336,6 +338,7 @@ for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#626]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/626
 [#625]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/625
 [#624]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/624
 [#623]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/623
@@ -413,6 +416,7 @@ for previous changelogs._
 [\@marcelwa]: https://github.com/marcelwa
 [\@denialhaag]: https://github.com/denialhaag
 [\@kabu-planqc]: https://github.com/kabu-planqc
+[\@stonea]: https://github.com/stonea
 
 <!-- General links -->
 
