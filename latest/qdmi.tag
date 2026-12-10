@@ -1464,6 +1464,12 @@
       <arglist></arglist>
     </member>
     <member kind="enumvalue">
+      <name>QDMI_PROGRAM_FORMAT_QUIL</name>
+      <anchorfile>constants_8h.html</anchorfile>
+      <anchor>a3eff3252203fcad146d5896e4466ec09aa0980148d83555bc918f9d9976a1922c</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="enumvalue">
       <name>QDMI_PROGRAM_FORMAT_MAX</name>
       <anchorfile>constants_8h.html</anchorfile>
       <anchor>a3eff3252203fcad146d5896e4466ec09aed0bf48a068be1cc41e339c6ae48e655</anchor>

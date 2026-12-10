@@ -434,12 +434,13 @@ Enumerations</h2></td></tr>
 , <a class="el" href="#a3eff3252203fcad146d5896e4466ec09a6bd3fb1aca86016dfc70aa42421a5d48">QDMI_PROGRAM_FORMAT_QPY</a> = 7
 , <a class="el" href="#a3eff3252203fcad146d5896e4466ec09ae195460aa4da32f2efc5bb61cf50f740">QDMI_PROGRAM_FORMAT_IQMJSON</a> = 8
 , <br />
-&#160;&#160;<a class="el" href="#a3eff3252203fcad146d5896e4466ec09aed0bf48a068be1cc41e339c6ae48e655">QDMI_PROGRAM_FORMAT_MAX</a> = 10
+&#160;&#160;<a class="el" href="#a3eff3252203fcad146d5896e4466ec09aa0980148d83555bc918f9d9976a1922c">QDMI_PROGRAM_FORMAT_QUIL</a> = 10
+, <a class="el" href="#a3eff3252203fcad146d5896e4466ec09aed0bf48a068be1cc41e339c6ae48e655">QDMI_PROGRAM_FORMAT_MAX</a> = 11
 , <a class="el" href="#a3eff3252203fcad146d5896e4466ec09ae4c406dd4f873011195a218898ad2348">QDMI_PROGRAM_FORMAT_CUSTOM1</a> = 999999995
 , <a class="el" href="#a3eff3252203fcad146d5896e4466ec09aa623b6643ae8806cc0beae73b13723e4">QDMI_PROGRAM_FORMAT_CUSTOM2</a> = 999999996
-, <a class="el" href="#a3eff3252203fcad146d5896e4466ec09a25fa2e815d2f0e788117c54188c379a8">QDMI_PROGRAM_FORMAT_CUSTOM3</a> = 999999997
 , <br />
-&#160;&#160;<a class="el" href="#a3eff3252203fcad146d5896e4466ec09a606a32a79bea4e188111ac5728b04212">QDMI_PROGRAM_FORMAT_CUSTOM4</a> = 999999998
+&#160;&#160;<a class="el" href="#a3eff3252203fcad146d5896e4466ec09a25fa2e815d2f0e788117c54188c379a8">QDMI_PROGRAM_FORMAT_CUSTOM3</a> = 999999997
+, <a class="el" href="#a3eff3252203fcad146d5896e4466ec09a606a32a79bea4e188111ac5728b04212">QDMI_PROGRAM_FORMAT_CUSTOM4</a> = 999999998
 , <a class="el" href="#a3eff3252203fcad146d5896e4466ec09ac2fc29b4f13482775b7d080f281f9a21">QDMI_PROGRAM_FORMAT_CUSTOM5</a> = 999999999
 <br />
  }</td></tr>
@@ -1192,8 +1193,11 @@ length_scale_factor / duration_scale_factor</span>. The <span class="tt">length_
 <tr><td class="fieldname"><a id="a3eff3252203fcad146d5896e4466ec09ae195460aa4da32f2efc5bb61cf50f740" name="a3eff3252203fcad146d5896e4466ec09ae195460aa4da32f2efc5bb61cf50f740"></a>QDMI_PROGRAM_FORMAT_IQMJSON&#160;</td><td class="fieldinit">8&#160;</td><td class="fielddoc"><p><span class="tt">char*</span> (string) A program in the IQM data transfer format. </p>
 <p>A text-based, proprietary representation of a quantum circuit in the <a href="https://docs.meetiqm.com/iqm-client/api/iqm.iqm_client.models.html">IQM data transfer format</a>, encoded as a JSON string. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="a3eff3252203fcad146d5896e4466ec09aed0bf48a068be1cc41e339c6ae48e655" name="a3eff3252203fcad146d5896e4466ec09aed0bf48a068be1cc41e339c6ae48e655"></a>QDMI_PROGRAM_FORMAT_MAX&#160;</td><td class="fieldinit">10&#160;</td><td class="fielddoc"><p>Value 9 is reserved for the removed batch-job format; do not reuse it. </p>
-<p>The maximum value of the enum.</p>
+<tr><td class="fieldname"><a id="a3eff3252203fcad146d5896e4466ec09aa0980148d83555bc918f9d9976a1922c" name="a3eff3252203fcad146d5896e4466ec09aa0980148d83555bc918f9d9976a1922c"></a>QDMI_PROGRAM_FORMAT_QUIL&#160;</td><td class="fieldinit">10&#160;</td><td class="fielddoc"><p>Value 9 is reserved for the removed batch-job format; do not reuse it. </p>
+<p><span class="tt">char*</span> (string) A Quil program.</p>
+<p>A text-based representation of a quantum program in <a href="https://quil-lang.github.io/">Quil</a>, the Quantum Instruction Language used by Rigetti. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a3eff3252203fcad146d5896e4466ec09aed0bf48a068be1cc41e339c6ae48e655" name="a3eff3252203fcad146d5896e4466ec09aed0bf48a068be1cc41e339c6ae48e655"></a>QDMI_PROGRAM_FORMAT_MAX&#160;</td><td class="fieldinit">11&#160;</td><td class="fielddoc"><p>The maximum value of the enum. </p>
 <p>It can be used by devices for bounds checking and validation of function parameters.</p>
 <dl class="section attention"><dt>Attention</dt><dd>This value must remain the last regular member of the enum besides the custom members and must be updated when new members are added. </dd></dl>
 </td></tr>
