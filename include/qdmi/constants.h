@@ -175,6 +175,20 @@ enum QDMI_DEVICE_SESSION_PARAMETER_T {
    */
   QDMI_DEVICE_SESSION_PARAMETER_PROJECTID = 8,
   /**
+   * @brief `char*` (string) The provider backend to use for this session.
+   * @details A device that can select a backend may accept this parameter
+   * before session initialization. The device documentation must describe the
+   * accepted identifiers and the default selection when this parameter is
+   * omitted. The identifier selects a backend within the device implementation.
+   * @par
+   * The size includes the terminating null character. A device that supports
+   * this parameter must return `QDMI_ERROR_INVALIDARGUMENT` if the supplied
+   * string has no terminator within that size.
+   * @see QDMI_DEVICE_SESSION_PARAMETER_BASEURL
+   * @see QDMI_DEVICE_SESSION_PARAMETER_CHILDDEVICE
+   */
+  QDMI_DEVICE_SESSION_PARAMETER_BACKEND = 9,
+  /**
    * @brief The maximum value of the enum.
    * @details It can be used by devices for bounds checking and validation of
    * function parameters.
@@ -182,7 +196,7 @@ enum QDMI_DEVICE_SESSION_PARAMETER_T {
    * @attention This value must remain the last regular member of the enum
    * besides the custom members and must be updated when new members are added.
    */
-  QDMI_DEVICE_SESSION_PARAMETER_MAX = 9,
+  QDMI_DEVICE_SESSION_PARAMETER_MAX = 10,
   /**
    * @brief This enum value is reserved for a custom parameter.
    * @details The device defines the meaning and the type of this parameter.

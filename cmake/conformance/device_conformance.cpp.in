@@ -87,8 +87,9 @@ void Check_session(Session session) {
       continue;
     }
     EXPECT_EQ(support, QDMI_SUCCESS);
-    if (prop == QDMI_DEVICE_SESSION_PARAMETER_PROJECTID) {
-      constexpr char id[] = "project";
+    if (prop == QDMI_DEVICE_SESSION_PARAMETER_PROJECTID ||
+        prop == QDMI_DEVICE_SESSION_PARAMETER_BACKEND) {
+      constexpr char id[] = "id";
       EXPECT_EQ(@prefix@_QDMI_device_session_set_parameter(
                     fresh, prop, sizeof(id) - 1, id),
                 QDMI_ERROR_INVALIDARGUMENT);
