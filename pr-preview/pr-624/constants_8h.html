@@ -401,11 +401,12 @@ Enumerations</h2></td></tr>
 , <a class="el" href="#ab23d5f0c5296e3eab4243e91f1213726ad9b9486c3a78aa49cc6c537b666ee112">QDMI_OPERATION_PROPERTY_PARAMETERDOMAIN</a> = 11
 , <br />
 &#160;&#160;<a class="el" href="#ab23d5f0c5296e3eab4243e91f1213726afe90bffbc01d4012bcf44800933b7282">QDMI_OPERATION_PROPERTY_ISAPPLICABLEEVERYWHERE</a> = 12
-, <a class="el" href="#ab23d5f0c5296e3eab4243e91f1213726a049ae95ba8acfe7191dd7d5139389468">QDMI_OPERATION_PROPERTY_MAX</a> = 13
+, <a class="el" href="#ab23d5f0c5296e3eab4243e91f1213726a23c96386ec39ce16e22e0982b7739c57">QDMI_OPERATION_PROPERTY_SUPPORTSARBITRARYCONTROLS</a> = 13
+, <a class="el" href="#ab23d5f0c5296e3eab4243e91f1213726a049ae95ba8acfe7191dd7d5139389468">QDMI_OPERATION_PROPERTY_MAX</a> = 14
 , <a class="el" href="#ab23d5f0c5296e3eab4243e91f1213726aa8a314f70a9f754463dd1b8861230322">QDMI_OPERATION_PROPERTY_CUSTOM1</a> = 999999995
-, <a class="el" href="#ab23d5f0c5296e3eab4243e91f1213726a0475dc2bb362d79e84f539f09ea43160">QDMI_OPERATION_PROPERTY_CUSTOM2</a> = 999999996
 , <br />
-&#160;&#160;<a class="el" href="#ab23d5f0c5296e3eab4243e91f1213726ad091b00466f4429b0b4a61df3ecee07e">QDMI_OPERATION_PROPERTY_CUSTOM3</a> = 999999997
+&#160;&#160;<a class="el" href="#ab23d5f0c5296e3eab4243e91f1213726a0475dc2bb362d79e84f539f09ea43160">QDMI_OPERATION_PROPERTY_CUSTOM2</a> = 999999996
+, <a class="el" href="#ab23d5f0c5296e3eab4243e91f1213726ad091b00466f4429b0b4a61df3ecee07e">QDMI_OPERATION_PROPERTY_CUSTOM3</a> = 999999997
 , <a class="el" href="#ab23d5f0c5296e3eab4243e91f1213726af340d37b0cb6a28660c0a064088125d0">QDMI_OPERATION_PROPERTY_CUSTOM4</a> = 999999998
 , <a class="el" href="#ab23d5f0c5296e3eab4243e91f1213726ae4414f8e1b54a24d9db057f8214ad579">QDMI_OPERATION_PROPERTY_CUSTOM5</a> = 999999999
 <br />
@@ -1077,7 +1078,16 @@ length_scale_factor / duration_scale_factor</span>. The <span class="tt">length_
 <p>Parameter restrictions still apply, and duration and fidelity can vary with placement. A zero-qubit operation, such as global phase, has one placement (the empty tuple) and reports <span class="tt">true</span> if it provides this property. A variable-arity operation can report <span class="tt">true</span> even when <a class="el" href="#ab23d5f0c5296e3eab4243e91f1213726a50c6ef3ffc889f80f8767bfe7296dc49" title="QDMI_OPERATION_PROPERTY_QUBITSNUM">QDMI_OPERATION_PROPERTY_QUBITSNUM</a> is unavailable. The flag does not specify which arities the operation accepts. Zoned operations return <a class="el" href="#a450b1adf81abc6f0accbf0ce4abe92f8a327c1ff469cce7beacddd9c6d428b651" title="QDMI_ERROR_NOTSUPPORTED">QDMI_ERROR_NOTSUPPORTED</a>.</p>
 <dl class="section user"><dt>Example</dt><dd>On a ring of five qubits, a single-qubit rotation available on every qubit reports <span class="tt">true</span>. A controlled gate available only on neighboring qubits reports <span class="tt">false</span> and can list those pairs in <a class="el" href="#ab23d5f0c5296e3eab4243e91f1213726af054d7cd138407618e7b8fca7d642364" title="QDMI_OPERATION_PROPERTY_SITES">QDMI_OPERATION_PROPERTY_SITES</a>. On an all-to-all simulator, a controlled gate available on every ordered pair reports <span class="tt">true</span>. </dd></dl>
 </td></tr>
-<tr><td class="fieldname"><a id="ab23d5f0c5296e3eab4243e91f1213726a049ae95ba8acfe7191dd7d5139389468" name="ab23d5f0c5296e3eab4243e91f1213726a049ae95ba8acfe7191dd7d5139389468"></a>QDMI_OPERATION_PROPERTY_MAX&#160;</td><td class="fieldinit">13&#160;</td><td class="fielddoc"><p>The maximum value of the enum. </p>
+<tr><td class="fieldname"><a id="ab23d5f0c5296e3eab4243e91f1213726a23c96386ec39ce16e22e0982b7739c57" name="ab23d5f0c5296e3eab4243e91f1213726a23c96386ec39ce16e22e0982b7739c57"></a>QDMI_OPERATION_PROPERTY_SUPPORTSARBITRARYCONTROLS&#160;</td><td class="fieldinit">13&#160;</td><td class="fielddoc"><p><span class="tt">bool</span> Whether a gate accepts any number of additional positive controls that fit on the device. </p>
+<p>Query this property with sites and parameters set to <span class="tt">NULL</span>. A device reporting <span class="tt">true</span> must report the gate's fixed base arity in <a class="el" href="#ab23d5f0c5296e3eab4243e91f1213726a50c6ef3ffc889f80f8767bfe7296dc49" title="QDMI_OPERATION_PROPERTY_QUBITSNUM">QDMI_OPERATION_PROPERTY_QUBITSNUM</a> and <span class="tt">true</span> for <a class="el" href="#ab23d5f0c5296e3eab4243e91f1213726afe90bffbc01d4012bcf44800933b7282" title="QDMI_OPERATION_PROPERTY_ISAPPLICABLEEVERYWHERE">QDMI_OPERATION_PROPERTY_ISAPPLICABLEEVERYWHERE</a>. For every supported parameter value, any remaining distinct regular sites can serve as controls. The gate acts with its exact phase when all controls are in state <span class="tt">1</span>. Otherwise it acts as the identity. Its original operands keep their roles and order.</p>
+<p>A value of <span class="tt">false</span> means the full guarantee does not hold. A device can still list individual controlled gates. If the property returns <a class="el" href="#a450b1adf81abc6f0accbf0ce4abe92f8a327c1ff469cce7beacddd9c6d428b651" title="QDMI_ERROR_NOTSUPPORTED">QDMI_ERROR_NOTSUPPORTED</a>, control support is unknown. This property makes no guarantee about negative controls or program-format syntax.</p>
+<dl class="section user"><dt>Examples</dt><dd><ul>
+<li>An X gate with this property can take one control (CX), two controls (CCX), or more. A separately listed CX has two base operands and by itself makes no promise about additional controls.</li>
+<li>Global phase has zero base operands. If it reports <span class="tt">true</span>, adding one control applies the phase only to its <span class="tt">1</span> component. With two controls, only the <span class="tt">11</span> component acquires the phase. </li>
+</ul>
+</dd></dl>
+</td></tr>
+<tr><td class="fieldname"><a id="ab23d5f0c5296e3eab4243e91f1213726a049ae95ba8acfe7191dd7d5139389468" name="ab23d5f0c5296e3eab4243e91f1213726a049ae95ba8acfe7191dd7d5139389468"></a>QDMI_OPERATION_PROPERTY_MAX&#160;</td><td class="fieldinit">14&#160;</td><td class="fielddoc"><p>The maximum value of the enum. </p>
 <p>It can be used by devices for bounds checking and validation of function parameters.</p>
 <dl class="section attention"><dt>Attention</dt><dd>This value must remain the last regular member of the enum besides the custom members and must be updated when new members are added. </dd></dl>
 </td></tr>

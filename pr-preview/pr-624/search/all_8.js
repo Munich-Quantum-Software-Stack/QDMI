@@ -59,12 +59,13 @@ var searchData=
   ['contributions_56',['Contributions',['../md_docs_2ai__usage.html#extractive-contributions',1,'Extractive Contributions'],['../md_docs_2contributing.html#types-of-contributions',1,'Types of Contributions']]],
   ['contributions_57',['AI-assisted contributions',['../md_docs_2contributing.html#ai-assisted-contributions',1,'']]],
   ['control_20shared_20library_20exports_58',['Control Shared-Library Exports',['../md_docs_2installation.html#installation-exports',1,'']]],
-  ['copyright_59',['5. Licensing and Copyright',['../md_docs_2ai__usage.html#licensing-and-copyright',1,'']]],
-  ['core_60',['MQT Core',['../md_docs_2ecosystem.html#mqt-core',1,'']]],
-  ['core_20adds_61',['What MQT Core Adds',['../md_docs_2rationale.html#what-mqt-core-adds',1,'']]],
-  ['core_20guidelines_62',['Core Guidelines',['../md_docs_2contributing.html#core-guidelines',1,'']]],
-  ['core_20principles_63',['Core Principles',['../md_docs_2ai__usage.html#core-principles',1,'']]],
-  ['cover_64',['What the checks cover',['../md_docs_2testing.html#what-the-checks-cover',1,'']]],
-  ['coverage_65',['Running the C++ Tests and Code Coverage',['../md_docs_2contributing.html#running-the-c-tests-and-code-coverage',1,'']]],
-  ['creating_20a_20new_20project_66',['Creating a new Project',['../md_docs_2templates.html#template-create',1,'']]]
+  ['controlled_20operations_59',['Controlled operations',['../md_UPGRADING.html#controlled-operations',1,'']]],
+  ['copyright_60',['5. Licensing and Copyright',['../md_docs_2ai__usage.html#licensing-and-copyright',1,'']]],
+  ['core_61',['MQT Core',['../md_docs_2ecosystem.html#mqt-core',1,'']]],
+  ['core_20adds_62',['What MQT Core Adds',['../md_docs_2rationale.html#what-mqt-core-adds',1,'']]],
+  ['core_20guidelines_63',['Core Guidelines',['../md_docs_2contributing.html#core-guidelines',1,'']]],
+  ['core_20principles_64',['Core Principles',['../md_docs_2ai__usage.html#core-principles',1,'']]],
+  ['cover_65',['What the checks cover',['../md_docs_2testing.html#what-the-checks-cover',1,'']]],
+  ['coverage_66',['Running the C++ Tests and Code Coverage',['../md_docs_2contributing.html#running-the-c-tests-and-code-coverage',1,'']]],
+  ['creating_20a_20new_20project_67',['Creating a new Project',['../md_docs_2templates.html#template-create',1,'']]]
 ];
