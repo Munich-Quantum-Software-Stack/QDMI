@@ -16,6 +16,8 @@ clients compiled against a different minor or major version.
 
 - ✨ Add an optional provider backend selector for device sessions ([#624])
   ([\@marcelwa])
+- ✨ Report support for arbitrary positive controls on individual gates ([#625])
+  ([\@burgholzer])
 - ✨ Add an optional project ID for device sessions ([#623]) ([\@burgholzer])
 - ✨ Add an optional device session timeout for individual transport requests
   ([#622]) ([\@burgholzer])
@@ -334,6 +336,7 @@ for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#625]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/625
 [#624]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/624
 [#623]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/623
 [#622]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/622

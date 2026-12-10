@@ -1029,6 +1029,32 @@ enum QDMI_OPERATION_PROPERTY_T {
    */
   QDMI_OPERATION_PROPERTY_ISAPPLICABLEEVERYWHERE = 12,
   /**
+   * @brief `bool` Whether a gate accepts any number of additional positive
+   * controls that fit on the device.
+   * @details Query this property with sites and parameters set to `NULL`.
+   * A device reporting `true` must report the gate's fixed base arity in
+   * @ref QDMI_OPERATION_PROPERTY_QUBITSNUM and `true` for
+   * @ref QDMI_OPERATION_PROPERTY_ISAPPLICABLEEVERYWHERE. For every supported
+   * parameter value, any remaining distinct regular sites can serve as
+   * controls. The gate acts with its exact phase when all controls are in
+   * state `1`. Otherwise it acts as the identity. Its original operands keep
+   * their roles and order.
+   *
+   * A value of `false` means the full guarantee does not hold. A device
+   * can still list individual controlled gates. If the property returns
+   * @ref QDMI_ERROR_NOTSUPPORTED, control support is unknown. This property
+   * makes no guarantee about negative controls or program-format syntax.
+   *
+   * @par Examples
+   * - An X gate with this property can take one control (CX), two controls
+   *   (CCX), or more. A separately listed CX has two base operands and by
+   *   itself makes no promise about additional controls.
+   * - Global phase has zero base operands. If it reports `true`, adding one
+   *   control applies the phase only to its `1` component. With two controls,
+   *   only the `11` component acquires the phase.
+   */
+  QDMI_OPERATION_PROPERTY_SUPPORTSARBITRARYCONTROLS = 13,
+  /**
    * @brief The maximum value of the enum.
    * @details It can be used by devices for bounds checking and validation of
    * function parameters.
@@ -1036,7 +1062,7 @@ enum QDMI_OPERATION_PROPERTY_T {
    * @attention This value must remain the last regular member of the enum
    * besides the custom members and must be updated when new members are added.
    */
-  QDMI_OPERATION_PROPERTY_MAX = 13,
+  QDMI_OPERATION_PROPERTY_MAX = 14,
   /**
    * @brief This enum value is reserved for a custom property.
    * @details The device defines the meaning and the type of this property.
