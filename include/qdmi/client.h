@@ -751,13 +751,27 @@ enum QDMI_JOB_PARAMETER_T {
    */
   QDMI_JOB_PARAMETER_SEED = 3,
   /**
+   * @brief `char*` (string) The ID of an existing provider reservation.
+   * @details The provider defines the ID syntax and validates the reservation.
+   * The reservation applies to every program in the job. Set this parameter
+   * before submitting the job. Passing `NULL` unsets the explicit ID and
+   * restores the device's default behavior.
+   * @par
+   * The size includes the terminating null character. A supporting
+   * implementation returns @ref QDMI_ERROR_INVALIDARGUMENT for an empty
+   * string or one without a terminator within that size. Implementations
+   * without reservation support return @ref QDMI_ERROR_NOTSUPPORTED.
+   * @see QDMI_DEVICE_JOB_PARAMETER_RESERVATIONID
+   */
+  QDMI_JOB_PARAMETER_RESERVATIONID = 4,
+  /**
    * @brief The maximum value of the enum.
    * @details It can be used by drivers for bounds checking and validation of
    * function parameters.
    * @attention This value must remain the last regular member of the enum
    * besides the custom members and must be updated when new members are added.
    */
-  QDMI_JOB_PARAMETER_MAX = 4,
+  QDMI_JOB_PARAMETER_MAX = 5,
   /**
    * @brief This enum value is reserved for a custom parameter.
    * @details The driver defines the meaning and the type of this parameter.
@@ -1007,6 +1021,18 @@ enum QDMI_JOB_PROPERTY_T {
    */
   QDMI_JOB_PROPERTY_SEED = 6,
   /**
+   * @brief `char*` (string) The reservation ID associated with the job.
+   * @details Returns the effective ID, including any device default when
+   * applicable. The returned size includes the terminating null character.
+   * A query returns @ref QDMI_ERROR_BADSTATE if a supporting implementation
+   * has no reservation associated with the job. It returns @ref
+   * QDMI_ERROR_NOTSUPPORTED if reservations are unsupported or reservation
+   * metadata is unavailable for a retrieved job.
+   * @see QDMI_JOB_PARAMETER_RESERVATIONID
+   * @see QDMI_DEVICE_JOB_PROPERTY_RESERVATIONID
+   */
+  QDMI_JOB_PROPERTY_RESERVATIONID = 7,
+  /**
    * @brief The maximum value of the enum.
    * @details It can be used by devices for bounds checking and validation of
    * function parameters.
@@ -1014,7 +1040,7 @@ enum QDMI_JOB_PROPERTY_T {
    * @attention This value must remain the last regular member of the enum
    * besides the custom members and must be updated when new members are added.
    */
-  QDMI_JOB_PROPERTY_MAX = 7,
+  QDMI_JOB_PROPERTY_MAX = 8,
   /**
    * @brief This enum value is reserved for a custom parameter.
    * @details The driver defines the meaning and the type of this parameter.

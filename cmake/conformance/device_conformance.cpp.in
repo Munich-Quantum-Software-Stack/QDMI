@@ -163,6 +163,37 @@ void Check_shots(Job job) {
   EXPECT_EQ(actual, 2U);
 }
 
+void Check_reservation_id(Job job) {
+  constexpr auto param = QDMI_DEVICE_JOB_PARAMETER_RESERVATIONID;
+  constexpr auto prop = QDMI_DEVICE_JOB_PROPERTY_RESERVATIONID;
+  const auto set =
+      std::bind_front(@prefix@_QDMI_device_job_set_parameter, job, param);
+  const auto support = set(0, nullptr);
+  size_t size = 0;
+  const auto queried = JOB_QUERY(job, prop, 0, nullptr, &size);
+  if (support == QDMI_ERROR_NOTSUPPORTED) {
+    EXPECT_EQ(queried, QDMI_ERROR_NOTSUPPORTED);
+    return;
+  }
+  ASSERT_EQ(support, QDMI_SUCCESS);
+  constexpr char empty[] = "";
+  constexpr char unterminated[] = {'i', 'd'};
+  EXPECT_EQ(set(sizeof(empty), empty), QDMI_ERROR_INVALIDARGUMENT);
+  EXPECT_EQ(set(sizeof(unterminated), unterminated), QDMI_ERROR_INVALIDARGUMENT);
+  if (queried == QDMI_ERROR_BADSTATE) {
+    EXPECT_EQ(JOB_QUERY(job, prop, 0, nullptr, &size), QDMI_ERROR_BADSTATE);
+    return;
+  }
+  ASSERT_EQ(queried, QDMI_SUCCESS);
+  ASSERT_GT(size, 1U);
+  std::vector<char> id(size);
+  EXPECT_EQ(JOB_QUERY(job, prop, size - 1, id.data(), nullptr),
+            QDMI_ERROR_INVALIDARGUMENT);
+  ASSERT_EQ(JOB_QUERY(job, prop, size, id.data(), nullptr), QDMI_SUCCESS);
+  EXPECT_NE(id.front(), '\0');
+  EXPECT_EQ(id.back(), '\0');
+}
+
 void Check_program_readback(Job job, QDMI_Program_Format format,
                             std::span<const std::span<const char>> samples) {
   const auto count = samples.size();
@@ -380,6 +411,7 @@ void Check_jobs(Session session, QDMI_Program_Format format,
     Check_program(job, format, sample, second);
   }
   Check_shots(job);
+  Check_reservation_id(job);
 }
 
 bool Valid_unit(std::span<const char> unit, char base) {
