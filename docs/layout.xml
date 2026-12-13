@@ -37,6 +37,7 @@
       <tab type="user" title="Architecture and Rationale" url="md_docs_2rationale.html"/>
       <tab type="user" title="Using QDMI with CMake" url="md_docs_2installation.html"/>
       <tab type="user" title="Examples" url="md_docs_2examples.html"/>
+      <tab type="user" title="Device Tutorial" url="md_docs_2tutorial.html"/>
       <tab type="user" title="Template" url="md_docs_2templates.html"/>
       <tab type="user" title="Device Testing" url="md_docs_2testing.html"/>
     </tab>

@@ -17,11 +17,8 @@
 
 # Script-mode generator for the QDMI device template.
 #
-# Expected variables (passed via -D...): - QDMI_TEMPLATE_SOURCE_DIR: path to
-# templates/device - QDMI_TEMPLATE_OUTPUT_DIR: output directory to
-# create/populate - QDMI_TEMPLATE_PREFIX: uppercase prefix, e.g. "ABC" -
-# QDMI_TEMPLATE_FORCE: ON/OFF, allow overwriting conflicting files -
-# QDMI_TEMPLATE_CLEAN: ON/OFF, remove the entire output dir before generating
+# QDMI_TEMPLATE_CLEAN removes the output directory before generation.
+# QDMI_TEMPLATE_TEST_SUITE adds the tutorial checkpoints.
 
 cmake_minimum_required(VERSION 3.28...4.5)
 
@@ -31,21 +28,6 @@ foreach(var IN ITEMS QDMI_TEMPLATE_SOURCE_DIR QDMI_TEMPLATE_OUTPUT_DIR
     message(FATAL_ERROR "[qdmi-template] Missing required -D${var}=...")
   endif()
 endforeach()
-
-set(QDMI_TEMPLATE_FORCE "${QDMI_TEMPLATE_FORCE}")
-if("${QDMI_TEMPLATE_FORCE}" STREQUAL "")
-  set(QDMI_TEMPLATE_FORCE OFF)
-endif()
-
-set(QDMI_TEMPLATE_CLEAN "${QDMI_TEMPLATE_CLEAN}")
-if("${QDMI_TEMPLATE_CLEAN}" STREQUAL "")
-  set(QDMI_TEMPLATE_CLEAN OFF)
-endif()
-
-set(QDMI_TEMPLATE_TEST_SUITE "${QDMI_TEMPLATE_TEST_SUITE}")
-if("${QDMI_TEMPLATE_TEST_SUITE}" STREQUAL "")
-  set(QDMI_TEMPLATE_TEST_SUITE OFF)
-endif()
 
 # file(REAL_PATH ...) fails if the path doesn't (yet) exist on some
 # platforms/CMakes. Use REAL_PATH only when the path exists; otherwise compute
@@ -149,27 +131,13 @@ foreach(_src IN LISTS _files)
                    "${_content}")
   endif()
 
-  # ---- Tutorial test-suite switching ----------------------------------------
-  # test_my_device_tutorial.cpp: only written when QDMI_TEMPLATE_TEST_SUITE=ON,
-  # and it is written to the same destination as the normal test file would be.
-  # test_my_device.cpp:          only written when QDMI_TEMPLATE_TEST_SUITE=OFF.
-  if("${_name}" STREQUAL "test_my_device_tutorial.cpp")
+  # Keep the regular conformance suite for use after the tutorial.
+  if(_name STREQUAL "test_my_device_tutorial.cpp")
     if(NOT QDMI_TEMPLATE_TEST_SUITE)
-      continue() # skip tutorial suite when flag is OFF
+      continue()
     endif()
-    # Override destination name before the normal my_→prefix renaming runs, so
-    # the file lands as test_<prefix>_device.cpp (not _tutorial.cpp).
-    set(_dest_name "test_${QDMI_TEMPLATE_prefix}_device.cpp")
-    # Recompute the full destination path with the new name.
-    set(_dest "${QDMI_TEMPLATE_OUTPUT_DIR}/${_dest_rel_dir}/${_dest_name}")
-    get_filename_component(_dest_dir "${_dest}" DIRECTORY)
-    file(MAKE_DIRECTORY "${_dest_dir}")
-  elseif("${_name}" STREQUAL "test_my_device.cpp")
-    if(QDMI_TEMPLATE_TEST_SUITE)
-      continue() # skip default suite when tutorial suite is selected
-    endif()
+    set(_dest "${_dest_dir}/checkpoints.cpp")
   endif()
-  # --------------------------------------------------------------------------
 
   # Be conservative: these are all specific placeholders used by the shipped
   # template.

@@ -54,6 +54,7 @@ set(DOXYGEN_INPUT_DIRS
     ${CMAKE_CURRENT_SOURCE_DIR}/rationale.md
     ${CMAKE_CURRENT_SOURCE_DIR}/examples.md
     ${CMAKE_CURRENT_SOURCE_DIR}/templates.md
+    ${CMAKE_CURRENT_SOURCE_DIR}/tutorial.md
     ${CMAKE_CURRENT_SOURCE_DIR}/testing.md
     ${PROJECT_SOURCE_DIR}/CHANGELOG.md
     ${PROJECT_SOURCE_DIR}/UPGRADING.md
@@ -67,6 +68,7 @@ string(REPLACE ";" " " DOXYGEN_INPUT_DIRS "${DOXYGEN_INPUT_DIRS}")
 # can be included with the `\include`or `\snippet` command, we need to add the
 # directories where these files are located.
 set(DOXYGEN_EXAMPLE_DIRS
+    ${PROJECT_SOURCE_DIR}/examples/tutorial
     ${PROJECT_SOURCE_DIR}/examples/device/src
     ${PROJECT_SOURCE_DIR}/examples/driver
     ${PROJECT_SOURCE_DIR}/examples/fomac
@@ -128,6 +130,7 @@ endif()
 add_custom_command(
   OUTPUT ${DOXYGEN_OUTPUT_DIR}/html/index.html ${DOXYGEN_TAG_FILE}
   DEPENDS ${DOXYGEN_INPUT_FILES}
+          ${PROJECT_SOURCE_DIR}/examples/tutorial/tutorial_device.cpp
           ${DOXYGEN_CONFIG_FILE_IN}
           ${CMAKE_CURRENT_SOURCE_DIR}/ai_usage.md
           ${CMAKE_CURRENT_SOURCE_DIR}/header.html

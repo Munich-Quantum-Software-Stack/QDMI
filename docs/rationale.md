@@ -119,11 +119,8 @@ for those facilities, its
 [compiler guide](https://mqt.readthedocs.io/projects/core/stable/compilation/index.html)
 for preparing target-compatible programs, and its
 [Slurm guide](https://mqt.readthedocs.io/projects/core/stable/qdmi/slurm.html)
-for scheduler integration. Device projects own their provider-specific setup:
-[Amazon Braket](https://amazon-braket-qdmi-device.readthedocs.io/en/latest/),
-[IQM](https://iqm-finland.github.io/QDMI-on-IQM/), and
-[IBM](https://ibm-qdmi-device.readthedocs.io/en/latest/) document their
-libraries, credentials, accepted programs, and deployment modes.
+for scheduler integration. For provider setup, see the
+[device guides](getting_started.md#getting-started-external).
 
 ## Background and Version Context {#rationale-background}
 

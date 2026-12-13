@@ -45,6 +45,24 @@ add_test(NAME DeviceConformance
 # Functional Tests
 # ------------------------------------------------------------------------------
 
+# Compile the snippets shown in the tutorial against the template headers.
+add_executable(
+  qdmi_tutorial_test
+  ${PROJECT_SOURCE_DIR}/examples/tutorial/tutorial_device.cpp
+  ${PROJECT_SOURCE_DIR}/templates/device/test/test_my_device_tutorial.cpp)
+target_compile_features(qdmi_tutorial_test PRIVATE cxx_std_20)
+target_compile_definitions(
+  qdmi_tutorial_test
+  PRIVATE MY_QDMI_DEVICE_ID="$<TARGET_PROPERTY:my-qdmi-device,QDMI_DEVICE_ID>"
+          MY_QDMI_device_EXPORTS)
+target_include_directories(
+  qdmi_tutorial_test
+  PRIVATE $<TARGET_PROPERTY:my-qdmi-device,INTERFACE_INCLUDE_DIRECTORIES>)
+target_link_libraries(
+  qdmi_tutorial_test PRIVATE qdmi::qdmi qdmi::qdmi_project_warnings
+                             GTest::gtest_main)
+gtest_discover_tests(qdmi_tutorial_test)
+
 # create an executable in which the tests will be stored
 add_executable(qdmi_test test_qdmi.cpp)
 target_include_directories(qdmi_test
@@ -92,7 +110,7 @@ add_dependencies(qdmi_test cxx-qdmi-device)
 # ensure my_device_test is built whenever qdmi_test is built. That target
 # ensures that there is no compilation error in the templates provided with QDMI
 # and their tests.
-add_dependencies(qdmi_test my-qdmi-device-test)
+add_dependencies(qdmi_test my-qdmi-device-test qdmi_tutorial_test)
 
 if(UNIX)
   add_subdirectory(exports)

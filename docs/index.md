@@ -12,7 +12,7 @@
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Evaluate or adopt QDMI             | [Ecosystem and Community](ecosystem.md): deployments, integrations, publications, stewardship, and participation                                                                                                |
 | Develop applications or middleware | The @ref client_interface, [architecture](rationale.md), and [MQT Core guides](https://mqt.readthedocs.io/projects/core/stable/qdmi/index.html) for drivers, C++/Python bindings, compilation, and SDK adapters |
-| Connect hardware or services       | The @ref device_interface, [examples](examples.md), [device template](templates.md), and [implementation smoke test](getting_started.md)                                                                        |
+| Connect hardware or services       | The @ref device_interface, [examples](examples.md), [device tutorial](tutorial.md), and [device template](templates.md)                                                                                         |
 | Operate infrastructure             | @ref ecosystem-operations "Deployment responsibilities", provider configuration and authentication guides, and [MQT Core's Slurm integration](https://mqt.readthedocs.io/projects/core/stable/qdmi/slurm.html)  |
 
 ## From Interface to Execution
@@ -25,20 +25,18 @@ stable device IDs, and handle ownership. The
 [Using QDMI with CMake](installation.md) page covers the header package and
 build helpers.
 
-To execute circuits locally, follow
-[MQT Core's simulator tutorial](https://mqt.readthedocs.io/projects/core/stable/tutorials/qdmi_execution.html).
-MQT Core supplies a driver, C++ and Python APIs, DDSIM execution, and Qiskit and
-PennyLane adapters. Its
-[compilation guide](https://mqt.readthedocs.io/projects/core/stable/compilation/index.html)
-explains preparing programs for a target. These facilities build on QDMI; their
-APIs and configuration formats belong to MQT Core.
+[Getting Started](getting_started.md) walks you through your first QDMI job. You
+can run a circuit locally with MQT Core and DDSIM or build the example driver
+and mock device from source.
 
-The bundled [mock workflow](getting_started.md) checks an implementation's
-session, discovery, submission, and result plumbing with synthetic results. For
-external devices, choose an @ref ecosystem-implementations "implementation and
-its deployment guide". Installing QDMI's header package separately is needed for
-developing a consumer or implementation, rather than as an extra step for
-packaged runtime users.
+For a larger example, follow the
+[MQT Core execution tutorial](https://mqt.readthedocs.io/projects/core/stable/tutorials/qdmi_execution.html).
+It shows how to discover a device, compile a circuit for it and check the
+results. The
+[compilation guide](https://mqt.readthedocs.io/projects/core/stable/compilation/index.html)
+explains how MQT Core translates a circuit to the operations a target supports.
+To connect to a provider, see the @ref ecosystem-implementations "available
+device implementations".
 
 ## Versions and Further Reading
 

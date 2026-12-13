@@ -4,49 +4,31 @@
 
 <!-- This file is a static page and included in the ./CMakeLists.txt file. -->
 
-Together with QDMI, we provide a template meant to kick-start the implementation
-of a new device. The following sections describe how to set up and use the
-template.
+Generate a standalone C++20 project to implement the Device Interface. It
+includes a shared library, conformance tests and a Python package. To build a
+small mock one step at a time, follow the [device tutorial](tutorial.md).
 
 \tableofcontents
 
-## Creating a new Project {#template-create}
+## Generate a project {#template-create}
 
-The code for the template is contained in the `templates/device/` directory of
-the QDMI repository. To start a new project based on the template, configure the
-@ref getting-started-build "QDMI checkout" once to define the prefix and output
-path, then explicitly build the `qdmi-template` target that writes the files.
-
-\note Initial configuration fetches build dependencies and requires an internet
-connection.
+Choose a short symbol prefix for your library. The commands below use `MY`. Run
+them from the root of the QDMI checkout. CMake downloads the build dependencies
+during the first configuration.
 
 ```sh
-cmake -DQDMI_GENERATE_TEMPLATE=ON \
-      -DTEMPLATE_PREFIX="prefix" \
-      -DTEMPLATE_PATH="path/to/dir" \
-      -S . -B build
-
-# actually write the template files
-cmake --build build --target qdmi-template
+cmake -S . -B build/template -DQDMI_GENERATE_TEMPLATE=ON -DTEMPLATE_PREFIX=MY
+cmake --build build/template --target qdmi-template
+cd ../my-qdmi-device
 ```
 
-If the option `TEMPLATE_PATH` is not given it will be placed in
-`prefix-qdmi-device` relative to the parent directory where QDMI was cloned in.
-The directory name uses the lowercase form of `TEMPLATE_PREFIX`.
+The prefix determines the exported function names, generated headers and Python
+package name. CMake creates the project next to the QDMI checkout. Set
+`-DTEMPLATE_PATH="$PWD/your-directory"` at configuration time to choose a
+different location. Regenerating the template overwrites the generated files.
+Save your edits first.
 
-To regenerate into an existing directory, run the same target again. This
-overwrites files supplied by the template; preserve your implementation changes
-before doing so:
-
-```sh
-cmake --build build --target qdmi-template
-```
-
-After this step you can directly start implementing your device in C++. Example
-implementations are provided in the `examples/` directory. See
-[Examples](examples.md) for more information.
-
-## Configuring the Template {#template-configure}
+## Configure the device {#template-configure}
 
 A project generated from a Git checkout pins `QDMI_REV` to the generating
 commit. A release archive uses the corresponding version tag. To select a
@@ -54,10 +36,10 @@ different QDMI revision, set `QDMI_REV` and its compatible `QDMI_VERSION` in
 `cmake/ExternalDependencies.cmake`. Native tests require a revision that
 provides the [device conformance checks](testing.md).
 
-The generated project assigns the default stable ID `prefix.default` to its
-device implementation. Set the project-specific `prefix_QDMI_DEVICE_ID` CMake
-cache variable to change it. The device reports that default through
-`QDMI_DEVICE_PROPERTY_ID`; a driver can override it for each configured device.
+The generated project assigns the default stable ID `my.default` to its device
+implementation. Set the project-specific `MY_QDMI_DEVICE_ID` CMake cache
+variable to change it. The device reports that default through
+`QDMI_DEVICE_PROPERTY_ID`. A driver can override it for each configured device.
 
 The device target calls `configure_qdmi_device_target` to export its default
 stable ID and symbol prefix as `QDMI_DEVICE_ID` and `QDMI_DEVICE_PREFIX`.
@@ -69,39 +51,13 @@ exports to the prefixed device interface on ELF and Apple systems. See @ref
 installation-exports "export control" for additional public symbols and platform
 behavior.
 
-When you want to change the prefix after the creation of the template, you need
-to change the prefix in a couple of places. We want to give you some hints where
-you have to change it, but depending on your personal project setup, they might
-be different or there might be more than the ones listed. All paths are given
-relative to the root of the template project directory.
+## Implement the device {#template-working}
 
-- `CMakeLists.txt`,
-- `src/CMakeLists.txt`: the target `prefix-qdmi-device` and `prefix_device.cpp`
-- Rename `src/prefix_device.cpp` accordingly
-- `src/prefix_device.cpp`: adapt the includes and the prefix of each function
-- Rename `test/test_prefix_device.cpp` accordingly
-- `test/test_prefix_device.cpp`: adapt the includes and the prefix of each
-  function
-- `pyproject.toml`: adapt the package name and several paths
-- `python/prefix`: adapt the package namespace in the directory structure
-- `python/prefix/qdmi/*`: adapt the prefix throughout the package
-- `test/python/*`: adapt the prefix throughout the tests
-- `docs/*`: the package name and several paths
-
-## Working with the Template {#template-working}
-
-The top-level `CMakeLists.txt` contains settings for the entire project. Some
-additional CMake code that imports required dependencies is outsourced into
-`cmake/`.
-
-The most important directory for your implementation is `src/` and the `.cpp`
-file located in that directory. Here you find stubs for all functions that have
-to be implemented by a device. For every function the
-`return QDMI_ERROR_NOTIMPLEMENTED;` should be replaced by a proper
-implementation of the function. In particular, there should not be any
-computation path at the end that returns \ref QDMI_ERROR_NOTIMPLEMENTED.
-Instead, some other error code from \ref QDMI_STATUS should be returned in case
-of an erroneous state.
+Start in `src/my_device.cpp`. Replace each `QDMI_ERROR_NOTIMPLEMENTED` stub with
+the behavior specified by the @ref device_interface. For optional features that
+the device does not offer, return @ref QDMI_ERROR_NOTSUPPORTED where the
+interface allows it. Add new source files to the device target in
+`src/CMakeLists.txt`.
 
 QDMI entry points have C linkage, so exceptions must not escape them. Catch
 exceptions directly at entry points that call throwing C++ code, map
@@ -110,47 +66,44 @@ exceptions directly at entry points that call throwing C++ code, map
 precise QDMI status applies. A function-try-block keeps this boundary local and
 does not require wrapping non-throwing entry points.
 
-The implementation in the `src/` directory is complemented with a testing
-framework in `test/`. The `.cpp` source file already contains some examples for
-tests. They are meant to serve as an inspiration, and more tests should be
-implemented to cover everything in your device implementation.
+## Build and test the library {#template-building}
 
-The `python` directory in combination with the `pyproject.toml` file contains
-some basic packaging setup for distributing the device implementation as a
-Python package.
-
-The `docs/` directory contains the documentation for the template. This is
-intended to be used as a starting point for your own documentation.
-
-Some more files are present in the root directory of the template, such as
-`LICENSE`, `README.md`, and `.gitignore`.
-
-## Building the Template and Running the Tests {#template-building}
-
-All following commands are meant to be executed from the root directory of the
-template. After configuring your project (see
-[Configuring the Template](#template-configure)), you can build your project
-with the following command:
+Run these commands from the generated project. Keep the native build in
+`build/native` so that packaging can use its own build directory.
 
 ```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --config Release
+cmake -S . -B build/native -DCMAKE_BUILD_TYPE=Release -DBUILD_MY_QDMI_TESTS=ON
+cmake --build build/native --config Release
+ctest --test-dir build/native -C Release --no-tests=error --output-on-failure
 ```
 
-If you only want to build a specific target, you can append, for example,
-`--target prefix-qdmi-device-test` to the command above, which will build the
-tests. If you only want to build the device implementation, you can use
-`--target prefix-qdmi-device`.
+The conformance checks call your library through the Device Interface. Expect
+failures while stubs remain. Adapt the fixture in `test/test_my_device.cpp` to
+your implementation as described in [Device Testing](testing.md).
 
-To run the tests, perform the following command:
+## Package the library for Python {#template-python}
+
+The generated project already contains `pyproject.toml` and `uv.lock`. Use
+[uv](https://docs.astral.sh/uv/getting-started/installation/) to select Python
+3.14, build the package and run the Python tests.
 
 ```sh
-ctest --test-dir build
+uv python pin 3.14
+uv run --locked --group test pytest test/python
+uv run --locked my-qdmi --lib_path
+uv build
 ```
 
-The generated implementation contains stubs that return
-`QDMI_ERROR_NOTIMPLEMENTED`. Its functional tests fail until you implement the
-required entry points; use those failures to track the remaining work.
+The command-line tool prints the path to the shared library in the project
+environment. The tests check that the package can locate the library, headers
+and CMake files. They complement the native tests above.
 
-For more details on the development process, also check out the
-[Contributing Guide](contributing.md).
+`uv build` writes a source distribution and a wheel to `dist/`. To check the
+wheel in a fresh environment, run the following command with a single wheel in
+that directory.
+
+```sh
+uv run --isolated --no-project --python 3.14 --with dist/*.whl my-qdmi --lib_path
+```
+
+The printed path should now point inside the temporary environment.

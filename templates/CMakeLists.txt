@@ -27,47 +27,27 @@ if(QDMI_GENERATE_TEMPLATE)
   string(TOLOWER "${TEMPLATE_PREFIX}" TEMPLATE_prefix)
 
   set(TEMPLATE_PATH
-      "${CMAKE_SOURCE_DIR}/../${TEMPLATE_prefix}-qdmi-device"
+      "${PROJECT_SOURCE_DIR}/../${TEMPLATE_prefix}-qdmi-device"
       CACHE PATH "Path where the instantiated template should be generated")
-  # file(REAL_PATH ...) fails if the path doesn't (yet) exist on some
-  # platforms/CMakes. Use REAL_PATH only when the path exists; otherwise compute
-  # an absolute path which does not require the target to exist.
-  if(EXISTS "${TEMPLATE_PATH}")
-    file(REAL_PATH "${TEMPLATE_PATH}" TEMPLATE_PATH)
-  else()
-    get_filename_component(TEMPLATE_PATH "${TEMPLATE_PATH}" ABSOLUTE)
-  endif()
-
-  set(QDMI_TEMPLATE_GENERATOR_SCRIPT
-      "${CMAKE_SOURCE_DIR}/cmake/GenerateTemplate.cmake")
-
-  option(TEMPLATE_TEST_SUITE
-         "Generate the tutorial test suite instead of the default one" OFF)
+  option(TEMPLATE_TEST_SUITE "Generate the device tutorial checkpoints" OFF)
+  set(generator_args
+      "-DQDMI_TEMPLATE_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}/device"
+      "-DQDMI_TEMPLATE_OUTPUT_DIR=${TEMPLATE_PATH}"
+      "-DQDMI_TEMPLATE_PREFIX=${TEMPLATE_PREFIX}"
+      "-DQDMI_TEMPLATE_TEST_SUITE=${TEMPLATE_TEST_SUITE}")
+  set(generator_script "${PROJECT_SOURCE_DIR}/cmake/GenerateTemplate.cmake")
 
   add_custom_target(
     qdmi-template
-    COMMAND
-      "${CMAKE_COMMAND}"
-      -DQDMI_TEMPLATE_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}/device
-      -DQDMI_TEMPLATE_OUTPUT_DIR=${TEMPLATE_PATH}
-      -DQDMI_TEMPLATE_PREFIX=${TEMPLATE_PREFIX} -DQDMI_TEMPLATE_FORCE=OFF
-      -DQDMI_TEMPLATE_CLEAN=OFF -P "${QDMI_TEMPLATE_GENERATOR_SCRIPT}"
-      -DQDMI_TEMPLATE_TEST_SUITE=${TEMPLATE_TEST_SUITE}
-    COMMENT
-      "Generate QDMI device template in ${TEMPLATE_PATH} (prefix: ${TEMPLATE_PREFIX})"
+    COMMAND "${CMAKE_COMMAND}" ${generator_args} -P "${generator_script}"
+    COMMENT "Generate the ${TEMPLATE_PREFIX} QDMI device in ${TEMPLATE_PATH}"
     VERBATIM)
 
   add_custom_target(
     qdmi-template-clean
-    COMMAND
-      "${CMAKE_COMMAND}"
-      -DQDMI_TEMPLATE_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}/device
-      -DQDMI_TEMPLATE_OUTPUT_DIR=${TEMPLATE_PATH}
-      -DQDMI_TEMPLATE_PREFIX=${TEMPLATE_PREFIX} -DQDMI_TEMPLATE_FORCE=ON
-      -DQDMI_TEMPLATE_CLEAN=ON -P "${QDMI_TEMPLATE_GENERATOR_SCRIPT}"
-      -DQDMI_TEMPLATE_TEST_SUITE=${TEMPLATE_TEST_SUITE}
-    COMMENT
-      "Clean and regenerate QDMI device template in ${TEMPLATE_PATH} (removes output dir first)"
+    COMMAND "${CMAKE_COMMAND}" ${generator_args} -DQDMI_TEMPLATE_CLEAN=ON -P
+            "${generator_script}"
+    COMMENT "Remove ${TEMPLATE_PATH} and regenerate the QDMI device"
     VERBATIM)
 endif()
 

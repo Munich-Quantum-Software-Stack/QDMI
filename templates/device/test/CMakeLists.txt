@@ -27,17 +27,14 @@ generate_device_defs_executable(${QDMI_PREFIX} TARGET ${QDMI_TARGET_NAME})
 
 set(QDMI_TEST_TARGET_NAME "${QDMI_TARGET_NAME}-test")
 
-# create an executable in which the tests will be stored
-add_executable(${QDMI_TEST_TARGET_NAME} test_my_device.cpp)
-
+add_executable(${QDMI_TEST_TARGET_NAME})
 # link the Google test infrastructure to the test executable.
 target_link_libraries(
   ${QDMI_TEST_TARGET_NAME}
   PRIVATE GTest::gtest_main qdmi::qdmi ${QDMI_TARGET_NAME}
           qdmi::qdmi_project_warnings)
 
-# set c++ standard
-qdmi_add_device_conformance_tests(${QDMI_TEST_TARGET_NAME} ${QDMI_PREFIX})
+target_compile_features(${QDMI_TEST_TARGET_NAME} PRIVATE cxx_std_20)
 target_compile_definitions(
   ${QDMI_TEST_TARGET_NAME}
   PRIVATE
@@ -55,7 +52,24 @@ if(WIN32)
       ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:${QDMI_TARGET_NAME}>
       $<TARGET_FILE_DIR:${QDMI_TEST_TARGET_NAME}>
     COMMENT "Copying ${QDMI_TARGET_NAME} DLL to test directory")
+endif()
 
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/checkpoints.cpp")
+  target_sources(${QDMI_TEST_TARGET_NAME} PRIVATE checkpoints.cpp)
+  foreach(step RANGE 1 4)
+    add_test(
+      NAME checkpoint-${step}
+      COMMAND
+        ${QDMI_TEST_TARGET_NAME} --gtest_filter=Tutorial.Checkpoint${step}
+        --gtest_fail_if_no_test_selected)
+  endforeach()
+  return()
+endif()
+
+target_sources(${QDMI_TEST_TARGET_NAME} PRIVATE test_my_device.cpp)
+qdmi_add_device_conformance_tests(${QDMI_TEST_TARGET_NAME} ${QDMI_PREFIX})
+
+if(WIN32)
   # Add the directory containing the DLL to the test's PATH environment
   set(DLL_PATH "$<TARGET_FILE_DIR:${QDMI_TARGET_NAME}>")
 
