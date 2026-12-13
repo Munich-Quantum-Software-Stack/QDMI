@@ -13,6 +13,45 @@ releases, please refer to the
 
 QDMI 1.4.1 is ABI-compatible with drivers and devices built against QDMI 1.4.0.
 
+### Program versions and features
+
+Continue to discover formats with `QDMI_DEVICE_PROPERTY_SUPPORTEDPROGRAMFORMATS`
+and pass the selected `QDMI_Program_Format` to `QDMI_job_set_programs`. The
+optional `QDMI_DEVICE_PROPERTY_PROGRAMCAPABILITIES` query returns an array of
+`QDMI_Program_Capability` records. Group them by format in any order.
+
+For example, a device can accept both OpenQASM 3.0 and 3.1 with the same loop
+limit while allowing longer loops through Adaptive QIR.
+
+```c
+const QDMI_Program_Capability capabilities[] = {
+    {QDMI_PROGRAM_FORMAT_QASM3, QDMI_PROGRAM_CAPABILITY_VERSION,
+     QDMI_PROGRAM_CONSTRAINT_NONE, QDMI_MAKE_VERSION(3, 0, 0)},
+    {QDMI_PROGRAM_FORMAT_QASM3, QDMI_PROGRAM_CAPABILITY_VERSION,
+     QDMI_PROGRAM_CONSTRAINT_NONE, QDMI_MAKE_VERSION(3, 1, 0)},
+    {QDMI_PROGRAM_FORMAT_QASM3, QDMI_PROGRAM_CAPABILITY_COUNTEDITERATION,
+     QDMI_PROGRAM_CONSTRAINT_MAXITERATIONCOUNT, 4},
+    {QDMI_PROGRAM_FORMAT_QIRADAPTIVESTRING, QDMI_PROGRAM_CAPABILITY_COUNTEDITERATION,
+     QDMI_PROGRAM_CONSTRAINT_MAXITERATIONCOUNT, 16},
+};
+```
+
+Choose an exact version the exporter and device both support. If the reported
+versions have no overlap, try another format or fail before submission. Missing
+version entries leave version support unspecified beyond the format definition.
+In the example, the client must establish QIR version compatibility separately.
+An eight-iteration loop fits the QIR limit. For either OpenQASM version, lower
+the loop or reject the program.
+
+A version list alone leaves optional features unknown. An explicit
+`QDMI_PROGRAM_CAPABILITY_NOFEATURES` record guarantees only the baseline. Apply
+all reported constraints on a feature together. If any constraint is unknown,
+the client cannot rely on that feature.
+
+Treat `QDMI_ERROR_NOTSUPPORTED` as unavailable metadata. Older implementations
+can also return `QDMI_ERROR_INVALIDARGUMENT` on an otherwise valid size query
+for this new property. Propagate read errors and reject malformed reports.
+
 ### CMake 3.28
 
 Building QDMI, the example device, or a generated device project requires CMake

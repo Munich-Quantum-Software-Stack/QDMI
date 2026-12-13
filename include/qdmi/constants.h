@@ -18,7 +18,7 @@
  */
 
 /** @file
- * @brief Defines all enums used within QDMI across the @ref client_interface
+ * @brief Defines common types used within QDMI across the @ref client_interface
  * and the @ref device_interface.
  */
 
@@ -577,6 +577,17 @@ enum QDMI_DEVICE_PROPERTY_T {
    */
   QDMI_DEVICE_PROPERTY_ISFULLYCONNECTED = 19,
   /**
+   * @brief `QDMI_Program_Capability*` (optional list) Accepted versions and
+   * optional features by program format in this session.
+   * @details Each entry must refer to a format in @ref
+   * QDMI_DEVICE_PROPERTY_SUPPORTEDPROGRAMFORMATS. Report what the client may
+   * submit, accounting for conversions performed by the driver. This property
+   * supplies no guarantees about gate availability, placement or compilation.
+   * A missing format entry or @ref QDMI_ERROR_NOTSUPPORTED leaves its
+   * capabilities unknown beyond the format definition.
+   */
+  QDMI_DEVICE_PROPERTY_PROGRAMCAPABILITIES = 20,
+  /**
    * @brief The maximum value of the enum.
    * @details It can be used by devices for bounds checking and validation of
    * function parameters.
@@ -584,7 +595,7 @@ enum QDMI_DEVICE_PROPERTY_T {
    * @attention This value must remain the last regular member of the enum
    * besides the custom members and must be updated when new members are added.
    */
-  QDMI_DEVICE_PROPERTY_MAX = 20,
+  QDMI_DEVICE_PROPERTY_MAX = 21,
   /**
    * @brief This enum value is reserved for a custom property.
    * @details The device defines the meaning and the type of this property.
@@ -1281,6 +1292,79 @@ enum QDMI_PROGRAM_FORMAT_T {
 
 /// Program format type.
 typedef enum QDMI_PROGRAM_FORMAT_T QDMI_Program_Format;
+
+// C11 requires unscoped enum constants.
+// NOLINTBEGIN(cppcoreguidelines-use-enum-class)
+/// Record kinds for @ref QDMI_Program_Capability.
+enum QDMI_PROGRAM_CAPABILITY_KIND {
+  /// One exact accepted program version, packed with @ref QDMI_MAKE_VERSION.
+  QDMI_PROGRAM_CAPABILITY_VERSION = 1,
+  /// The format has no optional features beyond its mandatory baseline.
+  QDMI_PROGRAM_CAPABILITY_NOFEATURES = 2,
+  /// Measure before execution ends. Feedback and reuse are separate features.
+  QDMI_PROGRAM_CAPABILITY_MIDCIRCUITMEASUREMENT = 3,
+  /// Apply operations to a measured qubit during the same execution.
+  QDMI_PROGRAM_CAPABILITY_MEASUREDQUBITREUSE = 4,
+  /// Read a measurement result during the same execution.
+  QDMI_PROGRAM_CAPABILITY_MEASUREMENTRESULTUSE = 5,
+  /// Compute Boolean expressions during execution.
+  QDMI_PROGRAM_CAPABILITY_BOOLEANCOMPUTATION = 6,
+  /// Assign a computed value to a classical variable during execution.
+  QDMI_PROGRAM_CAPABILITY_CLASSICALASSIGNMENT = 7,
+  /// Select a later region using a value computed during execution.
+  QDMI_PROGRAM_CAPABILITY_FORWARDBRANCHING = 8,
+  /// Select among more than two regions during execution.
+  QDMI_PROGRAM_CAPABILITY_MULTIWAYBRANCHING = 9,
+  /// Repeat a region a known finite number of times.
+  QDMI_PROGRAM_CAPABILITY_COUNTEDITERATION = 10,
+  /// Repeat a region while a runtime condition holds.
+  QDMI_PROGRAM_CAPABILITY_CONDITIONALLOOP = 11
+};
+
+/// Constraints on optional features. All maxima are positive and inclusive.
+enum QDMI_PROGRAM_CONSTRAINT {
+  /// No additional limit. Also used for version and empty-set records.
+  QDMI_PROGRAM_CONSTRAINT_NONE = 0,
+  /// Maximum branch or loop nesting depth. The outermost level is one.
+  QDMI_PROGRAM_CONSTRAINT_MAXNESTINGDEPTH = 1,
+  /// Maximum executions of a counted or conditional loop body per invocation.
+  QDMI_PROGRAM_CONSTRAINT_MAXITERATIONCOUNT = 2,
+  /// Maximum explicit cases in a multiway branch, excluding the default.
+  QDMI_PROGRAM_CONSTRAINT_MAXCASECOUNT = 3
+};
+// NOLINTEND(cppcoreguidelines-use-enum-class)
+
+/**
+ * @brief One entry in @ref QDMI_DEVICE_PROPERTY_PROGRAMCAPABILITIES.
+ * @details Group entries by format, independent of order. Versions and
+ * features are independent. If version entries exist for a format, they list
+ * all accepted program versions exactly. Otherwise version support beyond the
+ * format definition is unknown. Use the program's version, e.g.,
+ * `QDMI_MAKE_VERSION(3, 0, 0)` for OpenQASM 3.0. Transport versions do not
+ * belong here. Omit the list if it cannot be represented exactly.
+ *
+ * Feature entries describe the complete optional set common to all accepted
+ * versions of the format. Use @ref QDMI_PROGRAM_CAPABILITY_NOFEATURES alone
+ * or with version entries for an explicitly empty set. Without either feature
+ * entries or this marker the optional set is unknown. The format's mandatory
+ * requirements always apply. Omitted features in a complete set have no
+ * guarantee beyond those requirements.
+ *
+ * Use one unconstrained entry per feature or one entry per applicable
+ * constraint. All constraints on a feature apply together. Clients must
+ * establish each reported bound before relying on the feature. Ignore
+ * unknown features. An unknown constraint makes the entire feature unusable.
+ * Reject duplicate or contradictory entries.
+ *
+ * Kind and constraint codes use fixed-width integers so clients can inspect
+ * codes introduced by newer implementations.
+ */
+typedef struct QDMI_PROGRAM_CAPABILITY_T {
+  QDMI_Program_Format format; ///< Advertised program format.
+  uint32_t kind;              ///< A @ref QDMI_PROGRAM_CAPABILITY_KIND code.
+  uint32_t constraint;        ///< A @ref QDMI_PROGRAM_CONSTRAINT code.
+  uint32_t value;             ///< Packed version, maximum, or zero otherwise.
+} QDMI_Program_Capability;
 
 /**
  * @brief Enum of the formats the results can be returned in.
