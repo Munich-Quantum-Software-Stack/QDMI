@@ -249,7 +249,8 @@ void Check_program(Job job, QDMI_Program_Format format,
       format == QDMI_PROGRAM_FORMAT_QASM3 ||
       format == QDMI_PROGRAM_FORMAT_QIRBASESTRING ||
       format == QDMI_PROGRAM_FORMAT_QIRADAPTIVESTRING ||
-      format == QDMI_PROGRAM_FORMAT_IQMJSON) {
+      format == QDMI_PROGRAM_FORMAT_IQMJSON ||
+      format == QDMI_PROGRAM_FORMAT_QUIL) {
     ASSERT_EQ(source.back(), '\0');
     source.back() = 'x';
     EXPECT_EQ(set(1, sizes.data(), programs.data()),
