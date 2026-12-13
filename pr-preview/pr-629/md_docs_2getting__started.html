@@ -198,24 +198,34 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2getti
 <p>Both paths run locally without cloud credentials or quantum hardware. The <a class="el" href="md_docs_2installation.html" title="Using QDMI with CMake">interface package</a> supplies C headers and build helpers. Installing it separately is unnecessary for either example.</p>
 <h1 class="doxsection"><a class="anchor" id="getting-started-python"></a>
 Run a Circuit with MQT Core</h1>
-<p>In a fresh Python 3.14 environment, install the released package with <span class="tt">python -m pip install mqt-core==4.2.1</span>. Run the following in the same environment. The program measures one qubit in its initial state eight times.</p>
+<p>Use <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> to create a project with Python 3.14 and the released MQT Core package. Run these commands from the directory where you want to keep the project.</p>
+<div class="fragment"><div class="line">uv init --python 3.14 qdmi-demo</div>
+<div class="line">cd qdmi-demo</div>
+<div class="line">uv add &quot;mqt-core==4.2.1&quot;</div>
+</div><!-- fragment --><p>uv manages the interpreter and the project's virtual environment. It records the Python version in <span class="tt">.python-version</span>, the dependency in <span class="tt">pyproject.toml</span> and the resolved versions in <span class="tt">uv.lock</span>. Keep these files together so you can reproduce the run on another machine.</p>
+<p>Replace <span class="tt">main.py</span> with the following code. First, list the devices in the <a href="https://mqt.readthedocs.io/projects/core/stable/qdmi/configuration.html">MQT Core catalogue</a>. Then open DDSIM and measure one qubit eight times.</p>
 <div class="fragment"><div class="line"><span class="keyword">from</span> mqt.core.qdmi <span class="keyword">import</span> ProgramFormat, device_ids, open_device</div>
 <div class="line"> </div>
-<div class="line">identifier = <span class="stringliteral">&quot;mqt.ddsim.default&quot;</span></div>
-<div class="line"><span class="keyword">assert</span> identifier <span class="keywordflow">in</span> device_ids()</div>
-<div class="line">device = open_device(identifier)</div>
-<div class="line">source = <span class="stringliteral">&quot;OPENQASM 2.0; qreg q[1]; creg c[1]; measure q[0] -&gt; c[0];&quot;</span></div>
-<div class="line">job = device.submit_job(source, ProgramFormat.QASM2, 8)</div>
+<div class="line">print(device_ids())</div>
+<div class="line">device = open_device(<span class="stringliteral">&quot;mqt.ddsim.default&quot;</span>)</div>
+<div class="line">program = <span class="stringliteral">&quot;&quot;&quot;OPENQASM 2.0;</span></div>
+<div class="line"><span class="stringliteral">include &quot;qelib1.inc&quot;;</span></div>
+<div class="line"><span class="stringliteral">qreg q[1];</span></div>
+<div class="line"><span class="stringliteral">creg c[1];</span></div>
+<div class="line"><span class="stringliteral">measure q[0] -&gt; c[0];</span></div>
+<div class="line"><span class="stringliteral">&quot;&quot;&quot;</span></div>
+<div class="line">job = device.submit_job(program, ProgramFormat.QASM2, num_shots=8)</div>
 <div class="line">job.wait()</div>
 <div class="line">print(job.get_counts())</div>
-</div><!-- fragment --><p>Expect <span class="tt">{'0': 8}</span>. The <a href="https://mqt.readthedocs.io/projects/core/stable/qdmi/configuration.html">MQT Core driver</a> lists the IDs in its catalogue before opening a device. Finding an ID confirms registration. Opening it also requires a loadable library and a valid session. If opening fails, check the selected manifest, its library path and the symbol prefix. The example driver's <span class="tt">qdmi.conf</span> below has no effect on MQT Core.</p>
+</div><!-- fragment --><p>Run the program in the project environment.</p>
+<div class="fragment"><div class="line">uv run --locked main.py</div>
+</div><!-- fragment --><p>Look for <span class="tt">mqt.ddsim.default</span> in the first line. The final line should be <span class="tt">{'0': 8}</span> because the qubit starts in state zero and the circuit applies no gates. Try inserting <span class="tt">x q[0];</span> before the measurement and run the program again. All eight shots should now give one.</p>
+<p>If the ID is missing, check which manifest MQT Core selected. If the ID is listed but opening the device fails, check the library path and symbol prefix in that manifest. The example driver's <span class="tt">qdmi.conf</span> below has no effect on MQT Core.</p>
 <h1 class="doxsection"><a class="anchor" id="getting-started-build"></a>
 Build the Local Examples</h1>
 <p>You need Git, CMake 3.28 or newer, and C11 and C++20 compilers. Configuration fetches GoogleTest and initially needs network access. From a new checkout:</p>
-<div class="fragment"><div class="line">git clone \</div>
-<div class="line">  https://github.com/Munich-Quantum-Software-Stack/QDMI.git</div>
+<div class="fragment"><div class="line">git clone --branch v1.4.0 https://github.com/Munich-Quantum-Software-Stack/QDMI.git</div>
 <div class="line">cd QDMI</div>
-<div class="line">git checkout v1.4.0</div>
 <div class="line"> </div>
 <div class="line">cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \</div>
 <div class="line">  -DBUILD_QDMI_TESTS=ON -DBUILD_QDMI_DOCS=OFF</div>

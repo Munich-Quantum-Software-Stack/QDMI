@@ -225,6 +225,7 @@ Generate the project</h1>
 <div class="line"><span class="preprocessor">#include &lt;cstddef&gt;</span></div>
 <div class="line"><span class="preprocessor">#include &lt;cstring&gt;</span></div>
 <div class="line"><span class="preprocessor">#include &lt;new&gt;</span></div>
+<div class="line"><span class="preprocessor">#include &lt;span&gt;</span></div>
 <div class="line"><span class="preprocessor">#include &lt;string&gt;</span></div>
 <div class="line"><span class="preprocessor">#include &lt;string_view&gt;</span></div>
 <div class="line"> </div>
@@ -266,10 +267,10 @@ Generate the project</h1>
 <div class="line">  }</div>
 <div class="line">  <span class="keywordflow">if</span> (value != <span class="keyword">nullptr</span>) {</div>
 <div class="line">    <span class="keyword">const</span> std::string_view token(<span class="keyword">static_cast&lt;</span><span class="keyword">const </span><span class="keywordtype">char</span> *<span class="keyword">&gt;</span>(value), size);</div>
-<div class="line">    <span class="keywordflow">if</span> (token.back() != <span class="charliteral">&#39;\0&#39;</span>) {</div>
+<div class="line">    <span class="keywordflow">if</span> (token.find(<span class="charliteral">&#39;\0&#39;</span>) != token.size() - 1) {</div>
 <div class="line">      <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="constants_8h.html#a450b1adf81abc6f0accbf0ce4abe92f8a72b5274b4f2a76101255ac8409410642">QDMI_ERROR_INVALIDARGUMENT</a>;</div>
 <div class="line">    }</div>
-<div class="line">    session-&gt;has_token = token.front() != <span class="charliteral">&#39;\0&#39;</span>;</div>
+<div class="line">    session-&gt;has_token = token.size() &gt; 1;</div>
 <div class="line">  }</div>
 <div class="line">  <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="constants_8h.html#a450b1adf81abc6f0accbf0ce4abe92f8a8039f5cd8202553b2a91a1c0b01d6751">QDMI_SUCCESS</a>;</div>
 <div class="line">}</div>
@@ -295,15 +296,18 @@ Generate the project</h1>
 <div class="line">ctest --test-dir build/tutorial/work -C Release --no-tests=error --output-on-failure -R &#39;^checkpoint-2$&#39;</div>
 </div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="tutorial-query"></a>
 3. Report device properties</h1>
-<p>Add the copy helper and replace the device property query. Keep the stable ID supplied by the template. The same query supports two calls. A caller first passes a null output to learn the required byte count, then supplies a buffer. The name includes its terminating null byte. The qubit count occupies <span class="tt">sizeof(size_t)</span> bytes.</p>
+<p>How much space does the caller need for a device name? A caller can pass a null output pointer to learn the byte count, then allocate a buffer and repeat the query. The count includes the terminating null byte.</p>
+<p>Add the helper below and replace the device property query. A <span class="tt">std::span</span> keeps the data and its extent together. Its <span class="tt">size_bytes()</span> works for both a name and a numeric property such as the qubit count. <span class="tt">std::to_array</span> keeps the terminator of each string literal. The stable ID comes from the template.</p>
 <div class="fragment"><div class="line"><span class="keyword">namespace </span>{</div>
-<div class="line"><span class="keywordtype">int</span> Copy_result(<span class="keyword">const</span> <span class="keywordtype">void</span> *source, <span class="keywordtype">size_t</span> bytes, <span class="keywordtype">size_t</span> size, <span class="keywordtype">void</span> *value,</div>
+<div class="line"><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T, <span class="keywordtype">size_t</span> Extent&gt;</div>
+<div class="line"><span class="keywordtype">int</span> Copy_result(std::span&lt;T, Extent&gt; source, <span class="keywordtype">size_t</span> size, <span class="keywordtype">void</span> *value,</div>
 <div class="line">                <span class="keywordtype">size_t</span> *size_ret) {</div>
+<div class="line">  <span class="keyword">const</span> <span class="keyword">auto</span> bytes = source.size_bytes();</div>
 <div class="line">  <span class="keywordflow">if</span> (value != <span class="keyword">nullptr</span>) {</div>
 <div class="line">    <span class="keywordflow">if</span> (size &lt; bytes) {</div>
 <div class="line">      <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="constants_8h.html#a450b1adf81abc6f0accbf0ce4abe92f8a72b5274b4f2a76101255ac8409410642">QDMI_ERROR_INVALIDARGUMENT</a>;</div>
 <div class="line">    }</div>
-<div class="line">    std::memcpy(value, source, bytes);</div>
+<div class="line">    std::memcpy(value, source.data(), bytes);</div>
 <div class="line">  }</div>
 <div class="line">  <span class="keywordflow">if</span> (size_ret != <span class="keyword">nullptr</span>) {</div>
 <div class="line">    *size_ret = bytes;</div>
@@ -323,16 +327,16 @@ Generate the project</h1>
 <div class="line">  <span class="keywordflow">if</span> (!session-&gt;initialized) {</div>
 <div class="line">    <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="constants_8h.html#a450b1adf81abc6f0accbf0ce4abe92f8a916e0810bf915e2ad67f2c1430c54fec">QDMI_ERROR_BADSTATE</a>;</div>
 <div class="line">  }</div>
-<div class="line">  <span class="keyword">constexpr</span> <span class="keywordtype">char</span> <span class="keywordtype">id</span>[] = MY_QDMI_DEVICE_ID;</div>
-<div class="line">  <span class="keyword">constexpr</span> <span class="keywordtype">char</span> name[] = <span class="stringliteral">&quot;Tutorial device&quot;</span>;</div>
+<div class="line">  <span class="keyword">constexpr</span> <span class="keyword">auto</span> <span class="keywordtype">id</span> = std::to_array(MY_QDMI_DEVICE_ID);</div>
+<div class="line">  <span class="keyword">constexpr</span> <span class="keyword">auto</span> name = std::to_array(<span class="stringliteral">&quot;Tutorial device&quot;</span>);</div>
 <div class="line">  <span class="keyword">constexpr</span> <span class="keywordtype">size_t</span> qubits = 1;</div>
 <div class="line">  <span class="keywordflow">switch</span> (prop) {</div>
 <div class="line">  <span class="keywordflow">case</span> <a class="code hl_enumvalue" href="constants_8h.html#ad251d8ae8fbbe9a5c7a10d66b243d526a075556271172ec5539c14df12a050f05">QDMI_DEVICE_PROPERTY_ID</a>:</div>
-<div class="line">    <span class="keywordflow">return</span> Copy_result(<span class="keywordtype">id</span>, <span class="keyword">sizeof</span>(<span class="keywordtype">id</span>), size, value, size_ret);</div>
+<div class="line">    <span class="keywordflow">return</span> Copy_result(std::span{<span class="keywordtype">id</span>}, size, value, size_ret);</div>
 <div class="line">  <span class="keywordflow">case</span> <a class="code hl_enumvalue" href="constants_8h.html#ad251d8ae8fbbe9a5c7a10d66b243d526a18d3f183afc4d65c9e368f7cedf2d741">QDMI_DEVICE_PROPERTY_NAME</a>:</div>
-<div class="line">    <span class="keywordflow">return</span> Copy_result(name, <span class="keyword">sizeof</span>(name), size, value, size_ret);</div>
+<div class="line">    <span class="keywordflow">return</span> Copy_result(std::span{name}, size, value, size_ret);</div>
 <div class="line">  <span class="keywordflow">case</span> <a class="code hl_enumvalue" href="constants_8h.html#ad251d8ae8fbbe9a5c7a10d66b243d526a7ada8f720629c4cac8d74ac4270a1c46">QDMI_DEVICE_PROPERTY_QUBITSNUM</a>:</div>
-<div class="line">    <span class="keywordflow">return</span> Copy_result(&amp;qubits, <span class="keyword">sizeof</span>(qubits), size, value, size_ret);</div>
+<div class="line">    <span class="keywordflow">return</span> Copy_result(std::span{&amp;qubits, 1}, size, value, size_ret);</div>
 <div class="line">  <span class="keywordflow">default</span>:</div>
 <div class="line">    <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="constants_8h.html#a450b1adf81abc6f0accbf0ce4abe92f8a327c1ff469cce7beacddd9c6d428b651">QDMI_ERROR_NOTSUPPORTED</a>;</div>
 <div class="line">  }</div>
@@ -342,7 +346,7 @@ Generate the project</h1>
 <div class="line">ctest --test-dir build/tutorial/work -C Release --no-tests=error --output-on-failure -R &#39;^checkpoint-3$&#39;</div>
 </div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="tutorial-jobs"></a>
 4. Submit a program and read its result</h1>
-<p>Replace the job structure and the functions shown below. The device accepts a list of length one. A null program list asks whether the format and count are supported. A real submission must copy the program before returning. The test changes the caller's buffer and checks the copy through <a class="el" href="group__device__job__interface.html#ga3e7776e2c302e6b84dbc6cdeca1ce45b" title="QDMI_device_job_get_program">QDMI_device_job_get_program</a>.</p>
+<p>Replace the job structure and the functions shown below. The device accepts a list of length one. A null program list asks whether the format and count are supported. The caller may reuse its buffer as soon as the setter returns. Store the program in the job, including the terminating null byte. The test changes the caller's buffer and checks the copy through <a class="el" href="group__device__job__interface.html#ga3e7776e2c302e6b84dbc6cdeca1ce45b" title="QDMI_device_job_get_program">QDMI_device_job_get_program</a>.</p>
 <div class="fragment"><div class="line"><span class="keyword">struct </span>MY_QDMI_Device_Job_impl_d {</div>
 <div class="line">  std::string program;</div>
 <div class="line">  <a class="code hl_typedef" href="constants_8h.html#a28c071c6750e755deb9f375fdf4c5bfc">QDMI_Job_Status</a> status = <a class="code hl_enumvalue" href="constants_8h.html#a04e5c793bcbe8b354a9223bb60f828a6a2d985c815c2e1024b9eb5605e8825df5">QDMI_JOB_STATUS_CREATED</a>;</div>
@@ -418,8 +422,7 @@ Generate the project</h1>
 <div class="line">  <span class="keywordflow">if</span> (index != 0) {</div>
 <div class="line">    <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="constants_8h.html#a450b1adf81abc6f0accbf0ce4abe92f8ab6858000dc2e49368e3caba68054423c">QDMI_ERROR_OUTOFRANGE</a>;</div>
 <div class="line">  }</div>
-<div class="line">  <span class="keywordflow">return</span> Copy_result(job-&gt;program.data(), job-&gt;program.size(), size, data,</div>
-<div class="line">                     size_ret);</div>
+<div class="line">  <span class="keywordflow">return</span> Copy_result(std::span{job-&gt;program}, size, data, size_ret);</div>
 <div class="line">}</div>
 </div><!-- fragment --><p>This mock completes synchronously. Submitting twice or requesting results before completion is a state error. Only input index zero is valid. The dense probabilities for outcomes zero and one are both 0.5. The test checks the actual values as well as the buffer size.</p>
 <div class="fragment"><div class="line"><span class="keywordtype">int</span> MY_QDMI_device_job_submit(MY_QDMI_Device_Job job) {</div>
@@ -456,10 +459,8 @@ Generate the project</h1>
 <div class="line">  <span class="keywordflow">if</span> (result != <a class="code hl_enumvalue" href="constants_8h.html#aa154b942b0f67e437c393ad7b33cadd1a320b256c2cddbd933eea4b765dc1a216">QDMI_JOB_RESULT_PROBABILITIES_DENSE</a>) {</div>
 <div class="line">    <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="constants_8h.html#a450b1adf81abc6f0accbf0ce4abe92f8a327c1ff469cce7beacddd9c6d428b651">QDMI_ERROR_NOTSUPPORTED</a>;</div>
 <div class="line">  }</div>
-<div class="line">  <span class="keyword">constexpr</span> std::array&lt;double, 2&gt; probabilities{0.5, 0.5};</div>
-<div class="line">  <span class="keywordflow">return</span> Copy_result(probabilities.data(),</div>
-<div class="line">                     probabilities.size() * <span class="keyword">sizeof</span>(<span class="keywordtype">double</span>), size, data,</div>
-<div class="line">                     size_ret);</div>
+<div class="line">  <span class="keyword">constexpr</span> std::array probabilities{0.5, 0.5};</div>
+<div class="line">  <span class="keywordflow">return</span> Copy_result(std::span{probabilities}, size, data, size_ret);</div>
 <div class="line">}</div>
 </div><!-- fragment --><div class="fragment"><div class="line">cmake --build build/tutorial/work --config Release --target my-qdmi-device-test</div>
 <div class="line">ctest --test-dir build/tutorial/work -C Release --no-tests=error --output-on-failure -R &#39;^checkpoint-4$&#39;</div>

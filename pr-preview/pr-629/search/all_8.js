@@ -51,7 +51,7 @@ var searchData=
   ['configuration_20and_20loading_20failures_48',['Diagnose Configuration and Loading Failures',['../md_docs_2getting__started.html#getting-started-diagnostics',1,'']]],
   ['configure_20an_20external_20device_49',['Configure an External Device',['../md_docs_2getting__started.html#getting-started-external',1,'']]],
   ['configure_20and_20build_50',['Configure and Build',['../md_docs_2contributing.html#configure-and-build',1,'']]],
-  ['configuring_20the_20template_51',['Configuring the Template',['../md_docs_2templates.html#template-configure',1,'']]],
+  ['configure_20the_20device_51',['Configure the device',['../md_docs_2templates.html#template-configure',1,'']]],
   ['connectivity_20and_20operation_20applicability_52',['Full connectivity and operation applicability',['../md_UPGRADING.html#full-connectivity-and-operation-applicability',1,'']]],
   ['constants_20h_20header_20and_20some_20are_20not_53',['Why are some enum definitions placed in the &lt;span class=&quot;tt&quot;&gt;constants.h&lt;/span&gt; header and some are not?',['../md_docs_2rationale.html#rationale-enum-definitions',1,'']]],
   ['constants_2eh_54',['constants.h',['../constants_8h.html',1,'']]],
@@ -70,6 +70,5 @@ var searchData=
   ['core_20guidelines_67',['Core Guidelines',['../md_docs_2contributing.html#core-guidelines',1,'']]],
   ['core_20principles_68',['Core Principles',['../md_docs_2ai__usage.html#core-principles',1,'']]],
   ['cover_69',['What the checks cover',['../md_docs_2testing.html#what-the-checks-cover',1,'']]],
-  ['coverage_70',['Running the C++ Tests and Code Coverage',['../md_docs_2contributing.html#running-the-c-tests-and-code-coverage',1,'']]],
-  ['creating_20a_20new_20project_71',['Creating a new Project',['../md_docs_2templates.html#template-create',1,'']]]
+  ['coverage_70',['Running the C++ Tests and Code Coverage',['../md_docs_2contributing.html#running-the-c-tests-and-code-coverage',1,'']]]
 ];

@@ -211,6 +211,12 @@
       <arglist></arglist>
     </member>
     <member kind="enumvalue">
+      <name>QDMI_JOB_PARAMETER_RESERVATIONID</name>
+      <anchorfile>group__client__job__interface.html</anchorfile>
+      <anchor>gga1e7131664b094eb409d0f44d731f51f5a042ba83f77425e420859ef19086f502f</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="enumvalue">
       <name>QDMI_JOB_PARAMETER_MAX</name>
       <anchorfile>group__client__job__interface.html</anchorfile>
       <anchor>gga1e7131664b094eb409d0f44d731f51f5aa94ff18351f57072ad1e9223583ff978</anchor>
@@ -287,6 +293,12 @@
       <name>QDMI_JOB_PROPERTY_SEED</name>
       <anchorfile>group__client__job__interface.html</anchorfile>
       <anchor>gga8f2f468604e24bab4c86cdb781b879bba382b3a2c64d48441719bd4b6f646a5e8</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="enumvalue">
+      <name>QDMI_JOB_PROPERTY_RESERVATIONID</name>
+      <anchorfile>group__client__job__interface.html</anchorfile>
+      <anchor>gga8f2f468604e24bab4c86cdb781b879bbaa7adb8b318eefe553aa067ac7e2503c6</anchor>
       <arglist></arglist>
     </member>
     <member kind="enumvalue">
@@ -797,6 +809,12 @@
       <arglist></arglist>
     </member>
     <member kind="enumvalue">
+      <name>QDMI_DEVICE_JOB_PARAMETER_RESERVATIONID</name>
+      <anchorfile>constants_8h.html</anchorfile>
+      <anchor>a40dd25c531ebf99fb4b46469083b609eac15e24332c18244301e5b0436dbf15cc</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="enumvalue">
       <name>QDMI_DEVICE_JOB_PARAMETER_MAX</name>
       <anchorfile>constants_8h.html</anchorfile>
       <anchor>a40dd25c531ebf99fb4b46469083b609ea535c764f6d9b057069cc2f98e5e3731d</anchor>
@@ -873,6 +891,12 @@
       <name>QDMI_DEVICE_JOB_PROPERTY_SEED</name>
       <anchorfile>constants_8h.html</anchorfile>
       <anchor>a6e4d18c7fa5d383bbcc1498abe090d4faa819bec17e73ed041e3cf95d06de95dd</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="enumvalue">
+      <name>QDMI_DEVICE_JOB_PROPERTY_RESERVATIONID</name>
+      <anchorfile>constants_8h.html</anchorfile>
+      <anchor>a6e4d18c7fa5d383bbcc1498abe090d4fa0f3916cf4031edb0cfbfdf7c351bda99</anchor>
       <arglist></arglist>
     </member>
     <member kind="enumvalue">
@@ -2099,6 +2123,12 @@
       <arglist></arglist>
     </member>
     <member kind="enumvalue">
+      <name>QDMI_JOB_PARAMETER_RESERVATIONID</name>
+      <anchorfile>group__client__job__interface.html</anchorfile>
+      <anchor>gga1e7131664b094eb409d0f44d731f51f5a042ba83f77425e420859ef19086f502f</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="enumvalue">
       <name>QDMI_JOB_PARAMETER_MAX</name>
       <anchorfile>group__client__job__interface.html</anchorfile>
       <anchor>gga1e7131664b094eb409d0f44d731f51f5aa94ff18351f57072ad1e9223583ff978</anchor>
@@ -2175,6 +2205,12 @@
       <name>QDMI_JOB_PROPERTY_SEED</name>
       <anchorfile>group__client__job__interface.html</anchorfile>
       <anchor>gga8f2f468604e24bab4c86cdb781b879bba382b3a2c64d48441719bd4b6f646a5e8</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="enumvalue">
+      <name>QDMI_JOB_PROPERTY_RESERVATIONID</name>
+      <anchorfile>group__client__job__interface.html</anchorfile>
+      <anchor>gga8f2f468604e24bab4c86cdb781b879bbaa7adb8b318eefe553aa067ac7e2503c6</anchor>
       <arglist></arglist>
     </member>
     <member kind="enumvalue">
@@ -2580,10 +2616,11 @@
     <name>md_docs_2templates</name>
     <title>Template</title>
     <filename>md_docs_2templates.html</filename>
-    <docanchor file="md_docs_2templates.html" title="Creating a new Project">template-create</docanchor>
-    <docanchor file="md_docs_2templates.html" title="Configuring the Template">template-configure</docanchor>
-    <docanchor file="md_docs_2templates.html" title="Working with the Template">template-working</docanchor>
-    <docanchor file="md_docs_2templates.html" title="Building the Template and Running the Tests">template-building</docanchor>
+    <docanchor file="md_docs_2templates.html" title="Generate a project">template-create</docanchor>
+    <docanchor file="md_docs_2templates.html" title="Configure the device">template-configure</docanchor>
+    <docanchor file="md_docs_2templates.html" title="Implement the device">template-working</docanchor>
+    <docanchor file="md_docs_2templates.html" title="Build and test the library">template-building</docanchor>
+    <docanchor file="md_docs_2templates.html" title="Package the library for Python">template-python</docanchor>
   </compound>
   <compound kind="page">
     <name>md_docs_2tutorial</name>

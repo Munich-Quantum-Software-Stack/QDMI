@@ -6,7 +6,7 @@ var searchData=
   ['deployment_20responsibilities_3',['Deployment Responsibilities',['../md_docs_2ecosystem.html#ecosystem-operations',1,'']]],
   ['develops_20it_4',['Where is QDMI used, and who develops it?',['../md_docs_2faq.html#where-is-qdmi-used-and-who-develops-it',1,'']]],
   ['device_5',['Device',['../md_docs_2getting__started.html#getting-started-external',1,'Configure an External Device'],['../md_docs_2examples.html#device',1,'Implementing a Device'],['../md_docs_2getting__started.html#getting-started-runtime',1,'Move to a Simulator or External Device']]],
-  ['device_6',['device',['../md_docs_2tutorial.html#tutorial-next-steps',1,'Check the whole device'],['../md_docs_2tutorial.html',1,'Implement a QDMI device']]],
+  ['device_6',['device',['../md_docs_2tutorial.html#tutorial-next-steps',1,'Check the whole device'],['../md_docs_2templates.html#template-configure',1,'Configure the device'],['../md_docs_2tutorial.html',1,'Implement a QDMI device'],['../md_docs_2templates.html#template-working',1,'Implement the device']]],
   ['device_20ids_7',['Replaceable QDMI drivers and stable device IDs',['../md_UPGRADING.html#replaceable-qdmi-drivers-and-stable-device-ids',1,'']]],
   ['device_20ids_20and_20symbol_20prefixes_20exported_20from_20device_20targets_8',['Stable device IDs and symbol prefixes exported from device targets',['../md_UPGRADING.html#stable-device-ids-and-symbol-prefixes-exported-from-device-targets',1,'']]],
   ['device_20implementation_9',['Testing a device implementation',['../md_docs_2testing.html',1,'']]],
