@@ -55,6 +55,14 @@ Clients can set `QDMI_JOB_PARAMETER_SEED` and read the supplied base seed from
 and devices built against QDMI 1.4.0 may return `QDMI_ERROR_INVALIDARGUMENT` for
 these identifiers.
 
+### Quil programs
+
+A device built with QDMI 1.4.1 may advertise `QDMI_PROGRAM_FORMAT_QUIL` in
+`QDMI_DEVICE_PROPERTY_SUPPORTEDPROGRAMFORMATS`. Clients built with earlier
+headers may receive an unfamiliar value in that list. Clients that expose
+program formats through a language binding should update the binding before
+querying devices that advertise Quil.
+
 ### Canonical length and duration unit strings
 
 `QDMI_DEVICE_PROPERTY_LENGTHUNIT` and `QDMI_DEVICE_PROPERTY_DURATIONUNIT` now
