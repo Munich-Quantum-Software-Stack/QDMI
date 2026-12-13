@@ -1,0 +1,38 @@
+name: Release 🚀
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version (X.Y.Z)
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: release
+  queue: max
+  cancel-in-progress: false
+
+jobs:
+  approve-release:
+    name: 🔐 Approve release
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-slim
+    environment: release
+    steps:
+      - run: echo "Release approved."
+
+  publish-github:
+    name: 🚀 Publish to GitHub
+    needs: approve-release
+    permissions:
+      contents: write # Needed to create the GitHub release and tag
+    uses: munich-quantum-toolkit/workflows/.github/workflows/reusable-github-release.yml@ffe0f2765a034310f50e3e17715e744daf9789b1 # v3.0.0
+    secrets:
+      APP_ID: ${{ secrets.APP_ID }}
+      APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
+    with:
+      version: ${{ inputs.version }}
+      release-name: QDMI ${{ inputs.version }} Release
+      has-upgrade-guide: true

@@ -20,8 +20,9 @@
 import argparse
 import sys
 from functools import partial
+from importlib.metadata import version
 
-from . import MY_QDMI_CMAKE_DIR, MY_QDMI_INCLUDE_DIR, MY_QDMI_LIBRARY_PATH, __version__
+from . import MY_QDMI_CMAKE_DIR, MY_QDMI_INCLUDE_DIR, MY_QDMI_LIBRARY_PATH
 
 
 def main() -> None:
@@ -41,7 +42,9 @@ def main() -> None:
     - :code:`--lib_path`: Print the path to the my-qdmi shared library.
     """
     make_parser = partial(
-        argparse.ArgumentParser, prog="my-qdmi", description="Command line interface for the MY QDMI device library."
+        argparse.ArgumentParser,
+        prog="my-qdmi",
+        description="Command line interface for the MY QDMI device library.",
     )
     if sys.version_info >= (3, 14):
         make_parser = partial(make_parser, suggest_on_error=True)
@@ -51,7 +54,7 @@ def main() -> None:
     group.add_argument(
         "--version",
         action="version",
-        version=f"{__version__}",
+        version=version("my-qdmi"),
     )
     group.add_argument(
         "--include_dir",

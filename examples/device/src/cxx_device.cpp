@@ -27,17 +27,21 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cmath>
 #include <complex>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <exception>
 #include <functional>
 #include <iterator>
-#include <limits>
 #include <map>
+#include <new>
+#include <optional>
 #include <random>
 #include <ranges>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -62,24 +66,19 @@ struct CXX_QDMI_Device_Session_impl_d {
  * @details This structure can, e.g., be used to store the job id.
  */
 struct CXX_QDMI_Device_Job_impl_d {
+  struct Result_data {
+    std::vector<std::string> shots;
+    std::vector<std::complex<double>> state_vec;
+  };
+
   CXX_QDMI_Device_Session session = nullptr;
-  int id = 0;
-  QDMI_Program_Format format{};
-  void *program = nullptr;
+  uint64_t id = 0;
+  QDMI_Program_Format format = QDMI_PROGRAM_FORMAT_MAX;
+  std::vector<std::vector<char>> programs;
   QDMI_Job_Status status = QDMI_JOB_STATUS_SUBMITTED;
   size_t num_shots = 0;
-  std::vector<std::string> results;
-  std::vector<std::complex<double>> state_vec;
-};
-
-struct CXX_QDMI_Device_State {
-  QDMI_Device_Status status = QDMI_DEVICE_STATUS_OFFLINE;
-  std::mt19937 gen{80333}; // Seeded with a constant for reproducibility
-  std::uniform_int_distribution<> dis =
-      std::uniform_int_distribution<>(0, std::numeric_limits<int>::max());
-  std::bernoulli_distribution dis_bin{0.5};
-  std::uniform_real_distribution<> dis_real =
-      std::uniform_real_distribution<>(-1.0, 1.0);
+  std::optional<uint32_t> seed;
+  std::vector<Result_data> results;
 };
 
 /**
@@ -99,68 +98,9 @@ struct CXX_QDMI_Operation_impl_d {
 };
 
 namespace {
-/**
- * @brief Static function to maintain the device state.
- * @return a pointer to the device state.
- * @note This function is considered private and should not be used outside of
- * this file. Hence, it is not part of any header file.
- */
-CXX_QDMI_Device_State *CXX_QDMI_get_device_state() {
-  static CXX_QDMI_Device_State device_state;
-  return &device_state;
-}
-
-/**
- * @brief Local function to read the device status.
- * @return the current device status.
- * @note This function is considered private and should not be used outside of
- * this file. Hence, it is not part of any header file.
- */
-QDMI_Device_Status CXX_QDMI_get_device_status() {
-  return CXX_QDMI_get_device_state()->status;
-}
-
-/**
- * @brief Local function to set the device status.
- * @param status the new device status.
- * @note This function is considered private and should not be used outside of
- * this file. Hence, it is not part of any header file.
- */
-void CXX_QDMI_set_device_status(QDMI_Device_Status status) {
-  CXX_QDMI_get_device_state()->status = status;
-}
-
-/**
- * @brief Generate a random job id.
- * @return a random job id.
- * @note This function is considered private and should not be used outside of
- * this file. Hence, it is not part of any header file.
- */
-int CXX_QDMI_generate_job_id() {
-  auto *state = CXX_QDMI_get_device_state();
-  return state->dis(state->gen);
-}
-
-/**
- * @brief Generate a random bit.
- * @return a random bit.
- * @note This function is considered private and should not be used outside of
- * this file. Hence, it is not part of any header file.
- */
-bool CXX_QDMI_generate_bit() {
-  auto *state = CXX_QDMI_get_device_state();
-  return state->dis_bin(state->gen);
-}
-
-/**
- * @brief Generate a random real number.
- * @return a random real number.
- * @note This function is considered private and should not be used outside of
- * this file. Hence, it is not part of any header file.
- */
-double CXX_QDMI_generate_real() {
-  auto *state = CXX_QDMI_get_device_state();
-  return state->dis_real(state->gen);
+std::atomic<QDMI_Device_Status> &Device_status() {
+  static std::atomic status{QDMI_DEVICE_STATUS_OFFLINE};
+  return status;
 }
 
 const CXX_QDMI_Operation_impl_d RX{"rx"};
@@ -233,85 +173,33 @@ const std::unordered_map<
         // No need to specify single-qubit fidelities here
 };
 
-constexpr QDMI_Program_Format QASM2_FORMAT{
-    .version = QDMI_MAKE_VERSION(2, 0, 0),
-    .encoding = QDMI_PROGRAM_ENCODING_TEXT,
-    .id = "openqasm",
-    .profile = ""};
-constexpr QDMI_Program_Format QIR_BASE_TEXT_FORMAT{
-    .version = QDMI_MAKE_VERSION(2, 1, 0),
-    .encoding = QDMI_PROGRAM_ENCODING_TEXT,
-    .id = "qir",
-    .profile = "base"};
-constexpr QDMI_Program_Format QIR_BASE_BINARY_FORMAT{
-    .version = QDMI_MAKE_VERSION(2, 1, 0),
-    .encoding = QDMI_PROGRAM_ENCODING_BINARY,
-    .id = "qir",
-    .profile = "base"};
-
 constexpr std::array SUPPORTED_PROGRAM_FORMATS = {
-    QASM2_FORMAT, QIR_BASE_TEXT_FORMAT, QIR_BASE_BINARY_FORMAT};
+    QDMI_PROGRAM_FORMAT_QASM2, QDMI_PROGRAM_FORMAT_QIRBASESTRING,
+    QDMI_PROGRAM_FORMAT_QIRBASEMODULE};
 
-constexpr std::array<QDMI_Program_Feature, 3> QASM2_FEATURES{
-    {QDMI_PROGRAM_FEATURE_UNCONSTRAINED(
-         QDMI_PROGRAM_FEATURE_MID_CIRCUIT_MEASUREMENT, 0),
-     QDMI_PROGRAM_FEATURE_UNCONSTRAINED(
-         QDMI_PROGRAM_FEATURE_MEASURED_QUBIT_REUSE, 0),
-     QDMI_Program_Feature{
-         .id = QDMI_PROGRAM_FEATURE_FORWARD_BRANCHING,
-         .value = 0,
-         .constraint_id =
-             QDMI_PROGRAM_CONSTRAINT_MAX_CONTROL_FLOW_NESTING_DEPTH,
-         .constraint_value = 1}}};
-
-constexpr std::string_view FLAT_SHOT_OUTPUT{"001"};
-constexpr std::string_view QIR_PROGRAM_OUTPUT_HEADER =
-    "HEADER\tschema_id\tordered\n"
-    "HEADER\tschema_version\t2.1\n";
-constexpr std::string_view QIR_PROGRAM_OUTPUT_SHOT =
-    "START\n"
-    "METADATA\tentry_point\n"
-    "METADATA\tqir_profiles\tbase_profile\n"
-    "METADATA\toutput_labeling_schema\tschema_id\n"
-    "METADATA\trequired_num_qubits\t2\n"
-    "METADATA\trequired_num_results\t2\n"
-    "OUTPUT\tRESULT\t0\n"
-    "OUTPUT\tRESULT\t1\n"
-    "END\t0\n";
-
-[[nodiscard]] bool Valid_format(const QDMI_Program_Format &format) {
-  const auto canonical = [](const auto &text) {
-    const auto nul = std::ranges::find(text, '\0');
-    return nul != std::end(text) &&
-           std::ranges::all_of(nul, std::end(text),
-                               [](const char value) { return value == '\0'; });
-  };
-  if (format.version == 0U ||
-      (format.encoding != QDMI_PROGRAM_ENCODING_TEXT &&
-       format.encoding != QDMI_PROGRAM_ENCODING_BINARY) ||
-      !canonical(format.id) || format.id[0] == '\0' ||
-      !canonical(format.profile)) {
-    return false;
-  }
-
-  const std::string_view id{format.id};
-  const std::string_view profile{format.profile};
-  if (id == "openqasm") {
-    return format.encoding == QDMI_PROGRAM_ENCODING_TEXT && profile.empty();
-  }
-  if (id == "qir") {
-    return profile == "base" || profile == "adaptive";
-  }
-  return id.front() != '.' && id.back() != '.' &&
-         id.find('.') != std::string_view::npos &&
-         id.find("..") == std::string_view::npos;
+[[nodiscard]] bool Valid_format(const QDMI_Program_Format format) {
+  return (format >= 0 && format < QDMI_PROGRAM_FORMAT_MAX) ||
+         (format >= QDMI_PROGRAM_FORMAT_CUSTOM1 &&
+          format <= QDMI_PROGRAM_FORMAT_CUSTOM5);
 }
 
-[[nodiscard]] bool Supported_format(const QDMI_Program_Format &format) {
-  return std::ranges::any_of(
-      SUPPORTED_PROGRAM_FORMATS, [&](const auto &candidate) {
-        return QDMI_program_format_equal(&format, &candidate) != 0;
-      });
+[[nodiscard]] bool Supported_format(const QDMI_Program_Format format) {
+  return std::ranges::find(SUPPORTED_PROGRAM_FORMATS, format) !=
+         SUPPORTED_PROGRAM_FORMATS.end();
+}
+
+[[nodiscard]] bool Valid_program(const QDMI_Program_Format format,
+                                 const size_t size, const void *program) {
+  if (program == nullptr || size == 0) {
+    return false;
+  }
+  if (format != QDMI_PROGRAM_FORMAT_QASM2 &&
+      format != QDMI_PROGRAM_FORMAT_QIRBASESTRING) {
+    return true;
+  }
+  const auto *bytes = static_cast<const char *>(program);
+  return bytes[size - 1] == '\0' &&
+         std::memchr(bytes, '\0', size - 1) == nullptr;
 }
 } // namespace
 
@@ -372,12 +260,12 @@ constexpr std::string_view QIR_PROGRAM_OUTPUT_SHOT =
 // NOLINTEND(bugprone-macro-parentheses)
 
 int CXX_QDMI_device_initialize() {
-  CXX_QDMI_set_device_status(QDMI_DEVICE_STATUS_IDLE);
+  Device_status() = QDMI_DEVICE_STATUS_IDLE;
   return QDMI_SUCCESS;
 } /// [DOXYGEN FUNCTION END]
 
 int CXX_QDMI_device_finalize() {
-  CXX_QDMI_set_device_status(QDMI_DEVICE_STATUS_OFFLINE);
+  Device_status() = QDMI_DEVICE_STATUS_OFFLINE;
   return QDMI_SUCCESS;
 } /// [DOXYGEN FUNCTION END]
 
@@ -393,7 +281,10 @@ int CXX_QDMI_device_session_init(CXX_QDMI_Device_Session session) {
   if (session == nullptr) {
     return QDMI_ERROR_INVALIDARGUMENT;
   }
-  switch (CXX_QDMI_get_device_status()) {
+  if (session->status != CXX_QDMI_DEVICE_SESSION_STATUS::ALLOCATED) {
+    return QDMI_ERROR_BADSTATE;
+  }
+  switch (Device_status().load()) {
   case QDMI_DEVICE_STATUS_ERROR:
   case QDMI_DEVICE_STATUS_OFFLINE:
   case QDMI_DEVICE_STATUS_MAINTENANCE:
@@ -416,8 +307,7 @@ int CXX_QDMI_device_session_set_parameter(CXX_QDMI_Device_Session session,
                                           QDMI_Device_Session_Parameter param,
                                           size_t size, const void *value) {
   if (session == nullptr || (value != nullptr && size == 0) ||
-      (param >= QDMI_DEVICE_SESSION_PARAMETER_MAX &&
-       param < QDMI_DEVICE_SESSION_PARAMETER_CUSTOM1)) {
+      QDMI_IS_INVALID_ENUM_VALUE(param, QDMI_DEVICE_SESSION_PARAMETER)) {
     return QDMI_ERROR_INVALIDARGUMENT;
   }
   if (session->status != CXX_QDMI_DEVICE_SESSION_STATUS::ALLOCATED) {
@@ -443,8 +333,8 @@ int CXX_QDMI_device_session_create_device_job(CXX_QDMI_Device_Session session,
 
   *job = new CXX_QDMI_Device_Job_impl_d;
   (*job)->session = session;
-  // set job id to random number for demonstration purposes
-  (*job)->id = CXX_QDMI_generate_job_id();
+  static std::atomic<uint64_t> next_job_id{1};
+  (*job)->id = next_job_id.fetch_add(1, std::memory_order_relaxed);
   (*job)->status = QDMI_JOB_STATUS_CREATED;
   return QDMI_SUCCESS;
 } /// [DOXYGEN FUNCTION END]
@@ -457,7 +347,6 @@ int CXX_QDMI_device_session_retrieve_device_job_by_id(
 } /// [DOXYGEN FUNCTION END]
 
 void CXX_QDMI_device_job_free(CXX_QDMI_Device_Job job) {
-  delete[] static_cast<char *>(job->program);
   delete job;
 } /// [DOXYGEN FUNCTION END]
 
@@ -465,49 +354,27 @@ int CXX_QDMI_device_job_set_parameter(CXX_QDMI_Device_Job job,
                                       const QDMI_Device_Job_Parameter param,
                                       const size_t size, const void *value) {
   if (job == nullptr || (value != nullptr && size == 0) ||
-      (param >= QDMI_DEVICE_JOB_PARAMETER_MAX &&
-       param < QDMI_DEVICE_JOB_PARAMETER_CUSTOM1)) {
+      QDMI_IS_INVALID_ENUM_VALUE(param, QDMI_DEVICE_JOB_PARAMETER)) {
     return QDMI_ERROR_INVALIDARGUMENT;
   }
   if (job->status != QDMI_JOB_STATUS_CREATED) {
     return QDMI_ERROR_BADSTATE;
   }
   switch (param) {
-  case QDMI_DEVICE_JOB_PARAMETER_PROGRAMFORMAT:
-    if (value != nullptr) {
-      if (size != sizeof(QDMI_Program_Format)) {
-        return QDMI_ERROR_INVALIDARGUMENT;
-      }
-      const auto format = *static_cast<const QDMI_Program_Format *>(value);
-      if (!Valid_format(format)) {
-        return QDMI_ERROR_INVALIDARGUMENT;
-      }
-      if (!Supported_format(format)) {
-        return QDMI_ERROR_NOTSUPPORTED;
-      }
-      job->format = format;
-    }
-    return QDMI_SUCCESS;
-  case QDMI_DEVICE_JOB_PARAMETER_PROGRAM:
-    if (value != nullptr) {
-      if (!Valid_format(job->format)) {
-        return QDMI_ERROR_BADSTATE;
-      }
-      const auto *bytes = static_cast<const char *>(value);
-      if (job->format.encoding == QDMI_PROGRAM_ENCODING_TEXT &&
-          (bytes[size - 1U] != '\0' ||
-           std::memchr(bytes, '\0', size - 1U) != nullptr)) {
-        return QDMI_ERROR_INVALIDARGUMENT;
-      }
-      auto *copy = new char[size];
-      std::memcpy(copy, value, size);
-      delete[] static_cast<char *>(job->program);
-      job->program = copy;
-    }
-    return QDMI_SUCCESS;
   case QDMI_DEVICE_JOB_PARAMETER_SHOTSNUM:
     if (value != nullptr) {
+      if (size != sizeof(size_t)) {
+        return QDMI_ERROR_INVALIDARGUMENT;
+      }
       job->num_shots = *static_cast<const size_t *>(value);
+    }
+    return QDMI_SUCCESS;
+  case QDMI_DEVICE_JOB_PARAMETER_SEED:
+    if (value != nullptr) {
+      if (size != sizeof(uint32_t)) {
+        return QDMI_ERROR_INVALIDARGUMENT;
+      }
+      job->seed = *static_cast<const uint32_t *>(value);
     }
     return QDMI_SUCCESS;
   default:
@@ -515,23 +382,119 @@ int CXX_QDMI_device_job_set_parameter(CXX_QDMI_Device_Job job,
   }
 } /// [DOXYGEN FUNCTION END]
 
+int CXX_QDMI_device_job_set_programs(CXX_QDMI_Device_Job job,
+                                     const QDMI_Program_Format format,
+                                     const size_t count, const size_t *sizes,
+                                     const void *const *programs) {
+  if (job == nullptr || count == 0 || !Valid_format(format)) {
+    return QDMI_ERROR_INVALIDARGUMENT;
+  }
+  if (job->status != QDMI_JOB_STATUS_CREATED) {
+    return QDMI_ERROR_BADSTATE;
+  }
+  if (!Supported_format(format)) {
+    return QDMI_ERROR_NOTSUPPORTED;
+  }
+  if (programs == nullptr) {
+    return QDMI_SUCCESS;
+  }
+  if (sizes == nullptr) {
+    return QDMI_ERROR_INVALIDARGUMENT;
+  }
+
+  std::vector<std::vector<char>> new_programs;
+  try {
+    new_programs.reserve(count);
+    for (size_t i = 0; i < count; ++i) {
+      if (!Valid_program(format, sizes[i], programs[i])) {
+        return QDMI_ERROR_INVALIDARGUMENT;
+      }
+      const auto *bytes = static_cast<const char *>(programs[i]);
+      new_programs.emplace_back(bytes, bytes + sizes[i]);
+    }
+  } catch (const std::bad_alloc &) {
+    return QDMI_ERROR_OUTOFMEM;
+  } catch (const std::length_error &) {
+    return QDMI_ERROR_INVALIDARGUMENT;
+  }
+
+  job->format = format;
+  job->programs = std::move(new_programs);
+  return QDMI_SUCCESS;
+} /// [DOXYGEN FUNCTION END]
+
+int CXX_QDMI_device_job_get_program(CXX_QDMI_Device_Job job,
+                                    const size_t program_index,
+                                    const size_t size, void *data,
+                                    size_t *size_ret) {
+  if (job == nullptr) {
+    return QDMI_ERROR_INVALIDARGUMENT;
+  }
+  if (job->programs.empty()) {
+    return QDMI_ERROR_BADSTATE;
+  }
+  if (program_index >= job->programs.size()) {
+    return QDMI_ERROR_OUTOFRANGE;
+  }
+  const auto &program = job->programs[program_index];
+  if (data != nullptr) {
+    if (size < program.size()) {
+      return QDMI_ERROR_INVALIDARGUMENT;
+    }
+    std::memcpy(data, program.data(), program.size());
+  }
+  if (size_ret != nullptr) {
+    *size_ret = program.size();
+  }
+  return QDMI_SUCCESS;
+}
+
+int CXX_QDMI_device_job_get_program_status(CXX_QDMI_Device_Job job,
+                                           const size_t program_index,
+                                           QDMI_Job_Status * /*status*/) {
+  if (job == nullptr) {
+    return QDMI_ERROR_INVALIDARGUMENT;
+  }
+  if (job->programs.empty()) {
+    return QDMI_ERROR_BADSTATE;
+  }
+  if (program_index >= job->programs.size()) {
+    return QDMI_ERROR_OUTOFRANGE;
+  }
+  return QDMI_ERROR_NOTSUPPORTED;
+}
+
 int CXX_QDMI_device_job_query_property(CXX_QDMI_Device_Job job,
                                        const QDMI_Device_Job_Property prop,
                                        const size_t size, void *value,
                                        size_t *size_ret) {
   if (job == nullptr || (value != nullptr && size == 0) ||
-      (prop >= QDMI_DEVICE_JOB_PROPERTY_MAX &&
-       prop < QDMI_DEVICE_JOB_PROPERTY_CUSTOM1)) {
+      QDMI_IS_INVALID_ENUM_VALUE(prop, QDMI_DEVICE_JOB_PROPERTY)) {
     return QDMI_ERROR_INVALIDARGUMENT;
   }
   const auto str = std::to_string(job->id);
   ADD_STRING_PROPERTY(QDMI_DEVICE_JOB_PROPERTY_ID, str.c_str(), prop, size,
                       value, size_ret)
+  if (prop == QDMI_DEVICE_JOB_PROPERTY_PROGRAMFORMAT &&
+      job->format == QDMI_PROGRAM_FORMAT_MAX) {
+    return QDMI_ERROR_BADSTATE;
+  }
   ADD_SINGLE_VALUE_PROPERTY(QDMI_DEVICE_JOB_PROPERTY_PROGRAMFORMAT,
                             QDMI_Program_Format, job->format, prop, size, value,
                             size_ret)
   ADD_SINGLE_VALUE_PROPERTY(QDMI_DEVICE_JOB_PROPERTY_SHOTSNUM, size_t,
                             job->num_shots, prop, size, value, size_ret)
+  if (job->seed) {
+    ADD_SINGLE_VALUE_PROPERTY(QDMI_DEVICE_JOB_PROPERTY_SEED, uint32_t,
+                              *job->seed, prop, size, value, size_ret)
+  } else if (prop == QDMI_DEVICE_JOB_PROPERTY_SEED) {
+    return QDMI_ERROR_BADSTATE;
+  }
+  if (prop == QDMI_DEVICE_JOB_PROPERTY_PROGRAMSNUM && job->programs.empty()) {
+    return QDMI_ERROR_BADSTATE;
+  }
+  ADD_SINGLE_VALUE_PROPERTY(QDMI_DEVICE_JOB_PROPERTY_PROGRAMSNUM, size_t,
+                            job->programs.size(), prop, size, value, size_ret)
   return QDMI_ERROR_NOTSUPPORTED;
 } /// [DOXYGEN FUNCTION END]
 
@@ -539,34 +502,66 @@ int CXX_QDMI_device_job_submit(CXX_QDMI_Device_Job job) {
   if (job == nullptr || job->status != QDMI_JOB_STATUS_CREATED) {
     return QDMI_ERROR_INVALIDARGUMENT;
   }
+  if (job->programs.empty()) {
+    return QDMI_ERROR_BADSTATE;
+  }
 
-  CXX_QDMI_set_device_status(QDMI_DEVICE_STATUS_BUSY);
-  job->status = QDMI_JOB_STATUS_SUBMITTED;
-  // here, the actual submission of the problem to the device would happen
-  // ...
-  // set job status to running for demonstration purposes
-  job->status = QDMI_JOB_STATUS_RUNNING;
-  // generate random result data
   size_t num_qubits = 0;
   CXX_QDMI_device_session_query_device_property(
       job->session, QDMI_DEVICE_PROPERTY_QUBITSNUM, sizeof(size_t), &num_qubits,
       nullptr);
-  job->results.clear();
-  job->results.assign(job->num_shots, std::string{FLAT_SHOT_OUTPUT});
-  // Generate random complex numbers and calculate the norm
-  job->state_vec.clear();
-  job->state_vec.reserve(1U << num_qubits);
-  double norm = 0.0;
-  for (size_t i = 0; i < 1U << num_qubits; ++i) {
-    const auto &c = job->state_vec.emplace_back(CXX_QDMI_generate_real(),
-                                                CXX_QDMI_generate_real());
-    norm += std::norm(c);
+  constexpr std::array<std::string_view, 4> shot_outputs{"01", "10", "11",
+                                                         "00"};
+  try {
+    std::vector<CXX_QDMI_Device_Job_impl_d::Result_data> results(
+        job->programs.size());
+    uint32_t program_seed = job->seed ? *job->seed : std::random_device{}();
+    std::uniform_real_distribution<> real(-1.0, 1.0);
+    for (size_t program_index = 0; program_index < results.size();
+         ++program_index) {
+      auto &result = results[program_index];
+      const auto &program = job->programs[program_index];
+      const bool has_text_marker =
+          job->format != QDMI_PROGRAM_FORMAT_QIRBASEMODULE &&
+          program.size() > 1;
+      const auto marker =
+          has_text_marker ? program[program.size() - 2] : program.back();
+      const auto output_index =
+          static_cast<unsigned char>(marker) % shot_outputs.size();
+      auto shot = std::string{shot_outputs[output_index]};
+      shot.insert(0, num_qubits - shot.size(), '0');
+      std::mt19937 rng(program_seed++);
+      result.shots.assign(job->num_shots, shot);
+      // Keep the program marker in the last two bits and sample the first bit.
+      for (auto &sample : result.shots) {
+        sample.front() = (rng() & 1U) != 0U ? '1' : '0';
+      }
+      // Generate random complex numbers and calculate the norm
+      result.state_vec.reserve(1U << num_qubits);
+      double norm = 0.0;
+      for (size_t i = 0; i < 1U << num_qubits; ++i) {
+        const auto &c = result.state_vec.emplace_back(real(rng), real(rng));
+        norm += std::norm(c);
+      }
+      // Normalize the vector
+      norm = std::sqrt(norm);
+      for (auto &c : result.state_vec) {
+        c /= norm;
+      }
+    }
+    job->results = std::move(results);
+  } catch (const std::bad_alloc &) {
+    return QDMI_ERROR_OUTOFMEM;
+  } catch (const std::exception &) {
+    return QDMI_ERROR_FATAL;
+  } catch (...) {
+    return QDMI_ERROR_FATAL;
   }
-  // Normalize the vector
-  norm = std::sqrt(norm);
-  for (auto &c : job->state_vec) {
-    c /= norm;
-  }
+  Device_status() = QDMI_DEVICE_STATUS_BUSY;
+  // Here, the actual submission of the problem to the device would happen
+  // ...
+  // Set job status to running for demonstration purposes
+  job->status = QDMI_JOB_STATUS_RUNNING;
   return QDMI_SUCCESS;
 } /// [DOXYGEN FUNCTION END]
 
@@ -576,7 +571,7 @@ int CXX_QDMI_device_job_cancel(CXX_QDMI_Device_Job job) {
   }
 
   job->status = QDMI_JOB_STATUS_CANCELED;
-  CXX_QDMI_set_device_status(QDMI_DEVICE_STATUS_IDLE);
+  Device_status() = QDMI_DEVICE_STATUS_IDLE;
   return QDMI_SUCCESS;
 } /// [DOXYGEN FUNCTION END]
 
@@ -585,9 +580,9 @@ int CXX_QDMI_device_job_check(CXX_QDMI_Device_Job job,
   if (job == nullptr || status == nullptr) {
     return QDMI_ERROR_INVALIDARGUMENT;
   }
-  // randomly decide whether job is done or not
-  if (job->status == QDMI_JOB_STATUS_RUNNING && CXX_QDMI_generate_bit()) {
-    CXX_QDMI_set_device_status(QDMI_DEVICE_STATUS_IDLE);
+  // Submission prepares the results synchronously.
+  if (job->status == QDMI_JOB_STATUS_RUNNING) {
+    Device_status() = QDMI_DEVICE_STATUS_IDLE;
     job->status = QDMI_JOB_STATUS_DONE;
   }
   *status = job->status;
@@ -599,25 +594,35 @@ int CXX_QDMI_device_job_wait(CXX_QDMI_Device_Job job,
   if (job == nullptr) {
     return QDMI_ERROR_INVALIDARGUMENT;
   }
+  if (job->status == QDMI_JOB_STATUS_DONE ||
+      job->status == QDMI_JOB_STATUS_CANCELED ||
+      job->status == QDMI_JOB_STATUS_FAILED) {
+    return QDMI_SUCCESS;
+  }
   job->status = QDMI_JOB_STATUS_DONE;
-  CXX_QDMI_set_device_status(QDMI_DEVICE_STATUS_IDLE);
+  Device_status() = QDMI_DEVICE_STATUS_IDLE;
   return QDMI_SUCCESS;
 } /// [DOXYGEN FUNCTION END]
 
 namespace {
-int CXX_QDMI_device_job_get_results_shots(CXX_QDMI_Device_Job job,
-                                          const size_t size, void *data,
-                                          size_t *size_ret) {
+int Get_results_shots(const CXX_QDMI_Device_Job_impl_d::Result_data &result,
+                      const size_t size, void *data, size_t *size_ret) {
+  if (result.shots.empty()) {
+    if (size_ret != nullptr) {
+      *size_ret = 0;
+    }
+    return QDMI_SUCCESS;
+  }
   const size_t req_size =
-      job->results.size() * (job->results.front().length() + 1);
+      result.shots.size() * (result.shots.front().length() + 1);
   if (data != nullptr) {
     if (size < req_size) {
       return QDMI_ERROR_INVALIDARGUMENT;
     }
     auto *data_ptr = static_cast<char *>(data);
-    for (auto it = job->results.begin(); it != job->results.end(); ++it) {
+    for (auto it = result.shots.begin(); it != result.shots.end(); ++it) {
       data_ptr = std::ranges::copy(*it, data_ptr).out;
-      if (std::next(it) != job->results.end()) {
+      if (std::next(it) != result.shots.end()) {
         *data_ptr++ = ','; // Add comma separator
       } else {
         *data_ptr++ = '\0'; // Add null terminator at the end
@@ -630,23 +635,22 @@ int CXX_QDMI_device_job_get_results_shots(CXX_QDMI_Device_Job job,
   return QDMI_SUCCESS;
 } /// [DOXYGEN FUNCTION END]
 
-int CXX_QDMI_device_job_get_results_hist(CXX_QDMI_Device_Job job,
-                                         const QDMI_Job_Result result,
-                                         const size_t size, void *data,
-                                         size_t *size_ret) {
+int Get_results_hist(const CXX_QDMI_Device_Job_impl_d::Result_data &job_result,
+                     const QDMI_Job_Result result, const size_t size,
+                     void *data, size_t *size_ret) {
   // Count unique elements
   std::map<std::string, size_t> hist;
-  for (const auto &shot : job->results) {
+  for (const auto &shot : job_result.shots) {
     hist[shot]++;
   }
   if (result == QDMI_JOB_RESULT_HIST_KEYS) {
     const size_t bitstring_size =
-        job->results.empty() ? 0 : job->results.front().length();
+        job_result.shots.empty() ? 0 : job_result.shots.front().length();
     const size_t req_size = hist.size() * (bitstring_size + 1);
     if (size_ret != nullptr) {
       *size_ret = req_size;
     }
-    if (data != nullptr) {
+    if (data != nullptr && !hist.empty()) {
       if (size < req_size) {
         return QDMI_ERROR_INVALIDARGUMENT;
       }
@@ -677,15 +681,15 @@ int CXX_QDMI_device_job_get_results_hist(CXX_QDMI_Device_Job job,
   return QDMI_SUCCESS;
 } /// [DOXYGEN FUNCTION END]
 
-int CXX_QDMI_device_job_get_results_statevector(CXX_QDMI_Device_Job job,
-                                                const size_t size, void *data,
-                                                size_t *size_ret) {
-  const size_t req_size = job->state_vec.size() * 2 * sizeof(double);
+int Get_results_statevector(
+    const CXX_QDMI_Device_Job_impl_d::Result_data &result, const size_t size,
+    void *data, size_t *size_ret) {
+  const size_t req_size = result.state_vec.size() * 2 * sizeof(double);
   if (data != nullptr) {
     if (size < req_size) {
       return QDMI_ERROR_INVALIDARGUMENT;
     }
-    std::memcpy(data, job->state_vec.data(), req_size);
+    std::memcpy(data, result.state_vec.data(), req_size);
   }
   if (size_ret != nullptr) {
     *size_ret = req_size;
@@ -693,18 +697,19 @@ int CXX_QDMI_device_job_get_results_statevector(CXX_QDMI_Device_Job job,
   return QDMI_SUCCESS;
 } /// [DOXYGEN FUNCTION END]
 
-int CXX_QDMI_device_job_get_results_sparse(CXX_QDMI_Device_Job job,
-                                           const QDMI_Job_Result result,
-                                           const size_t size, void *data,
-                                           size_t *size_ret) {
+int Get_results_sparse(
+    const CXX_QDMI_Device_Job_impl_d::Result_data &job_result,
+    const QDMI_Job_Result result, const size_t size, void *data,
+    size_t *size_ret) {
   // count non-zero elements
   size_t count = 0;
-  for (const auto &c : job->state_vec) {
+  for (const auto &c : job_result.state_vec) {
     if (c != 0.) {
       ++count;
     }
   }
-  const auto num_qubits = static_cast<size_t>(std::log2(job->state_vec.size()));
+  const auto num_qubits =
+      static_cast<size_t>(std::log2(job_result.state_vec.size()));
 
   switch (result) {
   case QDMI_JOB_RESULT_STATEVECTOR_SPARSE_KEYS:
@@ -715,8 +720,8 @@ int CXX_QDMI_device_job_get_results_sparse(CXX_QDMI_Device_Job job,
         return QDMI_ERROR_INVALIDARGUMENT;
       }
       auto *data_ptr = static_cast<char *>(data);
-      for (size_t i = 0; i < job->state_vec.size(); ++i) {
-        if (job->state_vec[i] != 0.0) {
+      for (size_t i = 0; i < job_result.state_vec.size(); ++i) {
+        if (job_result.state_vec[i] != 0.0) {
           for (size_t j = 0; j < num_qubits; ++j) {
             *data_ptr++ = ((i & (1 << (num_qubits - j - 1))) != 0U) ? '1' : '0';
           }
@@ -738,7 +743,7 @@ int CXX_QDMI_device_job_get_results_sparse(CXX_QDMI_Device_Job job,
         return QDMI_ERROR_INVALIDARGUMENT;
       }
       auto *data_ptr = static_cast<double *>(data);
-      for (auto c : job->state_vec) {
+      for (auto c : job_result.state_vec) {
         if (c != 0.) {
           *data_ptr++ = c.real();
           *data_ptr++ = c.imag();
@@ -758,7 +763,7 @@ int CXX_QDMI_device_job_get_results_sparse(CXX_QDMI_Device_Job job,
         return QDMI_ERROR_INVALIDARGUMENT;
       }
       auto *data_ptr = static_cast<double *>(data);
-      for (const auto &c : job->state_vec) {
+      for (const auto &c : job_result.state_vec) {
         *data_ptr++ = std::norm(c);
       }
     }
@@ -770,16 +775,16 @@ int CXX_QDMI_device_job_get_results_sparse(CXX_QDMI_Device_Job job,
   return QDMI_SUCCESS;
 } /// [DOXYGEN FUNCTION END]
 
-int CXX_QDMI_device_job_get_results_probabilities(CXX_QDMI_Device_Job job,
-                                                  const size_t size, void *data,
-                                                  size_t *size_ret) {
-  const size_t req_size = job->state_vec.size() * sizeof(double);
+int Get_results_probabilities(
+    const CXX_QDMI_Device_Job_impl_d::Result_data &result, const size_t size,
+    void *data, size_t *size_ret) {
+  const size_t req_size = result.state_vec.size() * sizeof(double);
   if (data != nullptr) {
     if (size < req_size) {
       return QDMI_ERROR_INVALIDARGUMENT;
     }
     auto *data_ptr = static_cast<double *>(data);
-    for (const auto &c : job->state_vec) {
+    for (const auto &c : result.state_vec) {
       *data_ptr++ = std::norm(c);
     }
   }
@@ -788,71 +793,39 @@ int CXX_QDMI_device_job_get_results_probabilities(CXX_QDMI_Device_Job job,
   }
   return QDMI_SUCCESS;
 } /// [DOXYGEN FUNCTION END]
-
-int CXX_QDMI_device_job_get_program_output(CXX_QDMI_Device_Job job,
-                                           const size_t size, void *data,
-                                           size_t *size_ret) {
-  if (!std::ranges::equal(job->format.id, QIR_BASE_TEXT_FORMAT.id)) {
-    return QDMI_ERROR_NOTSUPPORTED;
-  }
-  if (job->num_shots >
-      (std::numeric_limits<size_t>::max() - QIR_PROGRAM_OUTPUT_HEADER.size()) /
-          QIR_PROGRAM_OUTPUT_SHOT.size()) {
-    return QDMI_ERROR_FATAL;
-  }
-  const size_t required = QIR_PROGRAM_OUTPUT_HEADER.size() +
-                          (job->num_shots * QIR_PROGRAM_OUTPUT_SHOT.size());
-  if (size_ret != nullptr) {
-    *size_ret = required;
-  }
-  if (data != nullptr) {
-    if (size < required) {
-      return QDMI_ERROR_INVALIDARGUMENT;
-    }
-    auto *output = static_cast<char *>(data);
-    std::memcpy(output, QIR_PROGRAM_OUTPUT_HEADER.data(),
-                QIR_PROGRAM_OUTPUT_HEADER.size());
-    output += QIR_PROGRAM_OUTPUT_HEADER.size();
-    for (size_t shot = 0; shot < job->num_shots; ++shot) {
-      std::memcpy(output, QIR_PROGRAM_OUTPUT_SHOT.data(),
-                  QIR_PROGRAM_OUTPUT_SHOT.size());
-      output += QIR_PROGRAM_OUTPUT_SHOT.size();
-    }
-  }
-  return QDMI_SUCCESS;
-} /// [DOXYGEN FUNCTION END]
 } // namespace
 
 int CXX_QDMI_device_job_get_results(CXX_QDMI_Device_Job job,
+                                    const size_t program_index,
                                     const QDMI_Job_Result result,
                                     const size_t size, void *data,
                                     size_t *size_ret) {
-  if (job == nullptr || job->status != QDMI_JOB_STATUS_DONE ||
-      (data != nullptr && size == 0) ||
-      (result >= QDMI_JOB_RESULT_MAX && result < QDMI_JOB_RESULT_CUSTOM1)) {
+  if (job == nullptr || (data != nullptr && size == 0) ||
+      QDMI_IS_INVALID_ENUM_VALUE(result, QDMI_JOB_RESULT)) {
     return QDMI_ERROR_INVALIDARGUMENT;
   }
+  if (program_index >= job->programs.size()) {
+    return QDMI_ERROR_OUTOFRANGE;
+  }
+  if (job->status != QDMI_JOB_STATUS_DONE) {
+    return QDMI_ERROR_BADSTATE;
+  }
+  const auto &program_result = job->results[program_index];
   switch (result) {
   case QDMI_JOB_RESULT_SHOTS:
-    return CXX_QDMI_device_job_get_results_shots(job, size, data, size_ret);
+    return Get_results_shots(program_result, size, data, size_ret);
   case QDMI_JOB_RESULT_HIST_KEYS:
   case QDMI_JOB_RESULT_HIST_VALUES:
-    return CXX_QDMI_device_job_get_results_hist(job, result, size, data,
-                                                size_ret);
+    return Get_results_hist(program_result, result, size, data, size_ret);
   case QDMI_JOB_RESULT_STATEVECTOR_DENSE:
-    return CXX_QDMI_device_job_get_results_statevector(job, size, data,
-                                                       size_ret);
+    return Get_results_statevector(program_result, size, data, size_ret);
   case QDMI_JOB_RESULT_STATEVECTOR_SPARSE_KEYS:
   case QDMI_JOB_RESULT_STATEVECTOR_SPARSE_VALUES:
   case QDMI_JOB_RESULT_PROBABILITIES_SPARSE_KEYS:
   case QDMI_JOB_RESULT_PROBABILITIES_SPARSE_VALUES:
-    return CXX_QDMI_device_job_get_results_sparse(job, result, size, data,
-                                                  size_ret);
+    return Get_results_sparse(program_result, result, size, data, size_ret);
   case QDMI_JOB_RESULT_PROBABILITIES_DENSE:
-    return CXX_QDMI_device_job_get_results_probabilities(job, size, data,
-                                                         size_ret);
-  case QDMI_JOB_RESULT_PROGRAMOUTPUT:
-    return CXX_QDMI_device_job_get_program_output(job, size, data, size_ret);
+    return Get_results_probabilities(program_result, size, data, size_ret);
   default:
     return QDMI_ERROR_NOTSUPPORTED;
   }
@@ -862,13 +835,15 @@ int CXX_QDMI_device_session_query_device_property(
     CXX_QDMI_Device_Session session, const QDMI_Device_Property prop,
     const size_t size, void *value, size_t *size_ret) {
   if (session == nullptr || (value != nullptr && size == 0) ||
-      (prop >= QDMI_DEVICE_PROPERTY_MAX &&
-       prop < QDMI_DEVICE_PROPERTY_CUSTOM1)) {
+      QDMI_IS_INVALID_ENUM_VALUE(prop, QDMI_DEVICE_PROPERTY)) {
     return QDMI_ERROR_INVALIDARGUMENT;
   }
   if (session->status != CXX_QDMI_DEVICE_SESSION_STATUS::INITIALIZED) {
     return QDMI_ERROR_BADSTATE;
   }
+  // NOLINTNEXTLINE(misc-include-cleaner)
+  ADD_STRING_PROPERTY(QDMI_DEVICE_PROPERTY_ID, CXX_QDMI_DEVICE_ID, prop, size,
+                      value, size_ret)
   ADD_STRING_PROPERTY(QDMI_DEVICE_PROPERTY_NAME, "C++ Device with 5 qubits",
                       prop, size, value, size_ret)
   // NOLINTNEXTLINE(misc-include-cleaner)
@@ -878,24 +853,17 @@ int CXX_QDMI_device_session_query_device_property(
   ADD_STRING_PROPERTY(QDMI_DEVICE_PROPERTY_LIBRARYVERSION, QDMI_VERSION, prop,
                       size, value, size_ret)
   ADD_SINGLE_VALUE_PROPERTY(QDMI_DEVICE_PROPERTY_STATUS, QDMI_Device_Status,
-                            CXX_QDMI_get_device_status(), prop, size, value,
-                            size_ret)
+                            Device_status().load(), prop, size, value, size_ret)
   ADD_SINGLE_VALUE_PROPERTY(QDMI_DEVICE_PROPERTY_QUBITSNUM, size_t, 5, prop,
                             size, value, size_ret)
   ADD_LIST_PROPERTY(QDMI_DEVICE_PROPERTY_SITES, CXX_QDMI_Site, CXX_DEVICE_SITES,
                     prop, size, value, size_ret)
   ADD_LIST_PROPERTY(QDMI_DEVICE_PROPERTY_OPERATIONS, CXX_QDMI_Operation,
                     CXX_DEVICE_OPERATIONS, prop, size, value, size_ret)
+  ADD_SINGLE_VALUE_PROPERTY(QDMI_DEVICE_PROPERTY_ISFULLYCONNECTED, bool, false,
+                            prop, size, value, size_ret)
   ADD_LIST_PROPERTY(QDMI_DEVICE_PROPERTY_COUPLINGMAP, CXX_QDMI_Site,
                     DEVICE_COUPLING_MAP, prop, size, value, size_ret)
-
-  // The example device never requires calibration.
-  ADD_SINGLE_VALUE_PROPERTY(QDMI_DEVICE_PROPERTY_NEEDSCALIBRATION, size_t, 0,
-                            prop, size, value, size_ret)
-
-  ADD_SINGLE_VALUE_PROPERTY(
-      QDMI_DEVICE_PROPERTY_PULSESUPPORT, QDMI_Device_Pulse_Support_Level,
-      QDMI_DEVICE_PULSE_SUPPORT_LEVEL_NONE, prop, size, value, size_ret)
 
   ADD_STRING_PROPERTY(QDMI_DEVICE_PROPERTY_LENGTHUNIT, "um", prop, size, value,
                       size_ret)
@@ -910,43 +878,8 @@ int CXX_QDMI_device_session_query_device_property(
   ADD_LIST_PROPERTY(QDMI_DEVICE_PROPERTY_SUPPORTEDPROGRAMFORMATS,
                     QDMI_Program_Format, SUPPORTED_PROGRAM_FORMATS, prop, size,
                     value, size_ret)
+
   return QDMI_ERROR_NOTSUPPORTED;
-} /// [DOXYGEN FUNCTION END]
-
-int CXX_QDMI_device_session_query_program_features(
-    CXX_QDMI_Device_Session session, const QDMI_Program_Format *format,
-    const size_t size, QDMI_Program_Feature *value, size_t *size_ret) {
-  if (session == nullptr || format == nullptr || !Valid_format(*format)) {
-    return QDMI_ERROR_INVALIDARGUMENT;
-  }
-  if (session->status != CXX_QDMI_DEVICE_SESSION_STATUS::INITIALIZED) {
-    return QDMI_ERROR_BADSTATE;
-  }
-  if (!Supported_format(*format)) {
-    return QDMI_ERROR_NOTSUPPORTED;
-  }
-
-  const auto copy = [&](const auto &features) {
-    const size_t required = sizeof(features);
-    if (size_ret != nullptr) {
-      *size_ret = required;
-    }
-    if (value == nullptr) {
-      return QDMI_SUCCESS;
-    }
-    if (size < required) {
-      return QDMI_ERROR_INVALIDARGUMENT;
-    }
-    std::ranges::copy(features, value);
-    return QDMI_SUCCESS;
-  };
-  if (QDMI_program_format_equal(format, &QASM2_FORMAT) != 0) {
-    return copy(QASM2_FEATURES);
-  }
-  if (size_ret != nullptr) {
-    *size_ret = 0U;
-  }
-  return QDMI_SUCCESS;
 } /// [DOXYGEN FUNCTION END]
 
 int CXX_QDMI_device_session_query_site_property(CXX_QDMI_Device_Session session,
@@ -956,7 +889,7 @@ int CXX_QDMI_device_session_query_site_property(CXX_QDMI_Device_Session session,
                                                 size_t *size_ret) {
   if (session == nullptr || site == nullptr ||
       (value != nullptr && size == 0) ||
-      (prop >= QDMI_SITE_PROPERTY_MAX && prop < QDMI_SITE_PROPERTY_CUSTOM1)) {
+      QDMI_IS_INVALID_ENUM_VALUE(prop, QDMI_SITE_PROPERTY)) {
     return QDMI_ERROR_INVALIDARGUMENT;
   }
   ADD_SINGLE_VALUE_PROPERTY(QDMI_SITE_PROPERTY_INDEX, uint64_t, site->id, prop,
@@ -979,8 +912,7 @@ int CXX_QDMI_device_session_query_operation_property(
       (sites != nullptr && num_sites == 0) ||
       (params != nullptr && num_params == 0) ||
       (value != nullptr && size == 0) ||
-      (prop >= QDMI_OPERATION_PROPERTY_MAX &&
-       prop < QDMI_OPERATION_PROPERTY_CUSTOM1)) {
+      QDMI_IS_INVALID_ENUM_VALUE(prop, QDMI_OPERATION_PROPERTY)) {
     return QDMI_ERROR_INVALIDARGUMENT;
   }
   // General properties
@@ -989,6 +921,8 @@ int CXX_QDMI_device_session_query_operation_property(
                       size, value, size_ret)
   ADD_SINGLE_VALUE_PROPERTY(QDMI_OPERATION_PROPERTY_ISZONED, bool, false, prop,
                             size, value, size_ret)
+  ADD_SINGLE_VALUE_PROPERTY(QDMI_OPERATION_PROPERTY_SUPPORTSARBITRARYCONTROLS,
+                            bool, false, prop, size, value, size_ret)
   if (operation == CXX_DEVICE_OPERATIONS[3]) {
     if (sites != nullptr && num_sites != 2) {
       return QDMI_ERROR_INVALIDARGUMENT;
@@ -998,6 +932,8 @@ int CXX_QDMI_device_session_query_operation_property(
     ADD_SINGLE_VALUE_PROPERTY(QDMI_OPERATION_PROPERTY_DURATION, uint64_t,
                               OPERATION_PROPERTIES.at(operation).second, prop,
                               size, value, size_ret)
+    ADD_SINGLE_VALUE_PROPERTY(QDMI_OPERATION_PROPERTY_ISAPPLICABLEEVERYWHERE,
+                              bool, false, prop, size, value, size_ret)
     ADD_LIST_PROPERTY(QDMI_OPERATION_PROPERTY_SITES, CXX_QDMI_Site,
                       DEVICE_COUPLING_MAP, prop, size, value, size_ret)
     if (sites == nullptr) {
@@ -1027,6 +963,11 @@ int CXX_QDMI_device_session_query_operation_property(
         (params != nullptr && num_params != 1)) {
       return QDMI_ERROR_INVALIDARGUMENT;
     }
+    if (operation == &RX) {
+      constexpr std::array domain{-1.0, -1.0, 0.0, 1.0};
+      ADD_LIST_PROPERTY(QDMI_OPERATION_PROPERTY_PARAMETERDOMAIN, double, domain,
+                        prop, size, value, size_ret)
+    }
     ADD_SINGLE_VALUE_PROPERTY(QDMI_OPERATION_PROPERTY_DURATION, double, 0.01,
                               prop, size, value, size_ret)
     ADD_SINGLE_VALUE_PROPERTY(QDMI_OPERATION_PROPERTY_QUBITSNUM, size_t, 1,
@@ -1035,6 +976,8 @@ int CXX_QDMI_device_session_query_operation_property(
                               prop, size, value, size_ret)
     ADD_SINGLE_VALUE_PROPERTY(QDMI_OPERATION_PROPERTY_FIDELITY, double, 0.999,
                               prop, size, value, size_ret)
+    ADD_SINGLE_VALUE_PROPERTY(QDMI_OPERATION_PROPERTY_ISAPPLICABLEEVERYWHERE,
+                              bool, true, prop, size, value, size_ret)
     ADD_LIST_PROPERTY(QDMI_OPERATION_PROPERTY_SITES, CXX_QDMI_Site,
                       CXX_DEVICE_SITES, prop, size, value, size_ret)
   }

@@ -16,21 +16,20 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 # set required cmake version
-cmake_minimum_required(VERSION 3.24...4.4)
+cmake_minimum_required(VERSION 3.28...4.5)
 project(
   qdmi
   LANGUAGES C CXX
-  VERSION 1.3.4
+  VERSION 1.4.1
   DESCRIPTION "QDMI –– Quantum Device Management Interface")
 
 set(PROJECT_VERSION_PRERELEASE "-dev")
 set(PROJECT_VERSION_FULL "${PROJECT_VERSION}${PROJECT_VERSION_PRERELEASE}")
 
-# enable organization of targets into folders
-set_property(GLOBAL PROPERTY USE_FOLDERS ON)
-
 # Set a default build type if none was specified
-if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+if(PROJECT_IS_TOP_LEVEL
+   AND NOT CMAKE_BUILD_TYPE
+   AND NOT CMAKE_CONFIGURATION_TYPES)
   message(STATUS "Setting build type to 'Release' as none was specified.")
   set(CMAKE_BUILD_TYPE
       Release
@@ -38,13 +37,6 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   # Set the possible values of build type for cmake-gui, ccmake
   set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS "Debug" "Release"
                                                "MinSizeRel" "RelWithDebInfo")
-endif()
-
-# check if this is the master project or used via add_subdirectory
-if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
-  set(QDMI_MASTER_PROJECT ON)
-else()
-  set(QDMI_MASTER_PROJECT OFF)
 endif()
 
 option(
@@ -55,20 +47,19 @@ option(
 include(CMakeDependentOption)
 cmake_dependent_option(
   INSTALL_QDMI "Generate installation instructions for QDMI"
-  ${QDMI_MASTER_PROJECT} "NOT USE_INSTALLED_QDMI" OFF)
+  ${PROJECT_IS_TOP_LEVEL} "NOT USE_INSTALLED_QDMI" OFF)
 option(BUILD_QDMI_TESTS "Also build tests for the QDMI project"
-       ${QDMI_MASTER_PROJECT})
+       ${PROJECT_IS_TOP_LEVEL})
 option(BUILD_QDMI_EXAMPLES "Also build examples for the QDMI project"
-       ${QDMI_MASTER_PROJECT})
+       ${PROJECT_IS_TOP_LEVEL})
 option(BUILD_QDMI_DOCS "Also build documentation for the QDMI project" OFF)
 option(BUILD_QDMI_TEMPLATES "Also build templates for the QDMI project"
-       ${QDMI_MASTER_PROJECT})
+       ${PROJECT_IS_TOP_LEVEL})
 
-# Generate compile_commands.json to make it easier to work with clang-based
-# tools
-set(CMAKE_EXPORT_COMPILE_COMMANDS
-    ON
-    CACHE BOOL "Export compile commands" FORCE)
+if(PROJECT_IS_TOP_LEVEL AND "${CMAKE_EXPORT_COMPILE_COMMANDS}" STREQUAL "")
+  set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+endif()
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 
 # Require C standard
 set(CMAKE_C_STANDARD 11)
@@ -122,11 +113,6 @@ if(NOT USE_INSTALLED_QDMI)
     # set required C standard
     target_compile_features(qdmi INTERFACE c_std_11)
 
-    # always include debug symbols (avoids common problems with LTO)
-    if(NOT MSVC)
-      target_compile_options(qdmi INTERFACE -g)
-    endif()
-
     # enable coverage collection options
     option(ENABLE_COVERAGE "Enable coverage reporting" FALSE)
     if(ENABLE_COVERAGE)
@@ -143,7 +129,8 @@ if(NOT USE_INSTALLED_QDMI)
     set_target_properties(
       qdmi
       PROPERTIES VERSION ${PROJECT_VERSION}
-                 SOVERSION ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR})
+                 SOVERSION ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
+                 EXPORT_PROPERTIES VERSION)
 
     # add alias
     add_library(qdmi::qdmi ALIAS qdmi)
@@ -188,11 +175,12 @@ if(INSTALL_QDMI)
     "${PROJECT_SOURCE_DIR}/cmake/${PROJECT_NAME}-config.cmake.in"
     "${PROJECT_BINARY_DIR}/${PROJECT_NAME}-config.cmake"
     INSTALL_DESTINATION ${QDMI_CONFIG_INSTALL_DIR}
+    PATH_VARS CMAKE_INSTALL_INCLUDEDIR
     NO_SET_AND_CHECK_MACRO NO_CHECK_REQUIRED_COMPONENTS_MACRO)
   write_basic_package_version_file(
     "${PROJECT_NAME}-config-version.cmake"
     VERSION ${PROJECT_VERSION}
-    COMPATIBILITY SameMinorVersion)
+    COMPATIBILITY SameMinorVersion ARCH_INDEPENDENT)
 
   install(
     FILES "${PROJECT_BINARY_DIR}/${PROJECT_NAME}-config.cmake"
@@ -229,10 +217,14 @@ if(INSTALL_QDMI)
     COMPONENT ${PROJECT_NAME}_Development)
 
   install(
-    FILES ${PROJECT_SOURCE_DIR}/cmake/Cache.cmake
-          ${PROJECT_SOURCE_DIR}/cmake/prefix_defs.txt
+    FILES ${PROJECT_SOURCE_DIR}/cmake/prefix_defs.txt
           ${PROJECT_SOURCE_DIR}/cmake/PrefixHandling.cmake
+          ${PROJECT_SOURCE_DIR}/cmake/ExportHandling.cmake
           ${PROJECT_SOURCE_DIR}/cmake/test_defs.cpp.in
+    DESTINATION ${QDMI_CONFIG_INSTALL_DIR}
+    COMPONENT ${PROJECT_NAME}_Development)
+  install(
+    DIRECTORY "${PROJECT_SOURCE_DIR}/cmake/conformance"
     DESTINATION ${QDMI_CONFIG_INSTALL_DIR}
     COMPONENT ${PROJECT_NAME}_Development)
 endif()

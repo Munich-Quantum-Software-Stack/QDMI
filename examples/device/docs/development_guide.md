@@ -51,7 +51,7 @@ Ready to contribute to the project? This guide will get you started.
 ## Working on the C++ library
 
 Building the project requires a C++ compiler supporting _C++20_ and CMake with a
-minimum version of _3.24_.
+minimum version of _3.28_.
 
 ### Configure and Build
 

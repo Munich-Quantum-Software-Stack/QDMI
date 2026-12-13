@@ -15,6 +15,8 @@
 #
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
+include("${CMAKE_CURRENT_LIST_DIR}/ExportHandling.cmake")
+
 # A function for generating prefixed QDMI headers for a user-defined prefix.
 #
 # Arguments: PREFIX - The prefix for the device (required)
@@ -35,14 +37,8 @@ function(generate_prefixed_qdmi_headers prefix)
        ${QDMI_INCLUDE_DIR}/qdmi/device.h ${QDMI_INCLUDE_DIR}/qdmi/export.h
        ${QDMI_INCLUDE_DIR}/qdmi/types.h)
 
-  # Determine the correct CMake directory for prefix_defs.txt
-  set(QDMI_PREFIX_DIR "${QDMI_CMAKE_DIR}")
-  if(NOT QDMI_PREFIX_DIR)
-    set(QDMI_PREFIX_DIR "${qdmi_CMAKE_DIR}")
-  endif()
-
   # Read the prefix definitions.
-  file(READ ${QDMI_PREFIX_DIR}/prefix_defs.txt replacements)
+  file(READ ${CMAKE_CURRENT_FUNCTION_LIST_DIR}/prefix_defs.txt replacements)
   string(REPLACE "\n" ";" replacements "${replacements}")
   foreach(header ${QDMI_DEVICE_HEADERS})
     # Get the relative path of the header.
@@ -67,15 +63,15 @@ function(generate_prefixed_qdmi_headers prefix)
                 "\\1${prefix}_${replacement}\\2" header_content
                 "${header_content}")
     endforeach()
-    # Write the prefixed header.
-    file(WRITE
-         ${CMAKE_CURRENT_BINARY_DIR}/include/${QDMI_prefix}_qdmi/${rel_header}
-         "${header_content}")
+    # Preserve literal header content and leave unchanged files untouched.
+    file(CONFIGURE OUTPUT
+         "${CMAKE_CURRENT_BINARY_DIR}/include/${QDMI_prefix}_qdmi/${rel_header}"
+         CONTENT "@header_content@" @ONLY)
   endforeach()
 endfunction()
 
-# Publish the metadata that build-system consumers need to identify a QDMI
-# device target.
+# Publish a device implementation's default stable ID and symbol prefix for
+# discovery without loading its library. Drivers may override the default ID.
 function(configure_qdmi_device_target)
   cmake_parse_arguments(ARG "" "TARGET;ID;PREFIX" "" ${ARGN})
   foreach(required_argument IN ITEMS TARGET ID PREFIX)
@@ -125,14 +121,8 @@ function(generate_device_defs_executable prefix)
     set(DEVICE_TARGET qdmi::${QDMI_prefix}_device)
   endif()
 
-  # Determine the correct CMake directory for prefix_defs.txt
-  set(QDMI_PREFIX_DIR "${QDMI_CMAKE_DIR}")
-  if(NOT QDMI_PREFIX_DIR)
-    set(QDMI_PREFIX_DIR "${qdmi_CMAKE_DIR}")
-  endif()
-
   # Create the test definitions file.
-  configure_file(${QDMI_PREFIX_DIR}/test_defs.cpp.in
+  configure_file(${CMAKE_CURRENT_FUNCTION_LIST_DIR}/test_defs.cpp.in
                  ${CMAKE_CURRENT_BINARY_DIR}/${QDMI_prefix}_test_defs.cpp @ONLY)
   # Create the test executable.
   add_executable(qdmi_test_${QDMI_prefix}_device_defs
@@ -141,4 +131,22 @@ function(generate_device_defs_executable prefix)
                         PRIVATE ${DEVICE_TARGET} qdmi::qdmi_project_warnings)
   target_compile_features(qdmi_test_${QDMI_prefix}_device_defs
                           PRIVATE cxx_std_20)
+endfunction()
+
+# Add the checks to a provider's existing GoogleTest target and fixture.
+function(qdmi_add_device_conformance_tests target prefix)
+  string(TOLOWER "${prefix}" lower)
+  set(dir "${CMAKE_CURRENT_BINARY_DIR}/conformance/${lower}_qdmi")
+  configure_file(
+    "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/conformance/conformance.hpp.in"
+    "${dir}/conformance.hpp" @ONLY)
+  configure_file(
+    "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/conformance/device_conformance.cpp.in"
+    "${dir}/conformance.cpp" @ONLY)
+  target_sources(${target} PRIVATE "${dir}/conformance.cpp")
+  target_include_directories(
+    ${target} SYSTEM PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/conformance"
+                             "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/conformance")
+  target_compile_features(${target} PRIVATE cxx_std_20)
+  target_link_libraries(${target} PRIVATE GTest::gtest qdmi::qdmi)
 endfunction()

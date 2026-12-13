@@ -19,9 +19,10 @@
 
 from __future__ import annotations
 
+from importlib.metadata import version
 from typing import TYPE_CHECKING
 
-from cxx.qdmi import CXX_QDMI_CMAKE_DIR, CXX_QDMI_INCLUDE_DIR, CXX_QDMI_LIBRARY_PATH, __version__
+from cxx.qdmi import CXX_QDMI_CMAKE_DIR, CXX_QDMI_INCLUDE_DIR, CXX_QDMI_LIBRARY_PATH
 
 if TYPE_CHECKING:
     from pytest_console_scripts import ScriptRunner
@@ -39,7 +40,7 @@ def test_cli_version(script_runner: ScriptRunner) -> None:
     """Test CLI with --version."""
     result = script_runner.run(["cxx-qdmi", "--version"])
     assert result.success
-    assert __version__ in result.stdout
+    assert result.stdout.strip() == version("cxx-qdmi")
 
 
 def test_cli_include_dir(script_runner: ScriptRunner) -> None:

@@ -17,12 +17,10 @@
  * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
  */
 
-#include "qdmi/constants.h"
-
-/// C uses void for a no-argument prototype. The C++ test calls this function.
-// NOLINTNEXTLINE(misc-use-internal-linkage, modernize-redundant-void-arg)
-QDMI_Program_Feature QDMI_test_unconstrained_program_feature(void) {
-  const QDMI_Program_Feature feature = QDMI_PROGRAM_FEATURE_UNCONSTRAINED(
-      QDMI_PROGRAM_FEATURE_INTEGER_COMPUTATION, 64U);
-  return feature;
+// These definitions must have external linkage to model a bundled dependency.
+// NOLINTBEGIN(misc-use-internal-linkage)
+extern "C" {
+int Qdmi_bundled_dependency() { return 0; }
+int CXX_QDMI_device_internal() { return 0; }
 }
+// NOLINTEND(misc-use-internal-linkage)

@@ -12,37 +12,124 @@ clients compiled against a different minor or major version.
 
 ## [Unreleased]
 
-_If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md#unreleased)._
-
 ### Added
 
-- ✨ Add descriptor-scoped execution-feature queries, exact descriptor equality,
-  and a format-defined program-output result ([#508]) ([\@simon1hofmann],
-  [\@burgholzer]).
+- ✨ Add the `QDMI_PROGRAM_FORMAT_QUIL` program format for Quil programs
+  ([#626]) ([\@stonea])
+- ✨ Add an optional provider backend selector for device sessions ([#624])
+  ([\@marcelwa])
+- ✨ Report support for arbitrary positive controls on individual gates ([#625])
+  ([\@burgholzer])
+- ✨ Add an optional project ID for device sessions ([#623]) ([\@burgholzer])
+- ✨ Add an optional device session timeout for individual transport requests
+  ([#622]) ([\@burgholzer])
+- ✨ Report full connectivity and operation applicability through standard QDMI
+  properties ([#621]) ([\@burgholzer])
+- ✨ Let devices report the parameter values they support for each operation
+  ([#619]) ([\@burgholzer])
+- 🧪 Provide reusable offline device conformance checks for session, property
+  query, and job interfaces, including ownership and indexed retrieval of a
+  fixture-supplied program. Use the checks in the C++ example and device
+  template ([#591]) ([\@marcelwa], [\@denialhaag], [\@burgholzer]).
+- ✨ Add optional per-job simulator seeds with readback and reproducible program
+  batches ([#618]) ([\@burgholzer])
 
 ### Changed
 
+- ⬆️ Update [munich-quantum-toolkit/workflows] to `v3.0.0` ([#620])
+  ([\@denialhaag])
+- 🔧 Require CMake 3.28 for QDMI and device projects generated from its
+  template. Support CMake policies through 4.5 ([#591]) ([\@marcelwa],
+  [\@denialhaag], [\@burgholzer]).
+- 📝 Define canonical ASCII symbols for length and duration units, and clarify
+  how their prefixes combine with scale factors ([#593]) ([\@marcelwa])
+
+### Fixed
+
+- 🐛 Return `QDMI_ERROR_BADSTATE` when initializing an already initialized C++
+  example device session ([#591]) ([\@marcelwa], [\@denialhaag],
+  [\@burgholzer]).
+- 🐛 Export the `VERSION` property of the installed `qdmi::qdmi` CMake target
+  ([#616]) ([\@burgholzer])
+
+## [1.4.0] - 2026-10-11
+
+_If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md#140)._
+
+### Added
+
+- ✨ Provide a shared enum-range check for QDMI device and driver
+  implementations ([#511]) ([\@burgholzer], [\@ystade])
+- ✨ Define the existing Client Interface as a versioned, replaceable QDMI
+  driver ABI ([#511]) ([\@burgholzer], [\@ystade])
+- ✨ Add mandatory stable client-visible IDs for configured top-level devices
+  ([#511]) ([\@burgholzer], [\@ystade])
+- ✨ Add native Windows library loading to the example driver ([#511])
+  ([\@burgholzer], [\@ystade])
+- ✨ Add optional target-specific export control for device and client libraries
+  ([#559]) ([\@marcelwa])
+- ✨ Add ordered multi-program jobs with one aggregate lifecycle, indexed
+  program and result queries, optional individual status queries, and three
+  required Device Interface job functions ([#509]) ([\@ystade], [\@burgholzer])
+
+### Changed
+
+- 📝 Reorganize documentation around QDMI's international ecosystem, origins,
+  maintenance, and integration roles. Add publication-backed adoption accounts,
+  MQT Core's DDSIM device, public MQSS components, IBM and other hardware
+  integrations, and implementation guides; fix navigation, API-index anchors,
+  contributor links, and responsive layouts, and provide reproducible onboarding
+  ([#575]) ([\@denialhaag], [\@burgholzer])
+- 💥 Make Client session allocation the first stateful driver call and remove
+  the example driver's separate initialization and shutdown functions ([#511])
+  ([\@burgholzer], [\@ystade])
+- 📝 Document installation and CMake consumption of the QDMI interface ([#538])
+  ([\@marcelwa], [\@burgholzer])
+- 🔧 Make CMake package version checks architecture-independent ([#538])
+  ([\@burgholzer])
+- 🔧 Leave compiler launchers and debug flags to CMake package consumers
+  ([#538]) ([\@burgholzer])
+- 💥 Add a program index to `QDMI_job_get_results` and
+  `QDMI_device_job_get_results`, pass program formats by value, and use the
+  atomic program-list setter for single-program jobs ([#509]) ([\@ystade],
+  [\@burgholzer])
 - 💥 Drop x86 macOS from QDMI's tested platforms ([#515]) ([\@denialhaag])
 - ⬆️ Raise generated device projects' macOS deployment target to 13.3 ([#515])
   ([\@denialhaag])
 - 💥 Require generated device projects to use Python 3.11 or newer ([#515])
   ([\@denialhaag])
-- 💥 Replace program-format enums with exact format descriptors, validate text
-  and binary payload framing, and place logical output slot zero at the right of
-  shot and histogram strings ([#508]) ([\@simon1hofmann], [\@burgholzer]).
-- 💥 Treat every enum value from `999999995` through `INT32_MAX` as a valid
-  provider-defined value while keeping the intervening gap invalid ([#508])
-  ([\@simon1hofmann], [\@burgholzer]).
-- 💥 Require device libraries to export
-  `QDMI_device_session_retrieve_device_job_by_id`, while allowing the function
-  to return `QDMI_ERROR_NOTSUPPORTED` ([#508]) ([\@simon1hofmann],
-  [\@burgholzer]).
+
+### Fixed
+
+- 🐛 Keep the example device job ready when result preparation fails instead of
+  letting a C++ exception escape the Device Interface ([#576]) ([\@burgholzer])
+- 🐛 Reject incorrectly sized shot-count values in the example device before
+  reading them ([#576]) ([\@burgholzer])
+- 🐛 Avoid exposing or leaking a client job when the example driver's device job
+  creation fails ([#576]) ([\@burgholzer])
+- 🐛 Allow the example driver to open one device library more than once with
+  distinct stable IDs ([#511]) ([\@burgholzer], [\@ystade])
+- 🐛 Release example-driver device libraries when the final session closes,
+  before process-wide dependency teardown ([#511]) ([\@burgholzer], [\@ystade])
+- 🐛 Allow the example driver to open devices without token authentication while
+  propagating authentication errors ([#511]) ([\@burgholzer], [\@ystade])
+- 🐛 Preserve timestamps of unchanged prefixed headers to avoid redundant builds
+  ([#537]) ([\@burgholzer])
 
 ### Removed
 
-- 💥 Remove calibration, batch-job, QPY, and IQM JSON values from the standard
-  program-format vocabulary. Providers can expose proprietary formats with a
-  namespaced descriptor ID ([#508]) ([\@simon1hofmann], [\@burgholzer]).
+- 💥 Replace the batch-job format, separate format and program job parameters,
+  and the single-program `PROGRAM` property with ordered program lists and
+  indexed getters, reserving the removed enum values ([#509]) ([\@ystade],
+  [\@burgholzer])
+- 💥 Remove the calibration program format. Providers can expose calibration
+  submission through a separate function ([#551]) ([\@burgholzer])
+- 💥 Remove the unused pulse-support device property and level type. Providers
+  can expose pulse programming through a separate vendor interface ([#513])
+  ([\@burgholzer])
+- 💥 Remove the unused calibration advisory device property. Providers can
+  expose proprietary calibration metadata with a custom property ([#512])
+  ([\@burgholzer])
 
 ## [1.3.3] - 2026-08-19
 
@@ -238,7 +325,8 @@ for previous changelogs._
 
 <!-- Version links -->
 
-[unreleased]: https://github.com/Munich-Quantum-Software-Stack/QDMI/compare/v1.3.3...HEAD
+[unreleased]: https://github.com/Munich-Quantum-Software-Stack/QDMI/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.4.0
 [1.3.3]: https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.3.3
 [1.3.2]: https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.3.2
 [1.3.1]: https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.3.1
@@ -248,10 +336,31 @@ for previous changelogs._
 [1.2.0]: https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.2.0
 [1.1.0]: https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.1.0
 
-<!-- PR links -->
+<!-- PR links (sorted by PR number in descending order) -->
 
+[#626]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/626
+[#625]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/625
+[#624]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/624
+[#623]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/623
+[#622]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/622
+[#621]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/621
+[#620]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/620
+[#619]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/619
+[#618]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/618
+[#616]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/616
+[#593]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/593
+[#591]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/591
+[#576]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/576
+[#575]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/575
+[#559]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/559
+[#551]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/551
+[#538]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/538
+[#537]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/537
 [#515]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/515
-[#508]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/508
+[#513]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/513
+[#512]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/512
+[#511]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/511
+[#509]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/509
 [#486]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/486
 [#485]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/485
 [#475]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/475
@@ -300,14 +409,14 @@ for previous changelogs._
 
 <!-- Contributors -->
 
-[@simon1hofmann]: https://github.com/simon1hofmann
-[@burgholzer]: https://github.com/burgholzer
-[@ystade]: https://github.com/ystade
-[@mnfarooqi]: https://github.com/mnfarooqi
-[@rainij]: https://github.com/rainij
-[@marcelwa]: https://github.com/marcelwa
-[@denialhaag]: https://github.com/denialhaag
-[@kabu-planqc]: https://github.com/kabu-planqc
+[\@burgholzer]: https://github.com/burgholzer
+[\@ystade]: https://github.com/ystade
+[\@mnfarooqi]: https://github.com/mnfarooqi
+[\@rainij]: https://github.com/rainij
+[\@marcelwa]: https://github.com/marcelwa
+[\@denialhaag]: https://github.com/denialhaag
+[\@kabu-planqc]: https://github.com/kabu-planqc
+[\@stonea]: https://github.com/stonea
 
 <!-- General links -->
 

@@ -5,7 +5,140 @@ between versions. For a complete list of changes, including minor and patch
 releases, please refer to the
 [changelog](CHANGELOG.md).
 
+<!-- Doxygen's heading IDs are global; distinguish CHANGELOG's Unreleased section. -->
+<!-- rumdl-disable-next-line MD033 -->
+<a id="upgrading-unreleased"></a>
+
 ## [Unreleased]
+
+QDMI 1.4.1 is ABI-compatible with drivers and devices built against QDMI 1.4.0.
+
+### CMake 3.28
+
+Building QDMI, the example device, or a generated device project requires CMake
+3.28 or newer. Update your build environment before configuring.
+
+### Full connectivity and operation applicability
+
+Query `QDMI_DEVICE_PROPERTY_ISFULLYCONNECTED` before reading the coupling map
+and `QDMI_OPERATION_PROPERTY_ISAPPLICABLEEVERYWHERE` before reading a local
+operation's site tuples. A `true` result lets clients use all pairs or all
+placements at each arity the operation supports. A global phase has one empty
+placement. For a variable-arity operation, determine the supported arities
+separately. For `false` or `QDMI_ERROR_NOTSUPPORTED`, query the corresponding
+list when needed. If neither query supplies the information, connectivity or
+operation applicability remains unknown. QDMI 1.4.0 and earlier implementations
+may reject the new identifiers with `QDMI_ERROR_INVALIDARGUMENT` on an otherwise
+valid size query.
+
+### Controlled operations
+
+Query `QDMI_OPERATION_PROPERTY_SUPPORTSARBITRARYCONTROLS` before using a gate
+with additional positive controls. Only a successful `true` result guarantees
+the entire family. QDMI 1.4.0 and earlier drivers and devices may reject the new
+property identifier with `QDMI_ERROR_INVALIDARGUMENT` on an otherwise valid size
+query. In that case, use the operations the device explicitly advertises.
+
+### Operation parameter domains
+
+Query `QDMI_OPERATION_PROPERTY_PARAMETERDOMAIN` to find the parameter values a
+device supports for an operation. If the property returns
+`QDMI_ERROR_NOTSUPPORTED`, treat the operation's numeric parameters as
+unrestricted. QDMI 1.4.0 and earlier drivers and devices may reject the new
+identifier with `QDMI_ERROR_INVALIDARGUMENT` on an otherwise valid size query.
+
+### Optional simulator seeds
+
+Clients can set `QDMI_JOB_PARAMETER_SEED` and read the supplied base seed from
+`QDMI_JOB_PROPERTY_SEED`. The corresponding Device Interface identifiers are
+`QDMI_DEVICE_JOB_PARAMETER_SEED` and `QDMI_DEVICE_JOB_PROPERTY_SEED`. Drivers
+and devices built against QDMI 1.4.0 may return `QDMI_ERROR_INVALIDARGUMENT` for
+these identifiers.
+
+### Quil programs
+
+A device built with QDMI 1.4.1 may advertise `QDMI_PROGRAM_FORMAT_QUIL` in
+`QDMI_DEVICE_PROPERTY_SUPPORTEDPROGRAMFORMATS`. Clients built with earlier
+headers may receive an unfamiliar value in that list. Clients that expose
+program formats through a language binding should update the binding before
+querying devices that advertise Quil.
+
+### Canonical length and duration unit strings
+
+`QDMI_DEVICE_PROPERTY_LENGTHUNIT` and `QDMI_DEVICE_PROPERTY_DURATIONUNIT` now
+explicitly require the case-sensitive ASCII symbols listed in their API
+documentation. Each list covers the base unit (`m` or `s`) and every SI prefix,
+using `u` for micro. Devices returning full names, Unicode micro prefixes, or
+other aliases must return the corresponding listed symbol instead. Existing
+outputs such as `mm`, `um`, `nm`, `ms`, `us`, and `ns` remain valid.
+
+Changing only a spelling preserves the raw values and scale factor. Changing the
+unit's magnitude requires adjusting the raw values or scale factor to preserve
+the physical quantity. The scale factor still multiplies the raw value in the
+reported unit: raw `5`, scale factor `2`, and unit `ns` represent `10 ns`.
+
+## [1.4.0]
+
+### CMake consumption
+
+Installed QDMI packages no longer select a compiler cache or add `-g` to
+consuming targets. Configure caching with `CMAKE_C_COMPILER_LAUNCHER` and
+`CMAKE_CXX_COMPILER_LAUNCHER`, and select `Debug` or `RelWithDebInfo` when debug
+information is needed.
+
+### Replaceable QDMI drivers and stable device IDs
+
+QDMI 1.4 defines a stable ABI for replaceable QDMI driver libraries. Export
+every function declared in `qdmi/client.h` with `QDMI_DRIVER_EXPORT`. Define
+`QDMI_driver_EXPORTS` while building the driver. A loader first resolves and
+calls `QDMI_driver_get_client_abi_version`. It then resolves the complete Client
+Interface before it allocates a session. The returned ABI is compatible if and
+only if its packed major and minor fields equal those of
+`QDMI_CLIENT_ABI_VERSION`. Ignore the patch field when checking compatibility. A
+different major or minor field is incompatible. QDMI 1.4 defines
+`QDMI_CLIENT_ABI_VERSION` as 1.4.0 in `qdmi/client.h`. This check only covers
+applications and drivers. A driver may support device libraries built against
+several QDMI minor releases; it decides which Device Interface revisions it can
+load.
+
+The ABI version query does not initialize the driver. `QDMI_session_alloc` is
+the first Client call that may establish driver state. A driver may set up its
+backend then or attach to an already running service. The call sets its output
+to `NULL` before work that can fail and leaves no partial session on failure.
+Clients can retry a failed allocation. The example driver no longer exposes
+`QDMI_driver_init` or `QDMI_driver_shutdown`.
+
+A process uses one Client implementation and can allocate many sessions. Each
+initialized session exposes an immutable authorized device catalog. Device,
+site, operation, and job handles belong to that session. Free all jobs before
+freeing the session. Freeing the session invalidates every remaining descendant
+handle.
+
+`QDMI_DEVICE_PROPERTY_ID` is appended as value 18. It is mandatory through the
+Client Interface for configured top-level devices and optional through the
+Device Interface. A driver supplies the configured value when a device returns
+`QDMI_ERROR_NOTSUPPORTED`. Child-device IDs remain optional: drivers forward a
+device-reported ID when available and may otherwise return
+`QDMI_ERROR_NOTSUPPORTED`, without generating child IDs. The ID is a nonempty,
+opaque string. It is unique within an initialized session, immutable for one
+device handle, and stable across equivalent sessions and process restarts while
+the same logical resource exists. When saving an ID, also record which driver
+and configuration provide it. Do not use a display name, endpoint, pointer,
+credential, library version, or symbol prefix as the stable ID. The
+`QDMI_DEVICE_ID` CMake target property supplies a default stable ID that a
+driver can override in configuration.
+
+The example driver configuration now gives each device a stable ID in a third
+column:
+
+```text
+/path/to/libdevice.so PREFIX deployment.device-id
+```
+
+The example driver now accepts multiple entries for one library and prefix when
+their stable IDs differ. It initializes the library once and opens a separate
+device session for each entry. Duplicate IDs still make the configuration
+invalid.
 
 ### macOS support
 
@@ -18,133 +151,76 @@ Generated QDMI device projects now require Python 3.11 or newer and use Python
 3.11 as their stable ABI baseline. Existing generated projects should update
 their Python metadata and wheel configuration when adopting these changes.
 
-### Program-format execution features
+### Removed interfaces
 
-QDMI replaces the program-format enum with an exact `QDMI_Program_Format`
-descriptor. The descriptor contains an ID, packed Semantic Versioning release,
-profile, and text or binary encoding. Devices list every accepted descriptor in
-`QDMI_DEVICE_PROPERTY_SUPPORTEDPROGRAMFORMATS`. Clients must submit one of those
-exact values and must not infer version compatibility. Descriptor identity is a
-value contract: callers can reconstruct a canonical value and compare it with
-`QDMI_program_format_equal`.
+The numeric values of remaining enumeration members are unchanged. Removed
+values remain reserved and return `QDMI_ERROR_NOTSUPPORTED`. Existing binaries
+can continue using supported values; source code referring to removed names must
+be updated when rebuilding against QDMI 1.4.
 
-```c
-const QDMI_Program_Format qasm3 = {
-    QDMI_MAKE_VERSION(3, 0, 0), QDMI_PROGRAM_ENCODING_TEXT, "openqasm", ""};
-```
+#### Calibration advisory
 
-Text payloads contain exactly one trailing NUL and no earlier NUL; their size
-includes that NUL. Binary payloads are nonempty arbitrary byte sequences.
+The unused `QDMI_DEVICE_PROPERTY_NEEDSCALIBRATION` property is removed.
+Providers can expose proprietary calibration readiness through a custom
+property, e.g., `QDMI_DEVICE_PROPERTY_CUSTOM1`. `QDMI_DEVICE_STATUS_CALIBRATION`
+remains available. The removed property's numeric value (8) remains reserved.
 
-QDMI reserves the unqualified IDs `openqasm` and `qir` for standard formats.
-Vendor formats use `<vendor>.<custom-format-identifier>` IDs such as
-`iqm.circuit`; the vendor component is not a reverse domain name.
+#### Pulse metadata
 
-Use the following replacements for the removed enum values:
+The unused `QDMI_DEVICE_PROPERTY_PULSESUPPORT` property and
+`QDMI_Device_Pulse_Support_Level` type are removed. QDMI does not define a
+pulse-programming interface. Providers can expose pulse programming through
+custom program formats or a separate vendor interface. The removed property's
+numeric value (9) remains reserved.
 
-| Removed value                                   | `QDMI_Program_Format` replacement                                                                            |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `QDMI_PROGRAM_FORMAT_QASM2`                     | `{QDMI_MAKE_VERSION(2, 0, 0), QDMI_PROGRAM_ENCODING_TEXT, "openqasm", ""}`                                   |
-| `QDMI_PROGRAM_FORMAT_QASM3`                     | `{QDMI_MAKE_VERSION(3, 0, 0), QDMI_PROGRAM_ENCODING_TEXT, "openqasm", ""}`                                   |
-| `QDMI_PROGRAM_FORMAT_QIRBASESTRING`             | `{QDMI_MAKE_VERSION(1, 0, 0), QDMI_PROGRAM_ENCODING_TEXT, "qir", "base"}`                                    |
-| `QDMI_PROGRAM_FORMAT_QIRBASEMODULE`             | `{QDMI_MAKE_VERSION(1, 0, 0), QDMI_PROGRAM_ENCODING_BINARY, "qir", "base"}`                                  |
-| `QDMI_PROGRAM_FORMAT_QIRADAPTIVESTRING`         | `{QDMI_MAKE_VERSION(1, 0, 0), QDMI_PROGRAM_ENCODING_TEXT, "qir", "adaptive"}`                                |
-| `QDMI_PROGRAM_FORMAT_QIRADAPTIVEMODULE`         | `{QDMI_MAKE_VERSION(1, 0, 0), QDMI_PROGRAM_ENCODING_BINARY, "qir", "adaptive"}`                              |
-| `QDMI_PROGRAM_FORMAT_QPY`                       | No standard replacement; providers must document a vendor-namespaced descriptor                              |
-| `QDMI_PROGRAM_FORMAT_IQMJSON`                   | A provider-defined descriptor with a namespaced ID                                                           |
-| `QDMI_PROGRAM_FORMAT_CALIBRATION`               | No descriptor; use a provider extension to trigger calibration                                               |
-| `QDMI_PROGRAM_FORMAT_BATCHJOB`                  | No descriptor; QDMI v1 has no portable multi-program submission API                                          |
-| `QDMI_PROGRAM_FORMAT_CUSTOM1` through `CUSTOM5` | A provider-defined descriptor with a namespaced ID                                                           |
-| `QDMI_PROGRAM_FORMAT_MAX`                       | No replacement                                                                                               |
+#### Calibration submission
 
-QDMI defines no version, profile, wire, or result semantics for the removed QPY
-and IQM JSON values. A provider can expose either format with a
-vendor-namespaced descriptor and must document that descriptor and its payload
-and result contract.
+The `QDMI_PROGRAM_FORMAT_CALIBRATION` program format is removed. Use a
+provider-specific function to submit calibration jobs, if the provider offers
+one. Its numeric value (6) remains reserved. `QDMI_DEVICE_STATUS_CALIBRATION`
+remains available to report device status.
 
-The QIR replacements above preserve the QIR 1.0 meaning of the removed enum
-values. A current QIR 2.1 descriptor instead uses `QDMI_MAKE_VERSION(2, 1, 0)`.
-The descriptor version identifies the QIR specification and is independent of
-the version in a QIR output-schema stream.
+### Multi-program jobs
 
-Standard descriptors define exact mappings. They filter zone sites from
-`QDMI_DEVICE_PROPERTY_SITES` and preserve the provider order of the remaining
-regular sites. OpenQASM quantum instructions match a reported local operation by
-name, qubit arity, and parameter arity. OpenQASM `q[i]` maps to the i-th regular
-site, while OpenQASM 3 `$i` maps by `QDMI_SITE_PROPERTY_INDEX` to a regular
-site. A QIR function named `__quantum__qis__NAME__body` matches the reported
-local operation named `NAME`, with the same qubit and parameter arity.
-Statically identified QIR qubits map by `QDMI_SITE_PROPERTY_INDEX` to regular
-sites. A device that advertises QIR must assign the regular sites exactly the
-index set `[0, N)`, where `N` is `QDMI_DEVICE_PROPERTY_QUBITSNUM`. Format- or
-profile-mandated measurement, output, and runtime primitives do not need
-corresponding operation records. The standard mappings do not define how a
-payload selects a zoned operation.
+Use `QDMI_job_set_programs` (or `QDMI_device_job_set_programs`) for one program
+or an ordered list with a common format and shot count per program. The
+`PROGRAMFORMAT` and `PROGRAM` job parameters, `PROGRAM` job properties, and
+`QDMI_PROGRAM_FORMAT_BATCHJOB` are removed. Their numeric values (parameters 0
+and 1, property 2, and format 9) remain reserved and return
+`QDMI_ERROR_NOTSUPPORTED`. The numeric values of remaining members are
+unchanged.
 
-The new `QDMI_device_session_query_program_features` device function and
-`QDMI_device_query_program_features` client function query optional execution
-features for one exact descriptor. A successful query returns the complete list
-of optional `QDMI_Program_Feature` records. A successful empty query means that
-only the format's normative baseline is supported. `QDMI_ERROR_NOTSUPPORTED`
-means that feature metadata is unknown. Boolean features use value zero. Width
-features, such as integer computation, use one feature group per supported
-width. A standard descriptor does not imply support for every construct that its
-source format can express.
+Pass the format by value. The setter copies the complete list atomically. Failed
+setters leave the previous format and programs unchanged; successful calls
+replace both. A support check passes a nonzero count and `programs == NULL`,
+checking that format and cardinality with the configured parameters without
+changing the job. Text includes exactly one trailing `\0`; binary programs are
+copied intact.
 
-Use `QDMI_PROGRAM_FEATURE_UNCONSTRAINED(id, value)` to initialize an
-unrestricted feature without naming the constraint fields. Repeated records for
-one feature and value add conjunctive typed constraints. QDMI initially defines
-maximum control-flow nesting depth, loop iteration count, and multiway case
-count. A client must treat a known feature group as unusable if any constraint
-is unknown, malformed, duplicated, or not defined for that feature.
+`PROGRAMSNUM` reports the count once programs are set, or `QDMI_ERROR_BADSTATE`
+before that. Both result functions now take a zero-based program index
+immediately after the job handle; use zero for a single program. The optional
+indexed `QDMI_job_get_program_status` and `QDMI_device_job_get_program_status`
+functions report individual outcomes. Successful results remain available if
+other programs fail or are canceled. An aggregate terminal status means all
+programs have stopped.
 
-Device plugins and clients must use matching minor-version headers. A QDMI 1.3
-client must not pass an enum value to a QDMI 1.4 device, and a QDMI 1.4 client
-must not call the new query on a QDMI 1.3 device.
+Use `QDMI_job_get_program` or `QDMI_device_job_get_program` with a zero-based
+index to retrieve the original bytes. Query the required size with a null data
+pointer. Retrieved remote jobs may return `QDMI_ERROR_NOTSUPPORTED` if the
+device or driver cannot recover the original program bytes.
 
-Calibration and batch submission are no longer program formats.
-`QDMI_DEVICE_PROPERTY_NEEDSCALIBRATION` remains available, but QDMI does not
-define a portable calibration trigger. QDMI v1 currently has no portable
-multi-program submission API.
+Retrieval by ID must restore the program count and input-to-result mapping.
+Queries for an unavailable original format or program bytes may return
+`QDMI_ERROR_NOTSUPPORTED` without preventing job retrieval. A device or driver
+without native list support can return `QDMI_ERROR_NOTSUPPORTED` from the
+setter; applications can then submit separate single-program jobs.
 
-`QDMI_JOB_RESULT_SHOTS` and histogram keys now describe payload-declared flat
-bit outputs. OpenQASM 2 uses `creg` declarations in source order. OpenQASM 3
-uses explicit bit-valued outputs, or the language's implicit outputs when none
-are declared. Both use increasing bit indices within each declaration. QIR uses
-primitive result-recording call order. These rules assign logical slots from
-zero. Strings write the highest slot first and slot zero at the right, so slot
-values `[1, 0, 0]` produce `"001"`. The payload schema owns the slots; their
-width and order are independent of device sites. Logical qubit zero remains the
-least-significant basis bit for state and probability results. A provider
-returns `QDMI_ERROR_NOTSUPPORTED` when an output cannot be represented
-losslessly as a fixed-width bit string. `QDMI_JOB_RESULT_PROGRAMOUTPUT` returns
-a format-defined output byte sequence when a flat bit result cannot represent
-the payload result. A QIR specification that defines an output schema uses a
-complete output-schema stream for every shot. Older QIR or provider-defined
-descriptors can return `QDMI_ERROR_NOTSUPPORTED`. The byte sequence need not be
-NUL-terminated.
-
-On the client interface, job properties report the exact descriptor submitted by
-the client. On the device interface, they report the descriptor executed by the
-device. A translating driver must retain this mapping, including for job
-retrieval, or reject retrieval with `QDMI_ERROR_NOTSUPPORTED`. A retrieved job
-can report its historical descriptor after the device stops advertising that
-descriptor.
-
-Each QDMI enum with `CUSTOM` members reserves the inclusive range from
-`999999995` through `INT32_MAX` for provider-defined values. The existing
-`CUSTOM1` through `CUSTOM5` names remain aliases for the first five values.
-Values between an enum's regular `MAX` member and `999999995` are invalid;
-unrecognized values in the custom range are valid inputs that return
-`QDMI_ERROR_NOTSUPPORTED`.
-
-### Required device job retrieval symbol
-
-Every QDMI 1.4 device library must export
-`QDMI_device_session_retrieve_device_job_by_id`. A device that cannot retrieve
-jobs by ID returns `QDMI_ERROR_NOTSUPPORTED` from the function. Drivers no
-longer accept a missing symbol. Add a stub implementation before rebuilding an
-older device library against the QDMI 1.4 headers.
+Device libraries must export `QDMI_device_job_set_programs`,
+`QDMI_device_job_get_program`, and `QDMI_device_job_get_program_status`; drivers
+must export `QDMI_job_set_programs`, `QDMI_job_get_program`, and
+`QDMI_job_get_program_status`. Rebuild clients, drivers, and devices against the
+updated signatures.
 
 ## [1.3.3]
 
@@ -659,7 +735,8 @@ For quick reference, here are all breaking changes in v1.2.0:
 
 <!-- Version links -->
 
-[unreleased]: https://github.com/Munich-Quantum-Software-Stack/QDMI/compare/v1.3.3...HEAD
+[unreleased]: https://github.com/Munich-Quantum-Software-Stack/QDMI/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/Munich-Quantum-Software-Stack/QDMI/compare/v1.3.3...v1.4.0
 [1.3.3]: https://github.com/Munich-Quantum-Software-Stack/QDMI/compare/v1.3.2...v1.3.3
 [1.3.2]: https://github.com/Munich-Quantum-Software-Stack/QDMI/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/Munich-Quantum-Software-Stack/QDMI/compare/v1.3.0...v1.3.1

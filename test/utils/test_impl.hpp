@@ -35,22 +35,11 @@
 #include <string>
 #include <tuple>
 
-constexpr const char *Shared_library_file_extension() {
-#ifdef _WIN32
-  return ".dll";
-#endif
-#ifdef __APPLE__
-  return ".dylib";
-#else
-  return ".so";
-#endif
-}
-
 enum class TEST_SESSION_MODE : uint8_t { READONLY, READWRITE };
 
 class QDMIImplementationTest
-    : public ::testing::TestWithParam<
-          std::tuple<std::string, std::string, TEST_SESSION_MODE>> {
+    : public ::testing::TestWithParam<std::tuple<
+          std::string, std::string, std::string, TEST_SESSION_MODE>> {
 protected:
   QDMI_Session session = nullptr;
   QDMI_Device device = nullptr;

@@ -10,6 +10,26 @@ contained in the `examples/` directory in the repository.
 
 \tableofcontents
 
+## Implementing a QDMI Driver {#driver}
+
+A QDMI driver is a shared library implementing the @ref client_interface.
+Applications can select another compatible driver without rebuilding. The Client
+Interface defines the ABI and handle-lifetime requirements.
+
+The example driver's `QDMI_CONF` file contains one device per line:
+
+```text
+/path/to/libdevice.so PREFIX deployment.device-id
+```
+
+The third field is the nonempty client-visible `QDMI_DEVICE_PROPERTY_ID`. IDs
+must be unique in the configured catalog. Multiple lines may use the same device
+library and prefix with different IDs; each line gets its own device session.
+The driver reads and validates the complete file transactionally when it
+allocates the first session. A failed allocation can be retried with a corrected
+file. Device libraries can omit this property because the QDMI driver owns the
+public ID.
+
 ## Implementing a Device {#device}
 
 Below you find mock implementations of a QDMI device in C++.
@@ -108,32 +128,6 @@ QDMI_Site pairs. The pairs are flattened into a single list of @ref QDMI_Site's.
 \until DOXYGEN FUNCTION END
 <!-- rumdl-enable -->
 
-### Program-Format Execution Features {#device-program-format-features}
-
-The @ref QDMI_device_session_query_program_features function reports atomic
-execution features for one exact program-format descriptor. The following
-example device reports two unrestricted OpenQASM features and forward branching
-with a maximum nesting depth of one. Its QIR Base descriptors return a
-successful empty list because they support no optional feature beyond the QIR
-Base baseline.
-
-<!-- rumdl-disable -->
-\dontinclude cxx_device.cpp
-\skipline QASM2_FEATURES{
-\until };
-\skip int CXX_QDMI_device_session_query_program_features
-\until {
-\until DOXYGEN FUNCTION END
-<!-- rumdl-enable -->
-
-Each @ref QDMI_Program_Feature record carries a feature ID, a feature-specific
-value, and an optional typed constraint. Records for one feature and value form
-one conjunctive group. An empty constraint ID means unrestricted support. Use
-@ref QDMI_PROGRAM_FEATURE_UNCONSTRAINED to initialize such a record. Unknown or
-malformed constraints make the group unusable. The returned list is complete.
-Returning @ref QDMI_ERROR_NOTSUPPORTED keeps feature metadata unknown.
-Requirements guaranteed by a standard descriptor remain implicit.
-
 ### Complex Properties {#device-complex}
 
 The properties that are returned by @ref
@@ -176,6 +170,21 @@ QDMI_JOB_PARAMETER_SHOTSNUM).
 \until DOXYGEN FUNCTION END
 <!-- rumdl-enable -->
 
+The function @ref QDMI_device_job_set_programs sets an ordered list of programs
+with one format and one shot count per program. It copies the list before
+returning. Submit the job with @ref QDMI_device_job_submit and retrieve each
+program's results by its input index with @ref QDMI_device_job_get_results. The
+same index retrieves its original bytes with @ref QDMI_device_job_get_program.
+Execution order is unspecified. Devices may report individual outcomes through
+@ref QDMI_device_job_get_program_status so successful results remain available
+when other programs fail or are canceled.
+
+<!-- rumdl-disable -->
+\dontinclude cxx_device.cpp
+\skip QDMI_device_job_set_programs
+\until DOXYGEN FUNCTION END
+<!-- rumdl-enable -->
+
 After the job is set up, it can be submitted to the device. The following
 example shows a mock implementation of @ref QDMI_device_job_submit.
 
@@ -187,5 +196,5 @@ example shows a mock implementation of @ref QDMI_device_job_submit.
 
 For the full implementation of the example devices we refer to the respective
 source files in the QDMI repository, that is,
-[`cxx_device.cpp`](https://github.com/Munich-Quantum-Software-Stack/QDMI/blob/develop/examples/device/cxx_device.cpp)
+[`cxx_device.cpp`](https://github.com/Munich-Quantum-Software-Stack/QDMI/blob/v1.4.0/examples/device/src/cxx_device.cpp)
 for the C++ implementation.

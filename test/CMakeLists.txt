@@ -19,17 +19,36 @@ if(TARGET qdmi_test)
   return()
 endif()
 
+get_target_property(qdmi_target_version qdmi::qdmi VERSION)
+if(USE_INSTALLED_QDMI)
+  set(qdmi_expected_version "${QDMI_VERSION}")
+else()
+  set(qdmi_expected_version "${PROJECT_VERSION}")
+endif()
+if(NOT qdmi_target_version STREQUAL qdmi_expected_version)
+  message(
+    FATAL_ERROR
+      "Expected qdmi::qdmi VERSION ${qdmi_expected_version}, got ${qdmi_target_version}"
+  )
+endif()
+
 # add CXX language support
 enable_language(CXX)
 
 add_subdirectory(utils)
+
+add_test(NAME DeviceConformance
+         COMMAND cxx-qdmi-device-test
+                 --gtest_filter=QDMIImplementationTest.DeviceConformance)
 
 # ------------------------------------------------------------------------------
 # Functional Tests
 # ------------------------------------------------------------------------------
 
 # create an executable in which the tests will be stored
-add_executable(qdmi_test test_program_feature.c test_qdmi.cpp)
+add_executable(qdmi_test test_qdmi.cpp)
+target_include_directories(qdmi_test
+                           PRIVATE "${PROJECT_SOURCE_DIR}/cmake/conformance")
 
 # link the Google test infrastructure to the test executable.
 target_link_libraries(
@@ -44,6 +63,21 @@ target_link_libraries(
           GTest::gmock)
 
 target_compile_features(qdmi_test PRIVATE cxx_std_20)
+target_compile_definitions(
+  qdmi_test
+  PRIVATE
+    QDMI_TEST_EXAMPLE_DEVICE_PATH="$<PATH:RELATIVE_PATH,$<TARGET_FILE:cxx-qdmi-device>,${CMAKE_CURRENT_BINARY_DIR}>"
+    QDMI_TEST_TEMPLATE_DEVICE_PATH="$<PATH:RELATIVE_PATH,$<TARGET_FILE:my-qdmi-device>,${CMAKE_CURRENT_BINARY_DIR}>"
+)
+
+if(WIN32)
+  add_custom_command(
+    TARGET qdmi_test
+    POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            $<TARGET_FILE:qdmi_example_driver> $<TARGET_FILE_DIR:qdmi_test>
+    VERBATIM)
+endif()
 
 # discover tests
 gtest_discover_tests(
@@ -59,3 +93,7 @@ add_dependencies(qdmi_test cxx-qdmi-device)
 # ensures that there is no compilation error in the templates provided with QDMI
 # and their tests.
 add_dependencies(qdmi_test my-qdmi-device-test)
+
+if(UNIX)
+  add_subdirectory(exports)
+endif()

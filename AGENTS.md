@@ -25,7 +25,7 @@ with CMake `FetchContent`.
 
 - Public interface: C11 headers in `include/qdmi/`
 - Tests and example implementations: C++20
-- Build system: CMake 3.24+ with presets and `FetchContent`
+- Build system: CMake 3.28+ with presets and `FetchContent`
 - Unit tests: GoogleTest in `test/`
 - Example device, driver, tool, and FoMaC implementations: `examples/`
 - Device project source template: `templates/device/`
