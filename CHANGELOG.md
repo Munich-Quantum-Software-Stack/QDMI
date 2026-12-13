@@ -14,6 +14,8 @@ clients compiled against a different minor or major version.
 
 ### Added
 
+- ✨ Report accepted versions and optional features per program format ([#508])
+  ([\@simon1hofmann], [\@burgholzer])
 - ✨ Add the `QDMI_PROGRAM_FORMAT_QUIL` program format for Quil programs
   ([#626]) ([\@stonea])
 - ✨ Add an optional provider backend selector for device sessions ([#624])
@@ -361,6 +363,7 @@ for previous changelogs._
 [#512]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/512
 [#511]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/511
 [#509]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/509
+[#508]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/508
 [#486]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/486
 [#485]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/485
 [#475]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/475
@@ -417,6 +420,7 @@ for previous changelogs._
 [\@denialhaag]: https://github.com/denialhaag
 [\@kabu-planqc]: https://github.com/kabu-planqc
 [\@stonea]: https://github.com/stonea
+[\@simon1hofmann]: https://github.com/simon1hofmann
 
 <!-- General links -->
 

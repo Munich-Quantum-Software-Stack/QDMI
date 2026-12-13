@@ -177,6 +177,19 @@ constexpr std::array SUPPORTED_PROGRAM_FORMATS = {
     QDMI_PROGRAM_FORMAT_QASM2, QDMI_PROGRAM_FORMAT_QIRBASESTRING,
     QDMI_PROGRAM_FORMAT_QIRBASEMODULE};
 
+// The example specifies the OpenQASM version and only the baseline features.
+// Leave version and feature information for both QIR encodings unspecified.
+constexpr auto PROGRAM_CAPABILITIES = std::to_array<QDMI_Program_Capability>({
+    {.format = QDMI_PROGRAM_FORMAT_QASM2,
+     .kind = QDMI_PROGRAM_CAPABILITY_VERSION,
+     .constraint = QDMI_PROGRAM_CONSTRAINT_NONE,
+     .value = QDMI_MAKE_VERSION(2, 0, 0)},
+    {.format = QDMI_PROGRAM_FORMAT_QASM2,
+     .kind = QDMI_PROGRAM_CAPABILITY_NOFEATURES,
+     .constraint = QDMI_PROGRAM_CONSTRAINT_NONE,
+     .value = 0},
+});
+
 [[nodiscard]] bool Valid_format(const QDMI_Program_Format format) {
   return (format >= 0 && format < QDMI_PROGRAM_FORMAT_MAX) ||
          (format >= QDMI_PROGRAM_FORMAT_CUSTOM1 &&
@@ -877,6 +890,9 @@ int CXX_QDMI_device_session_query_device_property(
 
   ADD_LIST_PROPERTY(QDMI_DEVICE_PROPERTY_SUPPORTEDPROGRAMFORMATS,
                     QDMI_Program_Format, SUPPORTED_PROGRAM_FORMATS, prop, size,
+                    value, size_ret)
+  ADD_LIST_PROPERTY(QDMI_DEVICE_PROPERTY_PROGRAMCAPABILITIES,
+                    QDMI_Program_Capability, PROGRAM_CAPABILITIES, prop, size,
                     value, size_ret)
 
   return QDMI_ERROR_NOTSUPPORTED;

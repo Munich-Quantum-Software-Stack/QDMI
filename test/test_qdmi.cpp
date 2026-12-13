@@ -63,6 +63,14 @@ static_assert(QDMI_IS_INVALID_ENUM_VALUE(QDMI_DEVICE_PROPERTY_MAX,
 constexpr auto QASM2_FORMAT = QDMI_PROGRAM_FORMAT_QASM2;
 constexpr auto QIR_BASE_TEXT_FORMAT = QDMI_PROGRAM_FORMAT_QIRBASESTRING;
 constexpr auto QIR_BASE_BINARY_FORMAT = QDMI_PROGRAM_FORMAT_QIRBASEMODULE;
+
+[[nodiscard]] constexpr QDMI_Program_Capability
+Capability(QDMI_Program_Format format, uint32_t kind, uint32_t constraint,
+           uint32_t value) {
+  return {
+      .format = format, .kind = kind, .constraint = constraint, .value = value};
+}
+
 /// Hash function for a pair
 struct Pair_hash {
   template <class T, class U>
@@ -123,6 +131,69 @@ TEST(QDMIConformanceTest, RejectsMalformedPropertyResults) {
   };
   EXPECT_NONFATAL_FAILURE((void)missing_size.read<size_t>(0),
                           "invalid payload size");
+}
+
+TEST(QDMIConformanceTest, ProgramCapabilitiesByFormat) {
+  using qdmi::conformance::detail::Check_program_capabilities;
+  constexpr auto qasm = QDMI_PROGRAM_FORMAT_QASM3;
+  constexpr auto qir = QDMI_PROGRAM_FORMAT_QIRADAPTIVESTRING;
+  constexpr std::array formats{qasm, qir, QIR_BASE_TEXT_FORMAT};
+  constexpr auto version = QDMI_PROGRAM_CAPABILITY_VERSION;
+  constexpr auto loop = QDMI_PROGRAM_CAPABILITY_COUNTEDITERATION;
+  constexpr auto iterations = QDMI_PROGRAM_CONSTRAINT_MAXITERATIONCOUNT;
+  constexpr auto none = QDMI_PROGRAM_CONSTRAINT_NONE;
+  // Two QASM versions share a single limit. QIR has an independent limit
+  // and Base QIR only reports version information.
+  std::array report{
+      Capability(qasm, version, none, QDMI_MAKE_VERSION(3, 0, 0)),
+      Capability(qir, loop, iterations, 16),
+      Capability(qasm, loop, iterations, 4),
+      Capability(qir, loop, QDMI_PROGRAM_CONSTRAINT_MAXNESTINGDEPTH, 2),
+      Capability(qasm, version, none, QDMI_MAKE_VERSION(3, 1, 0)),
+      Capability(qasm, QDMI_PROGRAM_CAPABILITY_FORWARDBRANCHING, none, 0),
+      Capability(QIR_BASE_TEXT_FORMAT, version, none,
+                 QDMI_MAKE_VERSION(1, 0, 0)),
+  };
+  EXPECT_TRUE(Check_program_capabilities(formats, {}));
+  EXPECT_TRUE(Check_program_capabilities(formats, report));
+  std::ranges::reverse(report);
+  EXPECT_TRUE(Check_program_capabilities(formats, report));
+}
+
+TEST(QDMIConformanceTest, RejectsInvalidProgramCapabilities) {
+  using qdmi::conformance::detail::Check_program_capabilities;
+  constexpr auto format = QDMI_PROGRAM_FORMAT_QASM3;
+  constexpr std::array formats{format};
+  constexpr auto loop = QDMI_PROGRAM_CAPABILITY_COUNTEDITERATION;
+  constexpr auto iterations = QDMI_PROGRAM_CONSTRAINT_MAXITERATIONCOUNT;
+  constexpr auto none = QDMI_PROGRAM_CONSTRAINT_NONE;
+  constexpr auto limit = Capability(format, loop, iterations, 4);
+  constexpr auto version = Capability(format, QDMI_PROGRAM_CAPABILITY_VERSION,
+                                      none, QDMI_MAKE_VERSION(3, 0, 0));
+  EXPECT_FALSE(
+      Check_program_capabilities(formats, std::array{version, version}));
+  for (const auto &invalid : std::array{
+           Capability(QIR_BASE_TEXT_FORMAT, loop, iterations, 4),
+           Capability(format, QDMI_PROGRAM_CAPABILITY_VERSION, none,
+                      QDMI_MAKE_VERSION(2, 0, 0)),
+           Capability(format, QDMI_PROGRAM_CAPABILITY_VERSION, iterations, 1),
+           Capability(format, loop, iterations, 0),
+           Capability(format, loop, none, 1),
+           Capability(format, loop, 999, 1),
+           Capability(format, loop, QDMI_PROGRAM_CONSTRAINT_MAXCASECOUNT, 2),
+       }) {
+    EXPECT_FALSE(Check_program_capabilities(formats, std::array{invalid}));
+  }
+  for (const auto &conflict : std::array{
+           Capability(format, loop, iterations, 16),
+           Capability(format, loop, none, 0),
+           Capability(format, QDMI_PROGRAM_CAPABILITY_NOFEATURES, none, 0),
+       }) {
+    EXPECT_FALSE(
+        Check_program_capabilities(formats, std::array{limit, conflict}));
+    EXPECT_FALSE(
+        Check_program_capabilities(formats, std::array{conflict, limit}));
+  }
 }
 
 TEST(QDMIConformanceTest, RejectsMetadataAfterStringTerminator) {
@@ -388,6 +459,32 @@ TEST_P(QDMIImplementationTest, QueryOperationSet) {
       EXPECT_EQ(status, QDMI_ERROR_NOTSUPPORTED);
     }
   }
+}
+
+TEST_P(QDMIImplementationTest, QueryProgramCapabilities) {
+  constexpr auto property = QDMI_DEVICE_PROPERTY_PROGRAMCAPABILITIES;
+  size_t bytes = 0;
+  ASSERT_EQ(
+      QDMI_device_query_device_property(device, property, 0, nullptr, &bytes),
+      QDMI_SUCCESS);
+  std::array<QDMI_Program_Capability, 2> entries{};
+  ASSERT_EQ(bytes, entries.size() * sizeof(QDMI_Program_Capability));
+  EXPECT_EQ(QDMI_device_query_device_property(device, property, bytes - 1,
+                                              entries.data(), nullptr),
+            QDMI_ERROR_INVALIDARGUMENT);
+  ASSERT_EQ(QDMI_device_query_device_property(device, property, bytes,
+                                              entries.data(), nullptr),
+            QDMI_SUCCESS);
+  for (const auto &entry : entries) {
+    EXPECT_EQ(entry.format, QASM2_FORMAT);
+    EXPECT_EQ(entry.constraint, QDMI_PROGRAM_CONSTRAINT_NONE);
+  }
+  std::ranges::sort(entries, {}, &QDMI_Program_Capability::kind);
+  const auto &[version, empty] = entries;
+  EXPECT_EQ(version.kind, QDMI_PROGRAM_CAPABILITY_VERSION);
+  EXPECT_EQ(version.value, QDMI_MAKE_VERSION(2, 0, 0));
+  EXPECT_EQ(empty.kind, QDMI_PROGRAM_CAPABILITY_NOFEATURES);
+  EXPECT_EQ(empty.value, 0U);
 }
 
 TEST_P(QDMIImplementationTest, QueryCouplingMap) {

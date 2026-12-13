@@ -648,6 +648,15 @@ void Check_queries(Session session, Buffer_variant variant,
     EXPECT_NE(std::ranges::find(*formats, format), formats->end())
         << "accepted sample format is missing from supported program formats";
   }
+  const auto capabilities = device.read_array<QDMI_Program_Capability>(
+      QDMI_DEVICE_PROPERTY_PROGRAMCAPABILITIES);
+  if (capabilities && !capabilities->empty()) {
+    if (!formats) {
+      FAIL() << "program capabilities require advertised formats";
+    }
+    EXPECT_TRUE(qdmi::conformance::detail::Check_program_capabilities(
+        *formats, *capabilities));
+  }
   const auto children = device.read_array<@prefix@_QDMI_Child_Device>(
       QDMI_DEVICE_PROPERTY_CHILDDEVICES);
   if (children) {

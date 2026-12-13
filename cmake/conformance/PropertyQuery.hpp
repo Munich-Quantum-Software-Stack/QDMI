@@ -24,11 +24,14 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <cstdint>
 #include <cstring>
 #include <functional>
 #include <gtest/gtest.h>
 #include <limits>
+#include <map>
 #include <optional>
+#include <set>
 #include <span>
 #include <type_traits>
 #include <utility>
@@ -178,4 +181,76 @@ template <class Query, class CheckNull> struct Properties {
 
 template <class Query, class CheckNull>
 Properties(Query, CheckNull, Buffer_variant) -> Properties<Query, CheckNull>;
+
+[[nodiscard]] inline bool Valid_feature(uint32_t kind, uint32_t constraint,
+                                        uint32_t value) {
+  if (constraint == QDMI_PROGRAM_CONSTRAINT_NONE) {
+    return value == 0 && kind >= QDMI_PROGRAM_CAPABILITY_NOFEATURES &&
+           kind <= QDMI_PROGRAM_CAPABILITY_CONDITIONALLOOP;
+  }
+  if (value == 0) {
+    return false;
+  }
+  const bool loop = kind == QDMI_PROGRAM_CAPABILITY_COUNTEDITERATION ||
+                    kind == QDMI_PROGRAM_CAPABILITY_CONDITIONALLOOP;
+  const bool multiway = kind == QDMI_PROGRAM_CAPABILITY_MULTIWAYBRANCHING;
+  switch (constraint) {
+  case QDMI_PROGRAM_CONSTRAINT_MAXNESTINGDEPTH:
+    return loop || multiway || kind == QDMI_PROGRAM_CAPABILITY_FORWARDBRANCHING;
+  case QDMI_PROGRAM_CONSTRAINT_MAXITERATIONCOUNT:
+    return loop;
+  case QDMI_PROGRAM_CONSTRAINT_MAXCASECOUNT:
+    return multiway;
+  default:
+    return false;
+  }
+}
+
+// The format list has already passed the enum representation checks above.
+[[nodiscard]] inline ::testing::AssertionResult Check_program_capabilities(
+    std::span<const QDMI_Program_Format> formats,
+    std::span<const QDMI_Program_Capability> capabilities) {
+  using Constraints = std::set<uint32_t>;
+  std::map<QDMI_Program_Format, std::map<uint32_t, Constraints>> features;
+  std::set<std::pair<QDMI_Program_Format, uint32_t>> versions;
+  for (const auto &entry : capabilities) {
+    // Check the enum representation before loading an out-of-range value.
+    std::underlying_type_t<QDMI_Program_Format> bits{};
+    std::memcpy(&bits, &entry.format, sizeof(bits));
+    if (std::ranges::find(formats, bits) == formats.end()) {
+      return ::testing::AssertionFailure() << "unadvertised format " << bits;
+    }
+    const auto &[format, kind, constraint, value] = entry;
+    if (kind == QDMI_PROGRAM_CAPABILITY_VERSION) {
+      if (constraint != QDMI_PROGRAM_CONSTRAINT_NONE ||
+          !versions.emplace(format, value).second ||
+          (format == QDMI_PROGRAM_FORMAT_QASM2 &&
+           value != QDMI_MAKE_VERSION(2, 0, 0)) ||
+          (format == QDMI_PROGRAM_FORMAT_QASM3 &&
+           QDMI_VERSION_MAJOR(value) != 3)) {
+        return ::testing::AssertionFailure()
+               << "invalid or duplicate version for format " << format;
+      }
+      continue;
+    }
+    auto &reported = features[format];
+    auto &limits = reported[kind];
+    if (reported.contains(QDMI_PROGRAM_CAPABILITY_NOFEATURES) &&
+        reported.size() != 1) {
+      return ::testing::AssertionFailure()
+             << "features alongside an empty set for format " << format;
+    }
+    if (!limits.insert(constraint).second ||
+        (limits.contains(QDMI_PROGRAM_CONSTRAINT_NONE) && limits.size() != 1)) {
+      return ::testing::AssertionFailure()
+             << "duplicate or conflicting limits for feature " << kind;
+    }
+    if (!Valid_feature(kind, constraint, value)) {
+      return ::testing::AssertionFailure()
+             << "invalid feature " << kind << ", constraint " << constraint
+             << ", value " << value;
+    }
+  }
+  return ::testing::AssertionSuccess();
+}
 } // namespace qdmi::conformance::detail
