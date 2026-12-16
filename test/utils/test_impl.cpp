@@ -22,6 +22,7 @@
 #include "qdmi/client.h"
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
@@ -183,6 +184,32 @@ TEST_P(QDMIImplementationTest, SimulatorSeed) {
       EXPECT_EQ(size, sizeof(seed));
       EXPECT_EQ(seed, wanted);
     }
+  }
+  QDMI_job_free(job);
+}
+
+TEST_P(QDMIImplementationTest, ReservationId) {
+  if (mode == TEST_SESSION_MODE::READONLY) {
+    GTEST_SKIP() << "Setting a reservation ID requires a writable job";
+  }
+  QDMI_Job job = nullptr;
+  ASSERT_EQ(QDMI_device_create_job(device, &job), QDMI_SUCCESS);
+  constexpr auto param = QDMI_JOB_PARAMETER_RESERVATIONID;
+  constexpr auto prop = QDMI_JOB_PROPERTY_RESERVATIONID;
+  const auto support = QDMI_job_set_parameter(job, param, 0, nullptr);
+  if (support == QDMI_ERROR_NOTSUPPORTED) {
+    EXPECT_EQ(QDMI_job_set_parameter(job, param, sizeof("id"), "id"),
+              QDMI_ERROR_NOTSUPPORTED);
+    EXPECT_EQ(QDMI_job_query_property(job, prop, 0, nullptr, nullptr),
+              QDMI_ERROR_NOTSUPPORTED);
+  } else {
+    EXPECT_EQ(support, QDMI_SUCCESS);
+    EXPECT_EQ(QDMI_job_set_parameter(job, param, 1, ""),
+              QDMI_ERROR_INVALIDARGUMENT);
+    constexpr auto embedded = std::to_array("a\0b");
+    EXPECT_EQ(
+        QDMI_job_set_parameter(job, param, embedded.size(), embedded.data()),
+        QDMI_ERROR_INVALIDARGUMENT);
   }
   QDMI_job_free(job);
 }

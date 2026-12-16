@@ -753,7 +753,9 @@ QDMI_EXPORT int QDMI_device_job_query_property(QDMI_Device_Job job,
  * used to check the status and wait for the job to finish.
  * @param[in] job The job to submit. Must not be @c NULL.
  * @return @ref QDMI_SUCCESS if the job was successfully submitted.
- * @return @ref QDMI_ERROR_INVALIDARGUMENT if @p job is @c NULL.
+ * @return @ref QDMI_ERROR_INVALIDARGUMENT if @p job is @c NULL or the
+ * provider rejects the reservation ID specified by @ref
+ * QDMI_DEVICE_JOB_PARAMETER_RESERVATIONID at submission.
  * @return @ref QDMI_ERROR_BADSTATE if a required program or format is missing,
  * the job was retrieved with @ref
  * QDMI_device_session_retrieve_device_job_by_id.

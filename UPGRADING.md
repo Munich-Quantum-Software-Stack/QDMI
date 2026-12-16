@@ -69,10 +69,17 @@ To associate a job with an existing provider reservation, set
 `QDMI_JOB_PARAMETER_RESERVATIONID`. Read the associated ID through
 `QDMI_JOB_PROPERTY_RESERVATIONID`. The Device Interface provides the
 corresponding `QDMI_DEVICE_JOB_PARAMETER_RESERVATIONID` and
-`QDMI_DEVICE_JOB_PROPERTY_RESERVATIONID` identifiers. Drivers and devices built
-against QDMI 1.4.0 may return `QDMI_ERROR_INVALIDARGUMENT` for these
-identifiers. When the application requests a specific reservation, surface this
-failure rather than submitting the job without the reservation.
+`QDMI_DEVICE_JOB_PROPERTY_RESERVATIONID` identifiers. Pass `NULL` to check
+support without changing the reservation. To select a different reservation, set
+its ID before submission.
+
+For jobs that create reservations, use the reservation ID to attach subsequent
+jobs. The job ID used for retrieval may differ from the reservation ID.
+
+Drivers and devices built against QDMI 1.4.0 may return
+`QDMI_ERROR_INVALIDARGUMENT` for these identifiers. When the application
+requests a specific reservation, surface this failure rather than submitting the
+job without the reservation.
 
 ### Canonical length and duration unit strings
 

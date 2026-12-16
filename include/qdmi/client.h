@@ -752,15 +752,25 @@ enum QDMI_JOB_PARAMETER_T {
   QDMI_JOB_PARAMETER_SEED = 3,
   /**
    * @brief `char*` (string) The ID of an existing provider reservation.
-   * @details The provider defines the ID syntax and validates the reservation.
-   * The reservation applies to every program in the job. Set this parameter
-   * before submitting the job. Passing `NULL` unsets the explicit ID and
-   * restores the device's default behavior.
+   * @details The reservation applies to all programs in the job. If the ID is
+   * omitted, the device may use a default reservation.
    * @par
-   * The size includes the terminating null character. A supporting
-   * implementation returns @ref QDMI_ERROR_INVALIDARGUMENT for an empty
-   * string or one without a terminator within that size. Implementations
-   * without reservation support return @ref QDMI_ERROR_NOTSUPPORTED.
+   * The provider defines the ID syntax. The ID must be nonempty and contain
+   * exactly one @c '\0' as its final byte. The size includes this byte.
+   * A supporting implementation must reject a malformed string with @ref
+   * QDMI_ERROR_INVALIDARGUMENT when the parameter is set.
+   * @par
+   * Setting a new ID replaces the previous ID. A failed call leaves the ID
+   * unchanged. Passing @c NULL checks support without changing the ID.
+   * @par
+   * The provider may defer validation of the reservation until submission
+   * or execution. If the provider rejects the specified reservation, the
+   * implementation must fail submission or set the job status to @ref
+   * QDMI_JOB_STATUS_FAILED. It must not execute the job under another
+   * reservation or without a reservation.
+   * @note Implementations without reservation support return @ref
+   * QDMI_ERROR_NOTSUPPORTED.
+   * @see QDMI_JOB_PROPERTY_RESERVATIONID
    * @see QDMI_DEVICE_JOB_PARAMETER_RESERVATIONID
    */
   QDMI_JOB_PARAMETER_RESERVATIONID = 4,
@@ -1022,13 +1032,20 @@ enum QDMI_JOB_PROPERTY_T {
   QDMI_JOB_PROPERTY_SEED = 6,
   /**
    * @brief `char*` (string) The reservation ID associated with the job.
-   * @details Returns the effective ID, including any device default when
-   * applicable. The returned size includes the terminating null character.
-   * A query returns @ref QDMI_ERROR_BADSTATE if a supporting implementation
-   * has no reservation associated with the job. It returns @ref
-   * QDMI_ERROR_NOTSUPPORTED if reservations are unsupported or reservation
-   * metadata is unavailable for a retrieved job.
-   * @see QDMI_JOB_PARAMETER_RESERVATIONID
+   * @details An implementation that accepts @ref
+   * QDMI_JOB_PARAMETER_RESERVATIONID must report the last ID set
+   * successfully, even before submission. If no ID was set, the query
+   * returns the ID of the default reservation, if any. The returned size
+   * includes the terminating null character.
+   * @par
+   * For a job that creates a reservation, this property identifies the
+   * reservation to use for subsequent jobs. The ID must be suitable for
+   * @ref QDMI_JOB_PARAMETER_RESERVATIONID and may differ from
+   * @ref QDMI_JOB_PROPERTY_ID.
+   * @par
+   * A query returns @ref QDMI_ERROR_BADSTATE if no reservation ID is
+   * available yet. It returns @ref QDMI_ERROR_NOTSUPPORTED if the property
+   * is unsupported or a retrieved job lacks reservation metadata.
    * @see QDMI_DEVICE_JOB_PROPERTY_RESERVATIONID
    */
   QDMI_JOB_PROPERTY_RESERVATIONID = 7,
@@ -1124,7 +1141,9 @@ QDMI_DRIVER_EXPORT int QDMI_job_query_property(QDMI_Job job,
  * status and wait for the job to finish.
  * @param[in] job The job to submit. Must not be @c NULL.
  * @return @ref QDMI_SUCCESS if the job was successfully submitted.
- * @return @ref QDMI_ERROR_INVALIDARGUMENT if @p job is @c NULL.
+ * @return @ref QDMI_ERROR_INVALIDARGUMENT if @p job is @c NULL or the
+ * provider rejects the reservation ID specified by @ref
+ * QDMI_JOB_PARAMETER_RESERVATIONID at submission.
  * @return @ref QDMI_ERROR_BADSTATE if a required program or format is missing
  * or the job was retrieved.
  * @return @ref QDMI_ERROR_PERMISSIONDENIED if the driver does not allow using
