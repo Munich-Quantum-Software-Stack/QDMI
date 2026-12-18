@@ -63,7 +63,7 @@ jobs:
           cmake -G Ninja -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_MQSS_QDMI_TESTS=ON $CMAKE_ARGS
           cmake --build build --config Release
       - name: Install Doxygen
-        uses: ssciwr/doxygen-install@fa3e94d34131d3990b6b8ba939ab982964aa3758 # v2.0.3
+        uses: ssciwr/doxygen-install@fd93124e8e362a6d3d5729760a200a5478a6b0e1 # v2.0.4
         with:
           version: "1.18.0"
       - name: Build docs
@@ -80,7 +80,7 @@ jobs:
           name: ${{ github.event_name == 'pull_request' && 'dev-' || '' }}cibw-wheels-${{ runner.runs-on }}
           path: wheelhouse/*.whl
       - name: Install the latest version of uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
           save-cache: ${{ github.ref == 'refs/heads/develop' }}
