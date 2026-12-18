@@ -62,6 +62,7 @@ cxx-qdmi = "cxx.qdmi.__main__:main"
 [dependency-groups]
 dev = [ { include-group = "test" } ]
 test = [
+  "coverage>=7.15.4",
   "pytest>=9.1.1",
   "pytest-console-scripts>=1.4.1",
   "pytest-cov>=7.1",
@@ -183,9 +184,12 @@ exclude = [
   "docs/**",
 ]
 
-[tool.ty.terminal]
-# Error if ty emits any warning-level diagnostics.
-error-on-warning = true
+[tool.ty.rules]
+all = "error"
+
+[tool.ty.analysis]
+strict-equality-semantics = true
+strict-generic-narrowing = true
 
 
 [tool.pytest]
