@@ -4,7 +4,7 @@ var searchData=
   ['i_20select_20compatible_20versions_1',['How do I select compatible versions?',['../md_docs_2faq.html#how-do-i-select-compatible-versions',1,'']]],
   ['i_20use_20qdmi_20from_20python_2',['Can I use QDMI from Python?',['../md_docs_2faq.html#can-i-use-qdmi-from-python',1,'']]],
   ['id_3',['Retrieving existing jobs by ID',['../md_UPGRADING.html#retrieving-existing-jobs-by-id',1,'']]],
-  ['ids_4',['IDs',['../md_docs_2rationale.html#queries-catalogues-and-stable-ids',1,'Queries, Catalogues, and Stable IDs'],['../md_UPGRADING.html#replaceable-qdmi-drivers-and-stable-device-ids',1,'Replaceable QDMI drivers and stable device IDs']]],
+  ['ids_4',['IDs',['../md_UPGRADING.html#optional-job-reservation-ids',1,'Optional job reservation IDs'],['../md_docs_2rationale.html#queries-catalogues-and-stable-ids',1,'Queries, Catalogues, and Stable IDs'],['../md_UPGRADING.html#replaceable-qdmi-drivers-and-stable-device-ids',1,'Replaceable QDMI drivers and stable device IDs']]],
   ['ids_20and_20symbol_20prefixes_20exported_20from_20device_20targets_5',['Stable device IDs and symbol prefixes exported from device targets',['../md_UPGRADING.html#stable-device-ids-and-symbol-prefixes-exported-from-device-targets',1,'']]],
   ['implementation_6',['Testing a device implementation',['../md_docs_2testing.html',1,'']]],
   ['implementations_7',['Required Changes for Device Implementations',['../md_UPGRADING.html#required-changes-for-device-implementations',1,'']]],

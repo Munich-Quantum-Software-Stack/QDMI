@@ -669,7 +669,7 @@ Functions</h2></td></tr>
 <div class="line"><span class="comment">// Query the property.</span></div>
 <div class="line"><a class="code hl_function" href="#ga42686f735d112236118b5e033a6c8194">QDMI_device_job_query_property</a>(</div>
 <div class="line">  job, <a class="code hl_enumvalue" href="constants_8h.html#a6e4d18c7fa5d383bbcc1498abe090d4fad991a6a3b0a17e58b59f9180463855ec">QDMI_DEVICE_JOB_PROPERTY_ID</a>, size, <span class="keywordtype">id</span>.data(), <span class="keyword">nullptr</span>);</div>
-<div class="ttc" id="aconstants_8h_html_a6e4d18c7fa5d383bbcc1498abe090d4fad991a6a3b0a17e58b59f9180463855ec"><div class="ttname"><a href="constants_8h.html#a6e4d18c7fa5d383bbcc1498abe090d4fad991a6a3b0a17e58b59f9180463855ec">QDMI_DEVICE_JOB_PROPERTY_ID</a></div><div class="ttdeci">@ QDMI_DEVICE_JOB_PROPERTY_ID</div><div class="ttdoc">char* (string) The job&#39;s ID.</div><div class="ttdef"><b>Definition</b> constants.h:294</div></div>
+<div class="ttc" id="aconstants_8h_html_a6e4d18c7fa5d383bbcc1498abe090d4fad991a6a3b0a17e58b59f9180463855ec"><div class="ttname"><a href="constants_8h.html#a6e4d18c7fa5d383bbcc1498abe090d4fad991a6a3b0a17e58b59f9180463855ec">QDMI_DEVICE_JOB_PROPERTY_ID</a></div><div class="ttdeci">@ QDMI_DEVICE_JOB_PROPERTY_ID</div><div class="ttdoc">char* (string) The job&#39;s ID.</div><div class="ttdef"><b>Definition</b> constants.h:318</div></div>
 <div class="ttc" id="agroup__device__job__interface_html_ga42686f735d112236118b5e033a6c8194"><div class="ttname"><a href="#ga42686f735d112236118b5e033a6c8194">QDMI_device_job_query_property</a></div><div class="ttdeci">int QDMI_device_job_query_property(QDMI_Device_Job job, QDMI_Device_Job_Property prop, size_t size, void *value, size_t *size_ret)</div><div class="ttdoc">Query a job property.</div></div>
 </div><!-- fragment --> </dd></dl>
 
@@ -699,11 +699,15 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="constants_8h.html#a450b1adf81abc6f0accbf0ce4abe92f8a8039f5cd8202553b2a91a1c0b01d6751" title="QDMI_SUCCESS">QDMI_SUCCESS</a> if the job was successfully submitted. </dd>
 <dd>
-<a class="el" href="constants_8h.html#a450b1adf81abc6f0accbf0ce4abe92f8a72b5274b4f2a76101255ac8409410642" title="QDMI_ERROR_INVALIDARGUMENT">QDMI_ERROR_INVALIDARGUMENT</a> if <code class="param">job</code> is <code>NULL</code>. </dd>
+<a class="el" href="constants_8h.html#a450b1adf81abc6f0accbf0ce4abe92f8a72b5274b4f2a76101255ac8409410642" title="QDMI_ERROR_INVALIDARGUMENT">QDMI_ERROR_INVALIDARGUMENT</a> if <code class="param">job</code> is <code>NULL</code> or the specified reservation ID is invalid for this job. </dd>
 <dd>
-<a class="el" href="constants_8h.html#a450b1adf81abc6f0accbf0ce4abe92f8a916e0810bf915e2ad67f2c1430c54fec" title="QDMI_ERROR_BADSTATE">QDMI_ERROR_BADSTATE</a> if a required program or format is missing, the job was retrieved with <a class="el" href="#ga936ccc97552a744032edbeb840aaccba" title="QDMI_device_session_retrieve_device_job_by_id">QDMI_device_session_retrieve_device_job_by_id</a>. </dd>
+<a class="el" href="constants_8h.html#a450b1adf81abc6f0accbf0ce4abe92f8a03b271eb2b26780e3152e13e3e7ef7be" title="QDMI_ERROR_NOTFOUND">QDMI_ERROR_NOTFOUND</a> if the provider reports that the specified reservation does not exist. </dd>
 <dd>
-<a class="el" href="constants_8h.html#a450b1adf81abc6f0accbf0ce4abe92f8ab875f28072043ad44f7ee5290bba8d01" title="QDMI_ERROR_PERMISSIONDENIED">QDMI_ERROR_PERMISSIONDENIED</a> if the device does not allow using the <a class="el" href="group__device__job__interface.html" title="QDMI Device Job Interface">device job interface</a> for the current session. </dd>
+<a class="el" href="constants_8h.html#a450b1adf81abc6f0accbf0ce4abe92f8a916e0810bf915e2ad67f2c1430c54fec" title="QDMI_ERROR_BADSTATE">QDMI_ERROR_BADSTATE</a> if a required program or format is missing or the job was retrieved with <a class="el" href="#ga936ccc97552a744032edbeb840aaccba" title="QDMI_device_session_retrieve_device_job_by_id">QDMI_device_session_retrieve_device_job_by_id</a>. </dd>
+<dd>
+<a class="el" href="constants_8h.html#a450b1adf81abc6f0accbf0ce4abe92f8ab875f28072043ad44f7ee5290bba8d01" title="QDMI_ERROR_PERMISSIONDENIED">QDMI_ERROR_PERMISSIONDENIED</a> if the current session is not authorized to submit the job or to use the specified reservation. </dd>
+<dd>
+<a class="el" href="constants_8h.html#a450b1adf81abc6f0accbf0ce4abe92f8acf9abde59858a1087762ba3e287e9fdd" title="QDMI_ERROR_TIMEOUT">QDMI_ERROR_TIMEOUT</a> if a request times out during submission. A timeout does not imply that the provider rejected the job. </dd>
 <dd>
 <a class="el" href="constants_8h.html#a450b1adf81abc6f0accbf0ce4abe92f8a0cf40a28841e7b8bcba223ae28a3713d" title="QDMI_ERROR_OUTOFMEM">QDMI_ERROR_OUTOFMEM</a> if the device cannot allocate job results. </dd>
 <dd>
@@ -896,7 +900,7 @@ Functions</h2></td></tr>
 <div class="line"><a class="code hl_function" href="#gaaefb46a6d128a080329759ad21425c5e">QDMI_device_job_get_results</a>(</div>
 <div class="line">  job, 0, <a class="code hl_enumvalue" href="constants_8h.html#aa154b942b0f67e437c393ad7b33cadd1ae878a5198fe5907bd3c7683a6ccaab97">QDMI_JOB_RESULT_SHOTS</a>, size, shots.data(), <span class="keyword">nullptr</span>);</div>
 <div class="line">shots.pop_back();</div>
-<div class="ttc" id="aconstants_8h_html_aa154b942b0f67e437c393ad7b33cadd1ae878a5198fe5907bd3c7683a6ccaab97"><div class="ttname"><a href="constants_8h.html#aa154b942b0f67e437c393ad7b33cadd1ae878a5198fe5907bd3c7683a6ccaab97">QDMI_JOB_RESULT_SHOTS</a></div><div class="ttdeci">@ QDMI_JOB_RESULT_SHOTS</div><div class="ttdoc">char* (string) The results of the individual shots as a comma-separated list, for example,...</div><div class="ttdef"><b>Definition</b> constants.h:1296</div></div>
+<div class="ttc" id="aconstants_8h_html_aa154b942b0f67e437c393ad7b33cadd1ae878a5198fe5907bd3c7683a6ccaab97"><div class="ttname"><a href="constants_8h.html#aa154b942b0f67e437c393ad7b33cadd1ae878a5198fe5907bd3c7683a6ccaab97">QDMI_JOB_RESULT_SHOTS</a></div><div class="ttdeci">@ QDMI_JOB_RESULT_SHOTS</div><div class="ttdoc">char* (string) The results of the individual shots as a comma-separated list, for example,...</div><div class="ttdef"><b>Definition</b> constants.h:1340</div></div>
 <div class="ttc" id="agroup__device__job__interface_html_gaaefb46a6d128a080329759ad21425c5e"><div class="ttname"><a href="#gaaefb46a6d128a080329759ad21425c5e">QDMI_device_job_get_results</a></div><div class="ttdeci">int QDMI_device_job_get_results(QDMI_Device_Job job, size_t program_index, QDMI_Job_Result result, size_t size, void *data, size_t *size_ret)</div><div class="ttdoc">Retrieve one program&#39;s results from a job.</div></div>
 </div><!-- fragment --> </dd></dl>
 
