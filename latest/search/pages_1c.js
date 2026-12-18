@@ -18,12 +18,14 @@ var searchData=
   ['why_20does_20qdmi_20use_20opaque_20pointers_15',['Why does QDMI use opaque pointers?',['../md_docs_2rationale.html#rationale-opaque-pointers',1,'']]],
   ['why_20is_20it_20written_20in_20c_20and_20not_20in_20python_16',['Why is it written in C and not in Python?',['../md_docs_2faq.html#why-is-it-written-in-c-and-not-in-python',1,'']]],
   ['why_20restrict_20shared_20library_20exports_17',['Why restrict shared-library exports?',['../md_docs_2rationale.html#rationale-exports',1,'']]],
-  ['with_20cmake_18',['Using QDMI with CMake',['../md_docs_2installation.html',1,'']]],
-  ['with_20fetchcontent_19',['Embed the Source with FetchContent',['../md_docs_2installation.html#embed-the-source-with-fetchcontent',1,'']]],
-  ['with_20mqt_20core_20',['Run a Circuit with MQT Core',['../md_docs_2getting__started.html#getting-started-python',1,'']]],
-  ['work_21',['Europe: EuroHPC and EQS3 Integration Work',['../md_docs_2ecosystem.html#europe-eurohpc-and-eqs3-integration-work',1,'']]],
-  ['workflow_22',['Workflow',['../md_docs_2getting__started.html#getting-started-workflow',1,'Follow the Application Workflow'],['../md_docs_2contributing.html#pull-request-workflow',1,'Pull Request Workflow']]],
-  ['working_20on_20source_20code_23',['Working on Source Code',['../md_docs_2contributing.html#working-on-source-code',1,'']]],
-  ['working_20on_20the_20documentation_24',['Working on the Documentation',['../md_docs_2contributing.html#working-on-the-documentation',1,'']]],
-  ['written_20in_20c_20and_20not_20in_20python_25',['Why is it written in C and not in Python?',['../md_docs_2faq.html#why-is-it-written-in-c-and-not-in-python',1,'']]]
+  ['with_201_204_200_20implementations_18',['Work with 1.4.0 implementations',['../md_UPGRADING.html#work-with-140-implementations',1,'']]],
+  ['with_20cmake_19',['Using QDMI with CMake',['../md_docs_2installation.html',1,'']]],
+  ['with_20fetchcontent_20',['Embed the Source with FetchContent',['../md_docs_2installation.html#embed-the-source-with-fetchcontent',1,'']]],
+  ['with_20mqt_20core_21',['Run a Circuit with MQT Core',['../md_docs_2getting__started.html#getting-started-python',1,'']]],
+  ['work_22',['Europe: EuroHPC and EQS3 Integration Work',['../md_docs_2ecosystem.html#europe-eurohpc-and-eqs3-integration-work',1,'']]],
+  ['work_20with_201_204_200_20implementations_23',['Work with 1.4.0 implementations',['../md_UPGRADING.html#work-with-140-implementations',1,'']]],
+  ['workflow_24',['Workflow',['../md_docs_2getting__started.html#getting-started-workflow',1,'Follow the Application Workflow'],['../md_docs_2contributing.html#pull-request-workflow',1,'Pull Request Workflow']]],
+  ['working_20on_20source_20code_25',['Working on Source Code',['../md_docs_2contributing.html#working-on-source-code',1,'']]],
+  ['working_20on_20the_20documentation_26',['Working on the Documentation',['../md_docs_2contributing.html#working-on-the-documentation',1,'']]],
+  ['written_20in_20c_20and_20not_20in_20python_27',['Why is it written in C and not in Python?',['../md_docs_2faq.html#why-is-it-written-in-c-and-not-in-python',1,'']]]
 ];

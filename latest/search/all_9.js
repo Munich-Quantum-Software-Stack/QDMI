@@ -6,7 +6,7 @@ var searchData=
   ['deployment_20responsibilities_3',['Deployment Responsibilities',['../md_docs_2ecosystem.html#ecosystem-operations',1,'']]],
   ['develops_20it_4',['Where is QDMI used, and who develops it?',['../md_docs_2faq.html#where-is-qdmi-used-and-who-develops-it',1,'']]],
   ['device_5',['Device',['../md_docs_2getting__started.html#getting-started-external',1,'Configure an External Device'],['../md_docs_2examples.html#device',1,'Implementing a Device'],['../md_docs_2getting__started.html#getting-started-runtime',1,'Move to a Simulator or External Device']]],
-  ['device_6',['device',['../md_docs_2tutorial.html#tutorial-next-steps',1,'Check the whole device'],['../md_docs_2templates.html#template-configure',1,'Configure the device'],['../md_docs_2tutorial.html',1,'Implement a QDMI device'],['../md_docs_2templates.html#template-working',1,'Implement the device']]],
+  ['device_6',['device',['../md_UPGRADING.html#build-and-test-a-device',1,'Build and test a device'],['../md_docs_2tutorial.html#tutorial-next-steps',1,'Check the whole device'],['../md_docs_2templates.html#template-configure',1,'Configure the device'],['../md_docs_2tutorial.html',1,'Implement a QDMI device'],['../md_docs_2templates.html#template-working',1,'Implement the device']]],
   ['device_20ids_7',['Replaceable QDMI drivers and stable device IDs',['../md_UPGRADING.html#replaceable-qdmi-drivers-and-stable-device-ids',1,'']]],
   ['device_20ids_20and_20symbol_20prefixes_20exported_20from_20device_20targets_8',['Stable device IDs and symbol prefixes exported from device targets',['../md_UPGRADING.html#stable-device-ids-and-symbol-prefixes-exported-from-device-targets',1,'']]],
   ['device_20implementation_9',['Testing a device implementation',['../md_docs_2testing.html',1,'']]],
@@ -43,10 +43,9 @@ var searchData=
   ['does_20installing_20qdmi_20let_20me_20run_20a_20quantum_20program_40',['Does installing QDMI let me run a quantum program?',['../md_docs_2faq.html#does-installing-qdmi-let-me-run-a-quantum-program',1,'']]],
   ['does_20qdmi_20not_20define_20individual_20functions_20for_20each_20property_41',['Why does QDMI not define individual functions for each property?',['../md_docs_2rationale.html#rationale-properties',1,'']]],
   ['does_20qdmi_20use_20opaque_20pointers_42',['Why does QDMI use opaque pointers?',['../md_docs_2rationale.html#rationale-opaque-pointers',1,'']]],
-  ['domains_43',['Operation parameter domains',['../md_UPGRADING.html#operation-parameter-domains',1,'']]],
-  ['driver_44',['Implementing a QDMI Driver',['../md_docs_2examples.html#driver',1,'']]],
-  ['drivers_20and_20stable_20device_20ids_45',['Replaceable QDMI drivers and stable device IDs',['../md_UPGRADING.html#replaceable-qdmi-drivers-and-stable-device-ids',1,'']]],
-  ['duration_20breaking_20change_46',['Units for Length and Duration (Breaking Change)',['../md_UPGRADING.html#units-for-length-and-duration-breaking-change',1,'']]],
-  ['duration_20unit_20strings_47',['Canonical length and duration unit strings',['../md_UPGRADING.html#canonical-length-and-duration-unit-strings',1,'']]],
-  ['dynamic_20content_48',['Dynamic Content',['../md_docs_2contributing.html#dynamic-content',1,'']]]
+  ['driver_43',['Implementing a QDMI Driver',['../md_docs_2examples.html#driver',1,'']]],
+  ['drivers_20and_20stable_20device_20ids_44',['Replaceable QDMI drivers and stable device IDs',['../md_UPGRADING.html#replaceable-qdmi-drivers-and-stable-device-ids',1,'']]],
+  ['duration_20breaking_20change_45',['Units for Length and Duration (Breaking Change)',['../md_UPGRADING.html#units-for-length-and-duration-breaking-change',1,'']]],
+  ['duration_20unit_20strings_46',['Canonical length and duration unit strings',['../md_UPGRADING.html#canonical-length-and-duration-unit-strings',1,'']]],
+  ['dynamic_20content_47',['Dynamic Content',['../md_docs_2contributing.html#dynamic-content',1,'']]]
 ];

@@ -101,7 +101,7 @@
                 <td id="projectalign">
                   <div id="projectname">
                     QDMI<span id="projectnumber"
-                      >&#160;v1.4.1-dev</span
+                      >&#160;v1.4.1</span
                     >
                   </div>
                   <div id="projectbrief">Quantum Device Management Interface</div>
@@ -195,10 +195,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2getti
 <p>Both examples run locally. You can try either one without installing the <a class="el" href="md_docs_2installation.html" title="Using QDMI with CMake">QDMI headers</a> separately or setting up a cloud account.</p>
 <h1 class="doxsection"><a class="anchor" id="getting-started-python"></a>
 Run a Circuit with MQT Core</h1>
-<p>Use <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> to create a project with Python 3.14 and the released MQT Core package. Run these commands from the directory where you want to keep the project.</p>
+<p>Use <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> to create a project with Python 3.14 and MQT Core. Run these commands from the directory where you want to keep the project.</p>
 <div class="fragment"><div class="line">uv init --python 3.14 qdmi-demo</div>
 <div class="line">cd qdmi-demo</div>
-<div class="line">uv add &quot;mqt-core==4.2.1&quot;</div>
+<div class="line">uv add mqt-core</div>
 </div><!-- fragment --><p>uv manages the interpreter and the project's virtual environment. It records the Python version in <span class="tt">.python-version</span>, the dependency in <span class="tt">pyproject.toml</span> and the resolved versions in <span class="tt">uv.lock</span>. Keep these files together so you can reproduce the run on another machine.</p>
 <p>Replace the contents of <span class="tt">main.py</span> with the code below. We first list the devices in the <a href="https://mqt.readthedocs.io/projects/core/stable/qdmi/configuration.html">MQT Core catalogue</a>. We then open DDSIM and run a circuit that measures a single qubit.</p>
 <div class="fragment"><div class="line"><span class="keyword">from</span> mqt.core.qdmi <span class="keyword">import</span> ProgramFormat, device_ids, open_device</div>
@@ -223,7 +223,7 @@ Run a Circuit with MQT Core</h1>
 <h1 class="doxsection"><a class="anchor" id="getting-started-build"></a>
 Build the Local Examples</h1>
 <p>You need Git, CMake 3.28 or newer, and C11 and C++20 compilers. Configuration fetches GoogleTest and initially needs network access. From a new checkout:</p>
-<div class="fragment"><div class="line">git clone --branch v1.4.0 https://github.com/Munich-Quantum-Software-Stack/QDMI.git</div>
+<div class="fragment"><div class="line">git clone --branch v1.4.1 https://github.com/Munich-Quantum-Software-Stack/QDMI.git</div>
 <div class="line">cd QDMI</div>
 <div class="line"> </div>
 <div class="line">cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \</div>
@@ -239,7 +239,7 @@ Verify Discovery, Submission, and Results</h1>
 <p>The driver tests also cover missing libraries, duplicate device IDs and recovery after a failed allocation. Read-only sessions skip the tests that submit jobs or retrieve results. The corresponding read/write tests should pass.</p>
 <p>To run the full suite, use the following command.</p>
 <div class="fragment"><div class="line">ctest --test-dir build -C Release --output-on-failure</div>
-</div><!-- fragment --><p>The assertions and API calls are in <a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/blob/v1.4.0/test/test_qdmi.cpp"><span class="tt">test/test_qdmi.cpp</span></a>, with session and configuration setup in <a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/blob/v1.4.0/test/utils/test_impl.cpp"><span class="tt">test/utils/test_impl.cpp</span></a>. These tests also run in QDMI's CI.</p>
+</div><!-- fragment --><p>The assertions and API calls are in <a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/blob/v1.4.1/test/test_qdmi.cpp"><span class="tt">test/test_qdmi.cpp</span></a>, with session and configuration setup in <a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/blob/v1.4.1/test/utils/test_impl.cpp"><span class="tt">test/utils/test_impl.cpp</span></a>. These tests also run in QDMI's CI.</p>
 <h1 class="doxsection"><a class="anchor" id="getting-started-workflow"></a>
 Follow the Application Workflow</h1>
 <p>An application talks to the driver through the <a class="el" href="group__client__interface.html" title="QDMI Client Interface">QDMI Client Interface</a>.</p>

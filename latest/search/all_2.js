@@ -21,7 +21,7 @@ var searchData=
   ['2026_2007_2008_18',['&lt;a href=&quot;https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.3.2&quot;&gt;1.3.2&lt;/a&gt; - 2026-07-08',['../md_CHANGELOG.html#autotoc_md132---2026-07-08',1,'']]],
   ['2026_2008_2019_19',['&lt;a href=&quot;https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.3.3&quot;&gt;1.3.3&lt;/a&gt; - 2026-08-19',['../md_CHANGELOG.html#autotoc_md133---2026-08-19',1,'']]],
   ['2026_2010_2011_20',['&lt;a href=&quot;https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.4.0&quot;&gt;1.4.0&lt;/a&gt; - 2026-10-11',['../md_CHANGELOG.html#autotoc_md140---2026-10-11',1,'']]],
-  ['21_21',['21',['../md_CHANGELOG.html#autotoc_md130---2026-04-21',1,'&lt;a href=&quot;https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.3.0&quot;&gt;1.3.0&lt;/a&gt; - 2026-04-21'],['../md_CHANGELOG.html#autotoc_md131---2026-05-21',1,'&lt;a href=&quot;https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.3.1&quot;&gt;1.3.1&lt;/a&gt; - 2026-05-21']]],
-  ['22_22',['&lt;a href=&quot;https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.2.1&quot;&gt;1.2.1&lt;/a&gt; - 2025-12-22',['../md_CHANGELOG.html#autotoc_md121---2025-12-22',1,'']]],
-  ['28_23',['CMake 3.28',['../md_UPGRADING.html#cmake-328',1,'']]]
+  ['2026_2012_2018_21',['&lt;a href=&quot;https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.4.1&quot;&gt;1.4.1&lt;/a&gt; - 2026-12-18',['../md_CHANGELOG.html#autotoc_md141---2026-12-18',1,'']]],
+  ['21_22',['21',['../md_CHANGELOG.html#autotoc_md130---2026-04-21',1,'&lt;a href=&quot;https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.3.0&quot;&gt;1.3.0&lt;/a&gt; - 2026-04-21'],['../md_CHANGELOG.html#autotoc_md131---2026-05-21',1,'&lt;a href=&quot;https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.3.1&quot;&gt;1.3.1&lt;/a&gt; - 2026-05-21']]],
+  ['22_23',['&lt;a href=&quot;https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.2.1&quot;&gt;1.2.1&lt;/a&gt; - 2025-12-22',['../md_CHANGELOG.html#autotoc_md121---2025-12-22',1,'']]]
 ];

@@ -101,7 +101,7 @@
                 <td id="projectalign">
                   <div id="projectname">
                     QDMI<span id="projectnumber"
-                      >&#160;v1.4.1-dev</span
+                      >&#160;v1.4.1</span
                     >
                   </div>
                   <div id="projectbrief">Quantum Device Management Interface</div>
@@ -194,7 +194,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2testi
 <h1 class="doxsection"><a class="anchor" id="add-the-suite-to-a-test"></a>
 Add the suite to a test</h1>
 <p>With CMake 3.28 or later, use QDMI from a source checkout or an installation that provides <span class="tt">qdmi_add_device_conformance_tests</span>. Link your test executable to the implementation and supply GoogleTest as usual. The second argument is the device's C symbol prefix.</p>
-<div class="fragment"><div class="line">find_package(qdmi CONFIG REQUIRED)</div>
+<div class="fragment"><div class="line">find_package(qdmi 1.4.1 CONFIG REQUIRED)</div>
 <div class="line">find_package(GTest CONFIG REQUIRED)</div>
 <div class="line">add_executable(device_tests test_device.cpp)</div>
 <div class="line">target_link_libraries(device_tests PRIVATE my-device GTest::gtest_main)</div>

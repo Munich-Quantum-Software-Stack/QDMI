@@ -312,6 +312,6 @@ var searchData=
   ['query_20and_20timeout_20breaking_20change_309',['Job Property Query and Timeout (Breaking Change)',['../md_UPGRADING.html#job-property-query-and-timeout-breaking-change',1,'']]],
   ['query_20functions_20non_20breaking_310',['New Job Property Query Functions (Non-Breaking)',['../md_UPGRADING.html#new-job-property-query-functions-non-breaking',1,'']]],
   ['query_20interface_311',['Query Interface',['../group__client__query__interface.html',1,'QDMI Client Query Interface'],['../group__device__query__interface.html',1,'QDMI Device Query Interface']]],
-  ['queue_20properties_312',['Optional queue properties',['../md_UPGRADING.html#optional-queue-properties',1,'']]],
-  ['quil_20programs_313',['Quil programs',['../md_UPGRADING.html#quil-programs',1,'']]]
+  ['query_20operation_20support_312',['Query operation support',['../md_UPGRADING.html#query-operation-support',1,'']]],
+  ['queue_20properties_313',['Optional queue properties',['../md_UPGRADING.html#optional-queue-properties',1,'']]]
 ];

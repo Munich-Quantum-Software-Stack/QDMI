@@ -17,6 +17,6 @@ var searchData=
   ['queries_20catalogues_20and_20stable_20ids_14',['Queries, Catalogues, and Stable IDs',['../md_docs_2rationale.html#queries-catalogues-and-stable-ids',1,'']]],
   ['query_20and_20timeout_20breaking_20change_15',['Job Property Query and Timeout (Breaking Change)',['../md_UPGRADING.html#job-property-query-and-timeout-breaking-change',1,'']]],
   ['query_20functions_20non_20breaking_16',['New Job Property Query Functions (Non-Breaking)',['../md_UPGRADING.html#new-job-property-query-functions-non-breaking',1,'']]],
-  ['queue_20properties_17',['Optional queue properties',['../md_UPGRADING.html#optional-queue-properties',1,'']]],
-  ['quil_20programs_18',['Quil programs',['../md_UPGRADING.html#quil-programs',1,'']]]
+  ['query_20operation_20support_17',['Query operation support',['../md_UPGRADING.html#query-operation-support',1,'']]],
+  ['queue_20properties_18',['Optional queue properties',['../md_UPGRADING.html#optional-queue-properties',1,'']]]
 ];

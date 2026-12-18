@@ -101,7 +101,7 @@
                 <td id="projectalign">
                   <div id="projectname">
                     QDMI<span id="projectnumber"
-                      >&#160;v1.4.1-dev</span
+                      >&#160;v1.4.1</span
                     >
                   </div>
                   <div id="projectbrief">Quantum Device Management Interface</div>
@@ -193,19 +193,23 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_CHANGELOG.h
 <p>All notable changes to this project will be described in this document. The format is based on a mixture of <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a> and <a href="https://common-changelog.org">Common Changelog</a>.</p>
 <p>This project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>, with the exception that minor releases may include breaking changes. Particularly, QDMI device implementations compiled against a particular version <span class="tt">1.x.y</span> of the QDMI headers are expected to be compatible with QDMI drivers and, hence, QDMI clients compiled against any patch release in the <span class="tt">1.x</span> series, but not necessarily with QDMI drivers and clients compiled against a different minor or major version.</p>
 <h1 class="doxsection"><a class="anchor" id="unreleased"></a>
-<a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/compare/v1.4.0...HEAD">Unreleased</a></h1>
+<a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/compare/v1.4.1...HEAD">Unreleased</a></h1>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md141---2026-12-18"></a>
+<a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.4.1">1.4.1</a> - 2026-12-18</h1>
+<p><em>If you are upgrading: please see <a class="el" href="md_UPGRADING.html#autotoc_md141" title="&lt;a href=&quot;https://github.com/Munich-Quantum-Software-Stack/QDMI/compare/v1.4.0...v1.4.1&quot; &gt;1.4.1&lt;/a&gt;">`UPGRADING.md`</a>.</em></p>
 <h2 class="doxsection"><a class="anchor" id="added"></a>
 Added</h2>
 <ul>
 <li>✨ Allow jobs to use an existing provider reservation and query its ID (<a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/627">#627</a>) (<a href="https://github.com/burgholzer">@burgholzer</a>)</li>
-<li>✨ Add the <span class="tt"><a class="el" href="constants_8h.html#a3eff3252203fcad146d5896e4466ec09aa0980148d83555bc918f9d9976a1922c" title="Value 9 is reserved for the removed batch-job format; do not reuse it.">QDMI_PROGRAM_FORMAT_QUIL</a></span> program format for Quil programs (<a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/626">#626</a>) (<a href="https://github.com/stonea">@stonea</a>)</li>
-<li>✨ Add an optional provider backend selector for device sessions (<a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/624">#624</a>) (<a href="https://github.com/marcelwa">@marcelwa</a>)</li>
+<li>✅ Check that Quil programs include the terminating null byte in the device conformance suite (<a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/628">#628</a>) (<a href="https://github.com/burgholzer">@burgholzer</a>)</li>
+<li>✨ Add <span class="tt"><a class="el" href="constants_8h.html#a3eff3252203fcad146d5896e4466ec09aa0980148d83555bc918f9d9976a1922c" title="Value 9 is reserved for the removed batch-job format; do not reuse it.">QDMI_PROGRAM_FORMAT_QUIL</a></span> for Quil programs (<a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/626">#626</a>) (<a href="https://github.com/stonea">@stonea</a>)</li>
 <li>✨ Report support for arbitrary positive controls on individual gates (<a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/625">#625</a>) (<a href="https://github.com/burgholzer">@burgholzer</a>)</li>
+<li>✨ Add an optional provider backend selector for device sessions (<a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/624">#624</a>) (<a href="https://github.com/marcelwa">@marcelwa</a>)</li>
 <li>✨ Add an optional project ID for device sessions (<a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/623">#623</a>) (<a href="https://github.com/burgholzer">@burgholzer</a>)</li>
 <li>✨ Add an optional device session timeout for individual transport requests (<a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/622">#622</a>) (<a href="https://github.com/burgholzer">@burgholzer</a>)</li>
 <li>✨ Report full connectivity and operation applicability through standard QDMI properties (<a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/621">#621</a>) (<a href="https://github.com/burgholzer">@burgholzer</a>)</li>
 <li>✨ Let devices report the parameter values they support for each operation (<a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/619">#619</a>) (<a href="https://github.com/burgholzer">@burgholzer</a>)</li>
-<li>🧪 Provide reusable offline device conformance checks for session, property query, and job interfaces, including ownership and indexed retrieval of a fixture-supplied program. Use the checks in the C++ example and device template (<a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/591">#591</a>) (<a href="https://github.com/marcelwa">@marcelwa</a>, <a href="https://github.com/denialhaag">@denialhaag</a>, <a href="https://github.com/burgholzer">@burgholzer</a>).</li>
+<li>🧪 Add reusable offline conformance tests for device sessions, property queries and jobs. Run them in the C++ example and device template (<a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/591">#591</a>) (<a href="https://github.com/marcelwa">@marcelwa</a>, <a href="https://github.com/denialhaag">@denialhaag</a>, <a href="https://github.com/burgholzer">@burgholzer</a>)</li>
 <li>✨ Add optional per-job simulator seeds with readback and reproducible program batches (<a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/618">#618</a>) (<a href="https://github.com/burgholzer">@burgholzer</a>)</li>
 </ul>
 <h2 class="doxsection"><a class="anchor" id="changed"></a>
@@ -213,13 +217,13 @@ Changed</h2>
 <ul>
 <li>📝 Show how to run a local job with MQT Core and build a QDMI device in four testable steps (<a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/629">#629</a>) (<a href="https://github.com/burgholzer">@burgholzer</a>)</li>
 <li>⬆️ Update <a href="https://github.com/munich-quantum-toolkit/workflows">munich-quantum-toolkit/workflows</a> to <span class="tt">v3.0.0</span> (<a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/620">#620</a>) (<a href="https://github.com/denialhaag">@denialhaag</a>)</li>
-<li>🔧 Require CMake 3.28 for QDMI and device projects generated from its template. Support CMake policies through 4.5 (<a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/591">#591</a>) (<a href="https://github.com/marcelwa">@marcelwa</a>, <a href="https://github.com/denialhaag">@denialhaag</a>, <a href="https://github.com/burgholzer">@burgholzer</a>).</li>
+<li>🔧 Require CMake 3.28 for QDMI and device projects generated from its template. Support CMake policies through 4.5 (<a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/591">#591</a>) (<a href="https://github.com/marcelwa">@marcelwa</a>, <a href="https://github.com/denialhaag">@denialhaag</a>, <a href="https://github.com/burgholzer">@burgholzer</a>)</li>
 <li>📝 Define canonical ASCII symbols for length and duration units, and clarify how their prefixes combine with scale factors (<a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/593">#593</a>) (<a href="https://github.com/marcelwa">@marcelwa</a>)</li>
 </ul>
 <h2 class="doxsection"><a class="anchor" id="fixed"></a>
 Fixed</h2>
 <ul>
-<li>🐛 Return <span class="tt"><a class="el" href="constants_8h.html#a450b1adf81abc6f0accbf0ce4abe92f8a916e0810bf915e2ad67f2c1430c54fec" title="Resource is in the wrong state for the operation.">QDMI_ERROR_BADSTATE</a></span> when initializing an already initialized C++ example device session (<a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/591">#591</a>) (<a href="https://github.com/marcelwa">@marcelwa</a>, <a href="https://github.com/denialhaag">@denialhaag</a>, <a href="https://github.com/burgholzer">@burgholzer</a>).</li>
+<li>🐛 Return <span class="tt"><a class="el" href="constants_8h.html#a450b1adf81abc6f0accbf0ce4abe92f8a916e0810bf915e2ad67f2c1430c54fec" title="Resource is in the wrong state for the operation.">QDMI_ERROR_BADSTATE</a></span> when initializing an already initialized C++ example device session (<a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/591">#591</a>) (<a href="https://github.com/marcelwa">@marcelwa</a>, <a href="https://github.com/denialhaag">@denialhaag</a>, <a href="https://github.com/burgholzer">@burgholzer</a>)</li>
 <li>🐛 Export the <span class="tt">VERSION</span> property of the installed <span class="tt">qdmi::qdmi</span> CMake target (<a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/616">#616</a>) (<a href="https://github.com/burgholzer">@burgholzer</a>)</li>
 </ul>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md140---2026-10-11"></a>

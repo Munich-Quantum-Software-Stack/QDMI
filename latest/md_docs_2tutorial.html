@@ -101,7 +101,7 @@
                 <td id="projectalign">
                   <div id="projectname">
                     QDMI<span id="projectnumber"
-                      >&#160;v1.4.1-dev</span
+                      >&#160;v1.4.1</span
                     >
                   </div>
                   <div id="projectbrief">Quantum Device Management Interface</div>
@@ -202,8 +202,8 @@ Checkpoints</h1>
 </ol>
 <h1 class="doxsection"><a class="anchor" id="tutorial-create"></a>
 Generate the project</h1>
-<p>Use Git, CMake 3.28 or newer, a C11 compiler and a C++20 compiler. The first configure downloads GoogleTest. These commands use a POSIX shell and the development version of the <a class="el" href="md_docs_2templates.html" title="Template">device template</a>. The numbered checkpoints are new in 1.4.1. Use the same QDMI checkout for generation and compilation.</p>
-<div class="fragment"><div class="line">git clone --branch develop https://github.com/Munich-Quantum-Software-Stack/QDMI.git</div>
+<p>Use Git, CMake 3.28 or newer, a C11 compiler and a C++20 compiler. The first configure downloads GoogleTest. Run the following commands in a POSIX shell. Use the same QDMI checkout to generate the <a class="el" href="md_docs_2templates.html" title="Template">device template</a> and build your device.</p>
+<div class="fragment"><div class="line">git clone --branch v1.4.1 https://github.com/Munich-Quantum-Software-Stack/QDMI.git</div>
 <div class="line">cd QDMI</div>
 <div class="line">cmake -S . -B build/tutorial -DQDMI_GENERATE_TEMPLATE=ON \</div>
 <div class="line">  -DTEMPLATE_PREFIX=MY -DTEMPLATE_TEST_SUITE=ON \</div>
