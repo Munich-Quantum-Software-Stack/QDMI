@@ -20,10 +20,10 @@ cmake_minimum_required(VERSION 3.28...4.5)
 project(
   qdmi
   LANGUAGES C CXX
-  VERSION 1.4.1
+  VERSION 1.5.0
   DESCRIPTION "QDMI –– Quantum Device Management Interface")
 
-set(PROJECT_VERSION_PRERELEASE "")
+set(PROJECT_VERSION_PRERELEASE "-dev")
 set(PROJECT_VERSION_FULL "${PROJECT_VERSION}${PROJECT_VERSION_PRERELEASE}")
 
 # Set a default build type if none was specified
