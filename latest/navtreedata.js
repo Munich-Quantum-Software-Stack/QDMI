@@ -36,6 +36,7 @@ var NAVTREE =
       [ "Architecture and Rationale", "md_docs_2rationale.html", null ],
       [ "Using QDMI with CMake", "md_docs_2installation.html", null ],
       [ "Examples", "md_docs_2examples.html", null ],
+      [ "Device Tutorial", "md_docs_2tutorial.html", null ],
       [ "Template", "md_docs_2templates.html", null ],
       [ "Device Testing", "md_docs_2testing.html", null ]
     ] ],

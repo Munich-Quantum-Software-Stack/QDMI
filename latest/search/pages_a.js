@@ -21,6 +21,6 @@ var searchData=
   ['exported_20symbols_20of_20device_20implementations_18',['New header for managing exported symbols of device implementations',['../md_UPGRADING.html#new-header-for-managing-exported-symbols-of-device-implementations',1,'']]],
   ['exports_19',['Control Shared-Library Exports',['../md_docs_2installation.html#installation-exports',1,'']]],
   ['exports_20',['Why restrict shared-library exports?',['../md_docs_2rationale.html#rationale-exports',1,'']]],
-  ['external_20device_21',['Move to a Simulator or External Device',['../md_docs_2getting__started.html#getting-started-runtime',1,'']]],
+  ['external_20device_21',['External Device',['../md_docs_2getting__started.html#getting-started-external',1,'Configure an External Device'],['../md_docs_2getting__started.html#getting-started-runtime',1,'Move to a Simulator or External Device']]],
   ['extractive_20contributions_22',['Extractive Contributions',['../md_docs_2ai__usage.html#extractive-contributions',1,'']]]
 ];

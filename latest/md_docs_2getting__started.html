@@ -190,34 +190,54 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2getti
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="getting-started"></a></p>
-<p>Use the bundled <b>example driver and mock device</b> for an implementation smoke test. This path checks sessions, discovery, program submission, and result retrieval locally, without cloud credentials, an HPC allocation, or access to quantum hardware. The mock returns synthetic results; it does not simulate the supplied quantum circuit.</p>
-<p>For circuit execution, start with <a href="https://mqt.readthedocs.io/projects/core/stable/tutorials/qdmi_execution.html">MQT Core's simulator tutorial</a>.</p>
-<p>The <a class="el" href="md_docs_2installation.html" title="Using QDMI with CMake">CMake installation guide</a> explains the selected revision and how to install the interface headers. A driver and its devices must implement the interface version you use; see the <a class="el" href="md_UPGRADING.html" title="Upgrade Guide">upgrade guide</a>.</p>
+<p>If you want to run your first circuit through QDMI, start with the <a class="el" href="#getting-started-python" title="Run a Circuit with MQT Core">Python example</a>. MQT Core already ships everything you need, including a QDMI driver and the DDSIM simulator.</p>
+<p>If you are implementing a driver or a device, the <a class="el" href="#getting-started-build" title="Build the Local Examples">C++ example</a> shows how the two interact. It uses QDMI's example driver and a mock device that returns fixed results.</p>
+<p>Both examples run locally. You can try either one without installing the <a class="el" href="md_docs_2installation.html" title="Using QDMI with CMake">QDMI headers</a> separately or setting up a cloud account.</p>
+<h1 class="doxsection"><a class="anchor" id="getting-started-python"></a>
+Run a Circuit with MQT Core</h1>
+<p>Use <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> to create a project with Python 3.14 and the released MQT Core package. Run these commands from the directory where you want to keep the project.</p>
+<div class="fragment"><div class="line">uv init --python 3.14 qdmi-demo</div>
+<div class="line">cd qdmi-demo</div>
+<div class="line">uv add &quot;mqt-core==4.2.1&quot;</div>
+</div><!-- fragment --><p>uv manages the interpreter and the project's virtual environment. It records the Python version in <span class="tt">.python-version</span>, the dependency in <span class="tt">pyproject.toml</span> and the resolved versions in <span class="tt">uv.lock</span>. Keep these files together so you can reproduce the run on another machine.</p>
+<p>Replace the contents of <span class="tt">main.py</span> with the code below. We first list the devices in the <a href="https://mqt.readthedocs.io/projects/core/stable/qdmi/configuration.html">MQT Core catalogue</a>. We then open DDSIM and run a circuit that measures a single qubit.</p>
+<div class="fragment"><div class="line"><span class="keyword">from</span> mqt.core.qdmi <span class="keyword">import</span> ProgramFormat, device_ids, open_device</div>
+<div class="line"> </div>
+<div class="line">print(device_ids())</div>
+<div class="line">device = open_device(<span class="stringliteral">&quot;mqt.ddsim.default&quot;</span>)</div>
+<div class="line">program = <span class="stringliteral">&quot;&quot;&quot;OPENQASM 2.0;</span></div>
+<div class="line"><span class="stringliteral">include &quot;qelib1.inc&quot;;</span></div>
+<div class="line"><span class="stringliteral">qreg q[1];</span></div>
+<div class="line"><span class="stringliteral">creg c[1];</span></div>
+<div class="line"><span class="stringliteral">measure q[0] -&gt; c[0];</span></div>
+<div class="line"><span class="stringliteral">&quot;&quot;&quot;</span></div>
+<div class="line">job = device.submit_job(program, ProgramFormat.QASM2, num_shots=8)</div>
+<div class="line">job.wait()</div>
+<div class="line">print(job.get_counts())</div>
+</div><!-- fragment --><p>Run the program in the project environment.</p>
+<div class="fragment"><div class="line">uv run --locked main.py</div>
+</div><!-- fragment --><p>The list of devices should include <span class="tt">mqt.ddsim.default</span>. The circuit measures the qubit in its initial state, so all eight shots give the same result.</p>
+<div class="fragment"><div class="line">{&#39;0&#39;: 8}</div>
+</div><!-- fragment --><p>What happens if you apply an X gate first? Add <span class="tt">x q[0];</span> just before <span class="tt">measure q[0] -&gt; c[0];</span> and run the program again. You should now see <span class="tt">{'1': 8}</span>.</p>
+<p>If the ID is missing, check which manifest MQT Core selected. If the ID is listed but opening the device fails, check the library path and symbol prefix in that manifest. The example driver's <span class="tt">qdmi.conf</span> below has no effect on MQT Core.</p>
 <h1 class="doxsection"><a class="anchor" id="getting-started-build"></a>
 Build the Local Examples</h1>
 <p>You need Git, CMake 3.28 or newer, and C11 and C++20 compilers. Configuration fetches GoogleTest and initially needs network access. From a new checkout:</p>
-<div class="fragment"><div class="line">git clone \</div>
-<div class="line">  https://github.com/Munich-Quantum-Software-Stack/QDMI.git</div>
+<div class="fragment"><div class="line">git clone --branch v1.4.0 https://github.com/Munich-Quantum-Software-Stack/QDMI.git</div>
 <div class="line">cd QDMI</div>
-<div class="line">git checkout v1.4.0</div>
 <div class="line"> </div>
 <div class="line">cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \</div>
 <div class="line">  -DBUILD_QDMI_TESTS=ON -DBUILD_QDMI_DOCS=OFF</div>
 <div class="line">cmake --build build --config Release --target qdmi_test</div>
-</div><!-- fragment --><p>The target builds the example driver, example device, and template checks. All use the headers from this checkout; no separate QDMI installation is required.</p>
+</div><!-- fragment --><p>This builds the example driver, the mock device and the tests against the headers in the checkout.</p>
 <h1 class="doxsection"><a class="anchor" id="getting-started-checkpoint"></a>
 Verify Discovery, Submission, and Results</h1>
-<p>Run the existing integration checks:</p>
-<div class="fragment"><div class="line">ctest --test-dir build -C Release --output-on-failure \</div>
+<p>The following tests exercise the same steps as the Python example through the <a class="el" href="group__client__interface.html" title="QDMI Client Interface">QDMI Client Interface</a>.</p>
+<div class="fragment"><div class="line">ctest --test-dir build -C Release --no-tests=error --output-on-failure \</div>
 <div class="line">  -R &#39;QDMIDriverLoadingTest|ClientVisibleDeviceIdIsStable|QueryDeviceProperties|JobLifecycle|GetHistogram&#39;</div>
-</div><!-- fragment --><p>CTest sets each test's working directory. The checks write their own local device configuration, load the bundled library, initialize sessions, and exercise the Client Interface. The checkpoint covers:</p>
-<ul>
-<li>missing libraries, invalid configuration, duplicate IDs, and retry after a failed driver allocation;</li>
-<li>discovering configured devices and querying their stable IDs and properties;</li>
-<li>copying an OpenQASM 2 program into a job, submitting it, waiting, and checking the final status;</li>
-<li>retrieving histogram keys and values for program index zero, checking their correspondence, and verifying that the counts sum to the requested shots.</li>
-</ul>
-<p>Read-only sessions intentionally skip submission and result checks. The read/write cases must pass. To run all checks:</p>
+</div><!-- fragment --><p>CTest sets the working directory for each test. The tests write a local configuration, load the device library, query its properties and submit an OpenQASM 2 program. Once the job finishes, they read the histogram for program index zero and check that the counts add up to the requested number of shots.</p>
+<p>The driver tests also cover missing libraries, duplicate device IDs and recovery after a failed allocation. Read-only sessions skip the tests that submit jobs or retrieve results. The corresponding read/write tests should pass.</p>
+<p>To run the full suite, use the following command.</p>
 <div class="fragment"><div class="line">ctest --test-dir build -C Release --output-on-failure</div>
 </div><!-- fragment --><p>The assertions and API calls are in <a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/blob/v1.4.0/test/test_qdmi.cpp"><span class="tt">test/test_qdmi.cpp</span></a>, with session and configuration setup in <a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/blob/v1.4.0/test/utils/test_impl.cpp"><span class="tt">test/utils/test_impl.cpp</span></a>. These tests also run in QDMI's CI.</p>
 <h1 class="doxsection"><a class="anchor" id="getting-started-workflow"></a>
@@ -230,7 +250,7 @@ Follow the Application Workflow</h1>
 <li>Submit with <a class="el" href="group__client__job__interface.html#ga184d0d0fc0d4edc3a447b91991f9abd1" title="QDMI_job_submit">QDMI_job_submit</a>, then use <a class="el" href="group__client__job__interface.html#gae9a7cba893885c8fcfe4bec030071d2f" title="QDMI_job_check">QDMI_job_check</a> or <a class="el" href="group__client__job__interface.html#ga709a8817f2cda4673175e43fe596ead9" title="QDMI_job_wait">QDMI_job_wait</a> to follow execution. Check the terminal status before interpreting the available results. Read them with <a class="el" href="group__client__job__interface.html#ga1a07533166af439c2fa62edafec4d99e" title="QDMI_job_get_results">QDMI_job_get_results</a> using the input program's index. Variable-size queries first request the required byte size, then fill an appropriately sized buffer.</li>
 <li>Free the job with <a class="el" href="group__client__job__interface.html#ga9e9de68a558361018974e954ddead940" title="QDMI_job_free">QDMI_job_free</a>, then release the session with <a class="el" href="group__client__session__interface.html#ga24d3efdb64f9ae6d88b32b011f7549ae" title="QDMI_session_free">QDMI_session_free</a> after its handles are no longer needed. Keep the driver library loaded throughout those lifetimes.</li>
 </ol>
-<p>Check every return code. Supported formats, program counts, optional results, and authentication methods depend on the selected implementation. The mock's nonempty token selects read/write access; this is an example policy and needs no real credentials.</p>
+<p>Check every return code. Supported formats, program counts, optional results, and authentication methods depend on the selected implementation. The example driver grants read/write access for any nonempty token. You do not need real credentials to run these tests.</p>
 <h1 class="doxsection"><a class="anchor" id="getting-started-diagnostics"></a>
 Diagnose Configuration and Loading Failures</h1>
 <p>The example driver reads <span class="tt">QDMI_CONF</span>, or <span class="tt">qdmi.conf</span> in the current working directory when the variable is unset. Each device line contains:</p>
@@ -256,8 +276,22 @@ Diagnose Configuration and Loading Failures</h1>
 <h1 class="doxsection"><a class="anchor" id="getting-started-runtime"></a>
 Move to a Simulator or External Device</h1>
 <p><a href="https://mqt.readthedocs.io/projects/core/stable/qdmi/index.html">MQT Core's QDMI guides</a> cover its runtime installation, local DDSIM execution, C++ and Python APIs, and SDK adapters. The <a href="https://mqt.readthedocs.io/projects/core/stable/tutorials/qdmi_execution.html">QDMI execution tutorial</a> walks through device discovery, compilation, submission, and result checks using the bundled DDSIM simulator. Its builtin driver supplies configured devices such as <span class="tt">mqt.ddsim.default</span>; manifest discovery and <span class="tt">builtin_driver</span> helpers are MQT Core conveniences. Follow its <a href="https://mqt.readthedocs.io/projects/core/stable/qdmi/configuration.html">configuration guide</a> for library registration and its <a href="https://mqt.readthedocs.io/projects/core/stable/qdmi/slurm.html">Slurm guide</a> for scheduler integration.</p>
-<p>For <a href="https://amazon-braket-qdmi-device.readthedocs.io/en/latest/">Amazon Braket</a>, <a href="https://iqm-finland.github.io/QDMI-on-IQM/">IQM</a>, or <a href="https://ibm-qdmi-device.readthedocs.io/en/latest/">IBM</a>, use the device project's installation and configuration guides for catalogues, endpoints, credentials, and deployment. Match the runtime and device versions before submitting work. Installing the standalone QDMI headers is not an additional runtime step when using a packaged application stack.</p>
-<p>Device implementers can run the <a class="el" href="md_docs_2testing.html" title="Testing a device implementation">offline conformance checks</a> in their own test suite. </p>
+<h2 class="doxsection"><a class="anchor" id="getting-started-external"></a>
+Configure an External Device</h2>
+<p>Before switching devices, check which programs the target accepts. For example, the <a href="https://github.com/munich-quantum-software/pasqal-qdmi-device">Pasqal QDMI device</a> accepts a Pulser sequence with a measurement. You cannot reuse the OpenQASM 2 program above by simply changing the device ID.</p>
+<p>Follow the provider's instructions to install the device library, register it with your driver and configure access. Remote jobs may incur charges.</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Device  </th><th class="markdownTableHeadNone">Installation and configuration  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a href="https://github.com/munich-quantum-software/amazon-braket-qdmi-device">Amazon Braket</a>  </td><td class="markdownTableBodyNone"><a href="https://amazon-braket-qdmi-device.readthedocs.io/stable/installation.html">Installation</a> and <a href="https://amazon-braket-qdmi-device.readthedocs.io/stable/configuration.html">configuration</a>  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a href="https://github.com/munich-quantum-software/ibm-qdmi-device">IBM</a>  </td><td class="markdownTableBodyNone"><a href="https://ibm-qdmi-device.readthedocs.io/stable/installation.html">Installation</a> and <a href="https://ibm-qdmi-device.readthedocs.io/stable/api.html">session settings</a>  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a href="https://github.com/iqm-finland/QDMI-on-IQM">IQM</a>  </td><td class="markdownTableBodyNone"><a href="https://iqm-finland.github.io/QDMI-on-IQM/">Device and authentication guide</a>  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a href="https://github.com/munich-quantum-software/pasqal-qdmi-device">Pasqal</a>  </td><td class="markdownTableBodyNone"><a href="https://pasqal-qdmi-device.readthedocs.io/stable/installation.html">Installation</a> and <a href="https://pasqal-qdmi-device.readthedocs.io/stable/authentication.html">authentication</a>  </td></tr>
+</table>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 </div><!-- doc-content -->

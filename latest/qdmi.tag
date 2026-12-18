@@ -2559,11 +2559,13 @@
     <name>md_docs_2getting__started</name>
     <title>Getting Started</title>
     <filename>md_docs_2getting__started.html</filename>
+    <docanchor file="md_docs_2getting__started.html" title="Run a Circuit with MQT Core">getting-started-python</docanchor>
     <docanchor file="md_docs_2getting__started.html" title="Build the Local Examples">getting-started-build</docanchor>
     <docanchor file="md_docs_2getting__started.html" title="Verify Discovery, Submission, and Results">getting-started-checkpoint</docanchor>
     <docanchor file="md_docs_2getting__started.html" title="Follow the Application Workflow">getting-started-workflow</docanchor>
     <docanchor file="md_docs_2getting__started.html" title="Diagnose Configuration and Loading Failures">getting-started-diagnostics</docanchor>
     <docanchor file="md_docs_2getting__started.html" title="Move to a Simulator or External Device">getting-started-runtime</docanchor>
+    <docanchor file="md_docs_2getting__started.html" title="Configure an External Device">getting-started-external</docanchor>
   </compound>
   <compound kind="page">
     <name>md_docs_2installation</name>
@@ -2614,10 +2616,22 @@
     <name>md_docs_2templates</name>
     <title>Template</title>
     <filename>md_docs_2templates.html</filename>
-    <docanchor file="md_docs_2templates.html" title="Creating a new Project">template-create</docanchor>
-    <docanchor file="md_docs_2templates.html" title="Configuring the Template">template-configure</docanchor>
-    <docanchor file="md_docs_2templates.html" title="Working with the Template">template-working</docanchor>
-    <docanchor file="md_docs_2templates.html" title="Building the Template and Running the Tests">template-building</docanchor>
+    <docanchor file="md_docs_2templates.html" title="Generate a project">template-create</docanchor>
+    <docanchor file="md_docs_2templates.html" title="Configure the device">template-configure</docanchor>
+    <docanchor file="md_docs_2templates.html" title="Implement the device">template-working</docanchor>
+    <docanchor file="md_docs_2templates.html" title="Build and test the library">template-building</docanchor>
+    <docanchor file="md_docs_2templates.html" title="Package the library for Python">template-python</docanchor>
+  </compound>
+  <compound kind="page">
+    <name>md_docs_2tutorial</name>
+    <title>Implement a QDMI device</title>
+    <filename>md_docs_2tutorial.html</filename>
+    <docanchor file="md_docs_2tutorial.html" title="Generate the project">tutorial-create</docanchor>
+    <docanchor file="md_docs_2tutorial.html" title="1. Initialize and finalize the library">tutorial-global</docanchor>
+    <docanchor file="md_docs_2tutorial.html" title="2. Open a device session">tutorial-session</docanchor>
+    <docanchor file="md_docs_2tutorial.html" title="3. Report device properties">tutorial-query</docanchor>
+    <docanchor file="md_docs_2tutorial.html" title="4. Submit a program and read its result">tutorial-jobs</docanchor>
+    <docanchor file="md_docs_2tutorial.html" title="Check the whole device">tutorial-next-steps</docanchor>
   </compound>
   <compound kind="page">
     <name>md_docs_2testing</name>

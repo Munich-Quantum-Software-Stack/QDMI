@@ -11,7 +11,7 @@ var searchData=
   ['migration_20example_8',['Migration Example',['../md_UPGRADING.html#migration-example',1,'']]],
   ['move_20to_20a_20simulator_20or_20external_20device_9',['Move to a Simulator or External Device',['../md_docs_2getting__started.html#getting-started-runtime',1,'']]],
   ['mqss_20components_10',['MQSS Components',['../md_docs_2ecosystem.html#mqss-components',1,'']]],
-  ['mqt_20core_11',['MQT Core',['../md_docs_2ecosystem.html#mqt-core',1,'']]],
+  ['mqt_20core_11',['MQT Core',['../md_docs_2ecosystem.html#mqt-core',1,'MQT Core'],['../md_docs_2getting__started.html#getting-started-python',1,'Run a Circuit with MQT Core']]],
   ['mqt_20core_20adds_12',['What MQT Core Adds',['../md_docs_2rationale.html#what-mqt-core-adds',1,'']]],
   ['multi_20program_20jobs_13',['Multi-program jobs',['../md_UPGRADING.html#multi-program-jobs',1,'']]],
   ['multicore_20architecture_14',['Child device representations in a multicore architecture',['../md_UPGRADING.html#child-device-representations-in-a-multicore-architecture',1,'']]],

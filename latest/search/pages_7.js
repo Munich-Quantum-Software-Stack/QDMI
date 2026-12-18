@@ -11,8 +11,8 @@ var searchData=
   ['breaking_20change_3a_20timeout_20parameter_20required_8',['Breaking Change: Timeout Parameter Required',['../md_UPGRADING.html#breaking-change-timeout-parameter-required',1,'']]],
   ['breaking_20changes_9',['Summary of Breaking Changes',['../md_UPGRADING.html#summary-of-breaking-changes',1,'']]],
   ['build_10',['Configure and Build',['../md_docs_2contributing.html#configure-and-build',1,'']]],
-  ['build_20the_20local_20examples_11',['Build the Local Examples',['../md_docs_2getting__started.html#getting-started-build',1,'']]],
-  ['building_20the_20documentation_12',['Building the Documentation',['../md_docs_2contributing.html#building-the-documentation',1,'']]],
-  ['building_20the_20template_20and_20running_20the_20tests_13',['Building the Template and Running the Tests',['../md_docs_2templates.html#template-building',1,'']]],
+  ['build_20and_20test_20the_20library_11',['Build and test the library',['../md_docs_2templates.html#template-building',1,'']]],
+  ['build_20the_20local_20examples_12',['Build the Local Examples',['../md_docs_2getting__started.html#getting-started-build',1,'']]],
+  ['building_20the_20documentation_13',['Building the Documentation',['../md_docs_2contributing.html#building-the-documentation',1,'']]],
   ['by_20id_14',['Retrieving existing jobs by ID',['../md_UPGRADING.html#retrieving-existing-jobs-by-id',1,'']]]
 ];

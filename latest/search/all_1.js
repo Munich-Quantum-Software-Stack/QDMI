@@ -21,11 +21,12 @@ var searchData=
   ['1_203_203_202026_2008_2019_18',['&lt;a href=&quot;https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.3.3&quot;&gt;1.3.3&lt;/a&gt; - 2026-08-19',['../md_CHANGELOG.html#autotoc_md133---2026-08-19',1,'']]],
   ['1_204_200_19',['&lt;a href=&quot;https://github.com/Munich-Quantum-Software-Stack/QDMI/compare/v1.3.3...v1.4.0&quot;&gt;1.4.0&lt;/a&gt;',['../md_UPGRADING.html#autotoc_md140',1,'']]],
   ['1_204_200_202026_2010_2011_20',['&lt;a href=&quot;https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.4.0&quot;&gt;1.4.0&lt;/a&gt; - 2026-10-11',['../md_CHANGELOG.html#autotoc_md140---2026-10-11',1,'']]],
-  ['1_20you_20are_20responsible_21',['1. You are Responsible',['../md_docs_2ai__usage.html#you-are-responsible',1,'']]],
-  ['10_22',['&lt;a href=&quot;https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.1.0&quot;&gt;1.1.0&lt;/a&gt; - 2025-01-10',['../md_CHANGELOG.html#autotoc_md110---2025-01-10',1,'']]],
-  ['10_2011_23',['&lt;a href=&quot;https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.4.0&quot;&gt;1.4.0&lt;/a&gt; - 2026-10-11',['../md_CHANGELOG.html#autotoc_md140---2026-10-11',1,'']]],
-  ['11_24',['&lt;a href=&quot;https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.4.0&quot;&gt;1.4.0&lt;/a&gt; - 2026-10-11',['../md_CHANGELOG.html#autotoc_md140---2026-10-11',1,'']]],
-  ['12_2001_25',['&lt;a href=&quot;https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.2.0&quot;&gt;1.2.0&lt;/a&gt; - 2025-12-01',['../md_CHANGELOG.html#autotoc_md120---2025-12-01',1,'']]],
-  ['12_2022_26',['&lt;a href=&quot;https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.2.1&quot;&gt;1.2.1&lt;/a&gt; - 2025-12-22',['../md_CHANGELOG.html#autotoc_md121---2025-12-22',1,'']]],
-  ['19_27',['&lt;a href=&quot;https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.3.3&quot;&gt;1.3.3&lt;/a&gt; - 2026-08-19',['../md_CHANGELOG.html#autotoc_md133---2026-08-19',1,'']]]
+  ['1_20initialize_20and_20finalize_20the_20library_21',['1. Initialize and finalize the library',['../md_docs_2tutorial.html#tutorial-global',1,'']]],
+  ['1_20you_20are_20responsible_22',['1. You are Responsible',['../md_docs_2ai__usage.html#you-are-responsible',1,'']]],
+  ['10_23',['&lt;a href=&quot;https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.1.0&quot;&gt;1.1.0&lt;/a&gt; - 2025-01-10',['../md_CHANGELOG.html#autotoc_md110---2025-01-10',1,'']]],
+  ['10_2011_24',['&lt;a href=&quot;https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.4.0&quot;&gt;1.4.0&lt;/a&gt; - 2026-10-11',['../md_CHANGELOG.html#autotoc_md140---2026-10-11',1,'']]],
+  ['11_25',['&lt;a href=&quot;https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.4.0&quot;&gt;1.4.0&lt;/a&gt; - 2026-10-11',['../md_CHANGELOG.html#autotoc_md140---2026-10-11',1,'']]],
+  ['12_2001_26',['&lt;a href=&quot;https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.2.0&quot;&gt;1.2.0&lt;/a&gt; - 2025-12-01',['../md_CHANGELOG.html#autotoc_md120---2025-12-01',1,'']]],
+  ['12_2022_27',['&lt;a href=&quot;https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.2.1&quot;&gt;1.2.1&lt;/a&gt; - 2025-12-22',['../md_CHANGELOG.html#autotoc_md121---2025-12-22',1,'']]],
+  ['19_28',['&lt;a href=&quot;https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.3.3&quot;&gt;1.3.3&lt;/a&gt; - 2026-08-19',['../md_CHANGELOG.html#autotoc_md133---2026-08-19',1,'']]]
 ];
