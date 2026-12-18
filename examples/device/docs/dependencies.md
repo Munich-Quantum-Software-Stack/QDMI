@@ -11,7 +11,7 @@ These dependencies are linked into the shared library and
 
 | Dependency | Version | License                        | Purpose                                  |
 | :--------- | :------ | :----------------------------- | :--------------------------------------- |
-| [QDMI]     | 1.4.0   | Apache-2.0 with LLVM-exception | QDMI specification and interface headers |
+| [QDMI]     | 1.4.1   | Apache-2.0 with LLVM-exception | QDMI specification and interface headers |
 
 ## Test Dependencies
 

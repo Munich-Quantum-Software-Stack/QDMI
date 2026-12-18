@@ -22,13 +22,12 @@ up a driver.
 ## Generate the project {#tutorial-create}
 
 Use Git, CMake 3.28 or newer, a C11 compiler and a C++20 compiler. The first
-configure downloads GoogleTest. These commands use a POSIX shell and the
-development version of the [device template](templates.md). The numbered
-checkpoints are new in 1.4.1. Use the same QDMI checkout for generation and
-compilation.
+configure downloads GoogleTest. Run the following commands in a POSIX shell. Use
+the same QDMI checkout to generate the [device template](templates.md) and build
+your device.
 
 ```sh
-git clone --branch develop https://github.com/Munich-Quantum-Software-Stack/QDMI.git
+git clone --branch v1.4.1 https://github.com/Munich-Quantum-Software-Stack/QDMI.git
 cd QDMI
 cmake -S . -B build/tutorial -DQDMI_GENERATE_TEMPLATE=ON \
   -DTEMPLATE_PREFIX=MY -DTEMPLATE_TEST_SUITE=ON \

@@ -12,16 +12,21 @@ clients compiled against a different minor or major version.
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-18
+
+_If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md#141)._
+
 ### Added
 
 - ✨ Allow jobs to use an existing provider reservation and query its ID
   ([#627]) ([\@burgholzer])
-- ✨ Add the `QDMI_PROGRAM_FORMAT_QUIL` program format for Quil programs
-  ([#626]) ([\@stonea])
-- ✨ Add an optional provider backend selector for device sessions ([#624])
-  ([\@marcelwa])
+- ✅ Check that Quil programs include the terminating null byte in the device
+  conformance suite ([#628]) ([\@burgholzer])
+- ✨ Add `QDMI_PROGRAM_FORMAT_QUIL` for Quil programs ([#626]) ([\@stonea])
 - ✨ Report support for arbitrary positive controls on individual gates ([#625])
   ([\@burgholzer])
+- ✨ Add an optional provider backend selector for device sessions ([#624])
+  ([\@marcelwa])
 - ✨ Add an optional project ID for device sessions ([#623]) ([\@burgholzer])
 - ✨ Add an optional device session timeout for individual transport requests
   ([#622]) ([\@burgholzer])
@@ -29,10 +34,9 @@ clients compiled against a different minor or major version.
   properties ([#621]) ([\@burgholzer])
 - ✨ Let devices report the parameter values they support for each operation
   ([#619]) ([\@burgholzer])
-- 🧪 Provide reusable offline device conformance checks for session, property
-  query, and job interfaces, including ownership and indexed retrieval of a
-  fixture-supplied program. Use the checks in the C++ example and device
-  template ([#591]) ([\@marcelwa], [\@denialhaag], [\@burgholzer]).
+- 🧪 Add reusable offline conformance tests for device sessions, property
+  queries and jobs. Run them in the C++ example and device template ([#591])
+  ([\@marcelwa], [\@denialhaag], [\@burgholzer])
 - ✨ Add optional per-job simulator seeds with readback and reproducible program
   batches ([#618]) ([\@burgholzer])
 
@@ -44,15 +48,14 @@ clients compiled against a different minor or major version.
   ([\@denialhaag])
 - 🔧 Require CMake 3.28 for QDMI and device projects generated from its
   template. Support CMake policies through 4.5 ([#591]) ([\@marcelwa],
-  [\@denialhaag], [\@burgholzer]).
+  [\@denialhaag], [\@burgholzer])
 - 📝 Define canonical ASCII symbols for length and duration units, and clarify
   how their prefixes combine with scale factors ([#593]) ([\@marcelwa])
 
 ### Fixed
 
 - 🐛 Return `QDMI_ERROR_BADSTATE` when initializing an already initialized C++
-  example device session ([#591]) ([\@marcelwa], [\@denialhaag],
-  [\@burgholzer]).
+  example device session ([#591]) ([\@marcelwa], [\@denialhaag], [\@burgholzer])
 - 🐛 Export the `VERSION` property of the installed `qdmi::qdmi` CMake target
   ([#616]) ([\@burgholzer])
 
@@ -329,7 +332,8 @@ for previous changelogs._
 
 <!-- Version links -->
 
-[unreleased]: https://github.com/Munich-Quantum-Software-Stack/QDMI/compare/v1.4.0...HEAD
+[unreleased]: https://github.com/Munich-Quantum-Software-Stack/QDMI/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.4.1
 [1.4.0]: https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.4.0
 [1.3.3]: https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.3.3
 [1.3.2]: https://github.com/Munich-Quantum-Software-Stack/QDMI/releases/tag/v1.3.2
@@ -343,6 +347,7 @@ for previous changelogs._
 <!-- PR links (sorted by PR number in descending order) -->
 
 [#629]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/629
+[#628]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/628
 [#627]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/627
 [#626]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/626
 [#625]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/625

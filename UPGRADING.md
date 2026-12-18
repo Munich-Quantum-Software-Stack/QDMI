@@ -11,75 +11,104 @@ releases, please refer to the
 
 ## [Unreleased]
 
-QDMI 1.4.1 is ABI-compatible with drivers and devices built against QDMI 1.4.0.
+## [1.4.1]
 
-### CMake 3.28
+QDMI 1.4.1 is ABI-compatible with QDMI 1.4.0. You can update applications,
+drivers and devices independently. When checking the Client Interface ABI,
+compare the major and minor versions and ignore the patch version.
 
-Building QDMI, the example device, or a generated device project requires CMake
-3.28 or newer. Update your build environment before configuring.
+If you use MQT Core, upgrade to 4.3.0 or later to access the new QDMI
+properties.
 
-### Full connectivity and operation applicability
+### Build and test a device
 
-Query `QDMI_DEVICE_PROPERTY_ISFULLYCONNECTED` before reading the coupling map
-and `QDMI_OPERATION_PROPERTY_ISAPPLICABLEEVERYWHERE` before reading a local
-operation's site tuples. A `true` result lets clients use all pairs or all
-placements at each arity the operation supports. A global phase has one empty
-placement. For a variable-arity operation, determine the supported arities
-separately. For `false` or `QDMI_ERROR_NOTSUPPORTED`, query the corresponding
-list when needed. If neither query supplies the information, connectivity or
-operation applicability remains unknown. QDMI 1.4.0 and earlier implementations
-may reject the new identifiers with `QDMI_ERROR_INVALIDARGUMENT` on an otherwise
-valid size query.
+Use CMake 3.28 or newer to configure QDMI, the example device or a project
+generated from the device template. The installed `qdmi::qdmi` target now
+exports its `VERSION` property.
 
-### Controlled operations
+To run the new [device conformance tests](docs/testing.md), add
+`qdmi_add_device_conformance_tests` to your test target. The tests use an
+initialized offline session and do not submit jobs. If your fixture supplies a
+sample program and the job accepts a reservation ID, also supply a valid ID
+including its terminating null byte.
 
-Query `QDMI_OPERATION_PROPERTY_SUPPORTSARBITRARYCONTROLS` before using a gate
-with additional positive controls. Only a successful `true` result guarantees
-the entire family. QDMI 1.4.0 and earlier drivers and devices may reject the new
-property identifier with `QDMI_ERROR_INVALIDARGUMENT` on an otherwise valid size
-query. In that case, use the operations the device explicitly advertises.
+### Work with 1.4.0 implementations
 
-### Operation parameter domains
+An older driver or device may return `QDMI_ERROR_INVALIDARGUMENT` for an
+identifier introduced in 1.4.1. Check support with an otherwise valid size query
+or parameter probe. Passing `NULL` to a job parameter setter checks support
+without changing the value. Do not ignore an error when the caller explicitly
+requested a setting.
 
-Query `QDMI_OPERATION_PROPERTY_PARAMETERDOMAIN` to find the parameter values a
-device supports for an operation. If the property returns
-`QDMI_ERROR_NOTSUPPORTED`, treat the operation's numeric parameters as
-unrestricted. QDMI 1.4.0 and earlier drivers and devices may reject the new
-identifier with `QDMI_ERROR_INVALIDARGUMENT` on an otherwise valid size query.
+If your binding converts program formats to a closed enum, add
+`QDMI_PROGRAM_FORMAT_QUIL` and handle unfamiliar values in
+`QDMI_DEVICE_PROPERTY_SUPPORTEDPROGRAMFORMATS`. Otherwise, a single new format
+can prevent an older client from reading the entire list. Include the
+terminating null byte in the size of a Quil program.
 
-### Optional simulator seeds
+### Configure a session
 
-Clients can set `QDMI_JOB_PARAMETER_SEED` and read the supplied base seed from
-`QDMI_JOB_PROPERTY_SEED`. The corresponding Device Interface identifiers are
-`QDMI_DEVICE_JOB_PARAMETER_SEED` and `QDMI_DEVICE_JOB_PROPERTY_SEED`. Drivers
-and devices built against QDMI 1.4.0 may return `QDMI_ERROR_INVALIDARGUMENT` for
-these identifiers.
+Set session parameters before initialization. Check the provider's documentation
+for accepted identifiers and defaults.
 
-### Quil programs
+- Use `QDMI_SESSION_PARAMETER_PROJECTID` to associate work with a project. A
+  driver may map it to a provider-specific
+  `QDMI_DEVICE_SESSION_PARAMETER_PROJECTID`.
+- Use `QDMI_DEVICE_SESSION_PARAMETER_BACKEND` to select a backend within a
+  device implementation. The backend identifier is distinct from the stable
+  device ID used by the client.
+- Set `QDMI_DEVICE_SESSION_PARAMETER_REQUESTTIMEOUT` to a positive `uint64_t`
+  number of milliseconds. Each transport request has its own timeout. An earlier
+  deadline, such as a timeout passed to `QDMI_device_job_wait`, still applies.
 
-A device built with QDMI 1.4.1 may advertise `QDMI_PROGRAM_FORMAT_QUIL` in
-`QDMI_DEVICE_PROPERTY_SUPPORTEDPROGRAMFORMATS`. Clients built with earlier
-headers may receive an unfamiliar value in that list. Clients that expose
-program formats through a language binding should update the binding before
-querying devices that advertise Quil.
+### Query operation support
 
-### Optional job reservation IDs
+- Check `QDMI_DEVICE_PROPERTY_ISFULLYCONNECTED` before requesting the coupling
+  map. A fully connected device may omit the map. Individual operations can
+  still have site restrictions.
+- Check `QDMI_OPERATION_PROPERTY_ISAPPLICABLEEVERYWHERE` before requesting an
+  operation's site list. A true value covers all ordered tuples of distinct
+  regular sites at each supported arity. Global phase has one empty tuple. For a
+  variable-arity operation, determine the supported arities separately.
+- If either flag is false or unavailable, query the corresponding list when
+  needed. Without the list, you cannot infer which pairs or tuples are valid.
+- Query `QDMI_OPERATION_PROPERTY_PARAMETERDOMAIN` for the supported ranges. For
+  an operation with multiple parameters, all values must fit the same group of
+  ranges. `QDMI_ERROR_NOTSUPPORTED` means the numeric parameters are
+  unrestricted.
+- Only a successful query returning true for
+  `QDMI_OPERATION_PROPERTY_SUPPORTSARBITRARYCONTROLS` guarantees support for any
+  number of additional positive controls that fit on the device. Otherwise, use
+  the controlled operations the device explicitly advertises.
 
-To associate a job with an existing provider reservation, set
-`QDMI_JOB_PARAMETER_RESERVATIONID`. Read the associated ID through
-`QDMI_JOB_PROPERTY_RESERVATIONID`. The Device Interface provides the
-corresponding `QDMI_DEVICE_JOB_PARAMETER_RESERVATIONID` and
-`QDMI_DEVICE_JOB_PROPERTY_RESERVATIONID` identifiers. Pass `NULL` to check
-support without changing the reservation. To select a different reservation, set
-its ID before submission.
+### Reproduce a simulation
 
-For jobs that create reservations, use the reservation ID to attach subsequent
-jobs. The job ID used for retrieval may differ from the reservation ID.
+Set `QDMI_JOB_PARAMETER_SEED` to a `uint32_t` and read it back through
+`QDMI_JOB_PROPERTY_SEED`. Device implementations use
+`QDMI_DEVICE_JOB_PARAMETER_SEED` and `QDMI_DEVICE_JOB_PROPERTY_SEED`.
 
-Drivers and devices built against QDMI 1.4.0 may return
-`QDMI_ERROR_INVALIDARGUMENT` for these identifiers. When the application
-requests a specific reservation, surface this failure rather than submitting the
-job without the reservation.
+Zero is a valid seed. Omit the parameter to let the simulator choose its own
+randomness. To reproduce program `i` of a batch on its own, use the base seed
+plus the zero-based index `i` modulo 2³² and keep the simulator version, inputs,
+shot count and execution settings unchanged.
+
+### Use a reservation
+
+Set `QDMI_JOB_PARAMETER_RESERVATIONID` before submission. On the Device
+Interface, use `QDMI_DEVICE_JOB_PARAMETER_RESERVATIONID` and
+`QDMI_DEVICE_JOB_PROPERTY_RESERVATIONID`. The ID must be nonempty and contain
+exactly one null byte at the end. Include it in the size.
+
+The reservation applies to every program in the job. A successful replacement
+updates the ID. A failed replacement leaves the previous ID in effect.
+
+A job can report a reservation ID even if it does not accept one. If a job
+creates a reservation, use `QDMI_JOB_PROPERTY_RESERVATIONID` to attach
+subsequent jobs. The job ID used for retrieval may differ.
+
+If the provider rejects the selected reservation, submission or execution must
+fail. Do not retry without the requested reservation. A request timeout alone
+does not tell you whether the provider accepted the job.
 
 ### Canonical length and duration unit strings
 
@@ -753,7 +782,8 @@ For quick reference, here are all breaking changes in v1.2.0:
 
 <!-- Version links -->
 
-[unreleased]: https://github.com/Munich-Quantum-Software-Stack/QDMI/compare/v1.4.0...HEAD
+[unreleased]: https://github.com/Munich-Quantum-Software-Stack/QDMI/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/Munich-Quantum-Software-Stack/QDMI/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/Munich-Quantum-Software-Stack/QDMI/compare/v1.3.3...v1.4.0
 [1.3.3]: https://github.com/Munich-Quantum-Software-Stack/QDMI/compare/v1.3.2...v1.3.3
 [1.3.2]: https://github.com/Munich-Quantum-Software-Stack/QDMI/compare/v1.3.1...v1.3.2

@@ -12,7 +12,7 @@ the implementation and supply GoogleTest as usual. The second argument is the
 device's C symbol prefix.
 
 ```cmake
-find_package(qdmi CONFIG REQUIRED)
+find_package(qdmi 1.4.1 CONFIG REQUIRED)
 find_package(GTest CONFIG REQUIRED)
 add_executable(device_tests test_device.cpp)
 target_link_libraries(device_tests PRIVATE my-device GTest::gtest_main)

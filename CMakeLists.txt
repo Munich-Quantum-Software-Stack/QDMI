@@ -23,7 +23,7 @@ project(
   VERSION 1.4.1
   DESCRIPTION "QDMI –– Quantum Device Management Interface")
 
-set(PROJECT_VERSION_PRERELEASE "-dev")
+set(PROJECT_VERSION_PRERELEASE "")
 set(PROJECT_VERSION_FULL "${PROJECT_VERSION}${PROJECT_VERSION_PRERELEASE}")
 
 # Set a default build type if none was specified
