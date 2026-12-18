@@ -20,15 +20,9 @@ include(GNUInstallDirs)
 # Generate QDMI headers with the specified prefix
 generate_prefixed_qdmi_headers(${QDMI_PREFIX})
 
-# Collect source files
-file(GLOB_RECURSE SRC_FILES "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp")
-# cmake-format: off
-# TODO: Uncomment the following line if you have private headers to include
-# file(GLOB_RECURSE PRIVATE_HEADER_FILES "${PROJECT_SOURCE_DIR}/include/*.hpp")
-# cmake-format: on
 file(GLOB_RECURSE PUBLIC_HEADER_FILES "${CMAKE_CURRENT_BINARY_DIR}/include/*.h")
 
-add_library(${QDMI_TARGET_NAME} SHARED)
+add_library(${QDMI_TARGET_NAME} SHARED my_device.cpp)
 target_compile_features(${QDMI_TARGET_NAME} PRIVATE cxx_std_20)
 get_target_property(qdmi_library_VERSION qdmi::qdmi VERSION)
 target_compile_definitions(
@@ -46,21 +40,8 @@ configure_qdmi_exports(TARGET ${QDMI_TARGET_NAME} INTERFACE device PREFIX
                        ${QDMI_PREFIX})
 configure_qdmi_device_target(TARGET ${QDMI_TARGET_NAME} ID ${MY_QDMI_DEVICE_ID}
                              PREFIX ${QDMI_PREFIX})
-target_sources(${QDMI_TARGET_NAME} PRIVATE ${SRC_FILES})
-
 target_sources(
   ${QDMI_TARGET_NAME}
-  # cmake-format: off
-  # TODO: Uncomment the following block if you have private headers to include
-  #    PRIVATE FILE_SET
-  #    private_headers
-  #    TYPE
-  #    HEADERS
-  #    BASE_DIRS
-  #    ${PROJECT_SOURCE_DIR}/include
-  #    FILES
-  #    ${PRIVATE_HEADER_FILES}
-  # cmake-format: on
   PUBLIC FILE_SET
          public_headers
          TYPE

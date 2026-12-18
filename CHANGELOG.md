@@ -38,6 +38,8 @@ clients compiled against a different minor or major version.
 
 ### Changed
 
+- 📝 Show how to run a local job with MQT Core and build a QDMI device in four
+  testable steps ([#629]) ([\@burgholzer])
 - ⬆️ Update [munich-quantum-toolkit/workflows] to `v3.0.0` ([#620])
   ([\@denialhaag])
 - 🔧 Require CMake 3.28 for QDMI and device projects generated from its
@@ -340,6 +342,7 @@ for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#629]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/629
 [#627]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/627
 [#626]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/626
 [#625]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/625

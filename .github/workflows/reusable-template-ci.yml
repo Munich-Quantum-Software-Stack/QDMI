@@ -22,6 +22,21 @@ jobs:
         with:
           path: qdmi
           persist-credentials: false
+      - name: Check the device tutorial
+        working-directory: qdmi
+        run: |
+          cmake -G Ninja -S . -B build/tutorial -DQDMI_GENERATE_TEMPLATE=ON \
+            -DTEMPLATE_PREFIX=MY -DTEMPLATE_TEST_SUITE=ON \
+            -DTEMPLATE_PATH="$PWD/build/tutorial/device" \
+            -DBUILD_QDMI_TESTS=OFF -DBUILD_QDMI_EXAMPLES=OFF
+          cmake --build build/tutorial --target qdmi-template
+          cp examples/tutorial/tutorial_device.cpp build/tutorial/device/src/my_device.cpp
+          cmake -G Ninja -S build/tutorial/device -B build/tutorial/work \
+            -DCMAKE_BUILD_TYPE=Release -DFETCHCONTENT_SOURCE_DIR_QDMI="$PWD"
+          cmake --build build/tutorial/work --target my-qdmi-device-test
+          for step in 1 2 3 4; do
+            ctest --test-dir build/tutorial/work --no-tests=error --output-on-failure -R "^checkpoint-${step}$"
+          done
       - name: Configure template
         working-directory: qdmi
         run: >
