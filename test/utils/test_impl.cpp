@@ -197,12 +197,14 @@ TEST_P(QDMIImplementationTest, ReservationId) {
   constexpr auto param = QDMI_JOB_PARAMETER_RESERVATIONID;
   constexpr auto prop = QDMI_JOB_PROPERTY_RESERVATIONID;
   const auto support = QDMI_job_set_parameter(job, param, 0, nullptr);
+  const auto query = QDMI_job_query_property(job, prop, 0, nullptr, nullptr);
   if (support == QDMI_ERROR_NOTSUPPORTED) {
     EXPECT_EQ(QDMI_job_set_parameter(job, param, sizeof("id"), "id"),
               QDMI_ERROR_NOTSUPPORTED);
-    EXPECT_EQ(QDMI_job_query_property(job, prop, 0, nullptr, nullptr),
-              QDMI_ERROR_NOTSUPPORTED);
+    EXPECT_THAT(query, testing::AnyOf(QDMI_SUCCESS, QDMI_ERROR_BADSTATE,
+                                      QDMI_ERROR_NOTSUPPORTED));
   } else {
+    EXPECT_THAT(query, testing::AnyOf(QDMI_SUCCESS, QDMI_ERROR_BADSTATE));
     EXPECT_EQ(support, QDMI_SUCCESS);
     EXPECT_EQ(QDMI_job_set_parameter(job, param, 1, ""),
               QDMI_ERROR_INVALIDARGUMENT);

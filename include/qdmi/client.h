@@ -1038,7 +1038,8 @@ enum QDMI_JOB_PROPERTY_T {
    * returns the ID of the default reservation, if any. The returned size
    * includes the terminating null character.
    * @par
-   * For a job that creates a reservation, this property identifies the
+   * A job may report a reservation ID even if it does not support setting
+   * one. For a job that creates a reservation, this property identifies the
    * reservation to use for subsequent jobs. The ID must be suitable for
    * @ref QDMI_JOB_PARAMETER_RESERVATIONID and may differ from
    * @ref QDMI_JOB_PROPERTY_ID.
@@ -1142,13 +1143,15 @@ QDMI_DRIVER_EXPORT int QDMI_job_query_property(QDMI_Job job,
  * @param[in] job The job to submit. Must not be @c NULL.
  * @return @ref QDMI_SUCCESS if the job was successfully submitted.
  * @return @ref QDMI_ERROR_INVALIDARGUMENT if @p job is @c NULL or the
- * provider rejects the reservation ID specified by @ref
- * QDMI_JOB_PARAMETER_RESERVATIONID at submission.
+ * specified reservation ID is invalid for this job.
+ * @return @ref QDMI_ERROR_NOTFOUND if the provider reports that the
+ * specified reservation does not exist.
  * @return @ref QDMI_ERROR_BADSTATE if a required program or format is missing
  * or the job was retrieved.
- * @return @ref QDMI_ERROR_PERMISSIONDENIED if the driver does not allow using
- * the @ref client_job_interface "client job interface" for the device in the
- * current session.
+ * @return @ref QDMI_ERROR_PERMISSIONDENIED if the current session is not
+ * authorized to submit the job or to use the specified reservation.
+ * @return @ref QDMI_ERROR_TIMEOUT if a request times out during submission.
+ * A timeout does not imply that the provider rejected the job.
  * @return @ref QDMI_ERROR_FATAL if the job submission failed.
  */
 QDMI_DRIVER_EXPORT int QDMI_job_submit(QDMI_Job job);

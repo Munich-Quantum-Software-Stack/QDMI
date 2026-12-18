@@ -369,7 +369,8 @@ enum QDMI_DEVICE_JOB_PROPERTY_T {
    * returns the ID of the default reservation, if any. The returned size
    * includes the terminating null character.
    * @par
-   * For a job that creates a reservation, this property identifies the
+   * A job may report a reservation ID even if it does not support setting
+   * one. For a job that creates a reservation, this property identifies the
    * reservation to use for subsequent jobs. The ID must be suitable for
    * @ref QDMI_DEVICE_JOB_PARAMETER_RESERVATIONID and may differ from
    * @ref QDMI_DEVICE_JOB_PROPERTY_ID.

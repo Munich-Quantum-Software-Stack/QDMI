@@ -754,13 +754,16 @@ QDMI_EXPORT int QDMI_device_job_query_property(QDMI_Device_Job job,
  * @param[in] job The job to submit. Must not be @c NULL.
  * @return @ref QDMI_SUCCESS if the job was successfully submitted.
  * @return @ref QDMI_ERROR_INVALIDARGUMENT if @p job is @c NULL or the
- * provider rejects the reservation ID specified by @ref
- * QDMI_DEVICE_JOB_PARAMETER_RESERVATIONID at submission.
- * @return @ref QDMI_ERROR_BADSTATE if a required program or format is missing,
- * the job was retrieved with @ref
+ * specified reservation ID is invalid for this job.
+ * @return @ref QDMI_ERROR_NOTFOUND if the provider reports that the
+ * specified reservation does not exist.
+ * @return @ref QDMI_ERROR_BADSTATE if a required program or format is missing
+ * or the job was retrieved with @ref
  * QDMI_device_session_retrieve_device_job_by_id.
- * @return @ref QDMI_ERROR_PERMISSIONDENIED if the device does not allow using
- * the @ref device_job_interface "device job interface" for the current session.
+ * @return @ref QDMI_ERROR_PERMISSIONDENIED if the current session is not
+ * authorized to submit the job or to use the specified reservation.
+ * @return @ref QDMI_ERROR_TIMEOUT if a request times out during submission.
+ * A timeout does not imply that the provider rejected the job.
  * @return @ref QDMI_ERROR_OUTOFMEM if the device cannot allocate job results.
  * @return @ref QDMI_ERROR_FATAL if the job submission failed.
  */

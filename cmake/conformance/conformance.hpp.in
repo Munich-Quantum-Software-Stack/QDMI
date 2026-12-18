@@ -27,10 +27,7 @@ namespace qdmi::conformance {
 /// @brief Check the device interface using the caller's GoogleTest fixture.
 /// @param session An initialized session backed by controlled, offline
 /// metadata.
-/// @param reservation_id A valid ID including the terminating NUL. Required
-/// for writable fixtures that support reservations.
-void check_device(@prefix@_QDMI_Device_Session session,
-                  std::span<const char> reservation_id = {});
+void check_device(@prefix@_QDMI_Device_Session session);
 /// @brief Also check program ownership, replacement, and indexed readback.
 /// @param session An initialized offline session that permits job creation.
 /// @param format The format accepted by the fixture for this program.
@@ -39,7 +36,7 @@ void check_device(@prefix@_QDMI_Device_Session session,
 /// @param second An optional distinct input in the same format to check
 /// program order on devices that accept a batch.
 /// @param reservation_id A valid ID including the terminating NUL. Required
-/// for fixtures that support reservations.
+/// if the job accepts a reservation ID.
 void check_device(@prefix@_QDMI_Device_Session session, QDMI_Program_Format format,
                   std::span<const char> program,
                   std::span<const char> second = {},
