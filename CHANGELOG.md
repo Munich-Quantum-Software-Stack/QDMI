@@ -14,6 +14,8 @@ clients compiled against a different minor or major version.
 
 ### Added
 
+- ✨ Allow jobs to use an existing provider reservation and query its ID
+  ([#627]) ([\@burgholzer])
 - ✨ Add the `QDMI_PROGRAM_FORMAT_QUIL` program format for Quil programs
   ([#626]) ([\@stonea])
 - ✨ Add an optional provider backend selector for device sessions ([#624])
@@ -338,6 +340,7 @@ for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#627]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/627
 [#626]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/626
 [#625]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/625
 [#624]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/624

@@ -35,7 +35,10 @@ void check_device(@prefix@_QDMI_Device_Session session);
 /// NUL for text formats. The suite does not submit a job.
 /// @param second An optional distinct input in the same format to check
 /// program order on devices that accept a batch.
+/// @param reservation_id A valid ID including the terminating NUL. Required
+/// if the job accepts a reservation ID.
 void check_device(@prefix@_QDMI_Device_Session session, QDMI_Program_Format format,
                   std::span<const char> program,
-                  std::span<const char> second = {});
+                  std::span<const char> second = {},
+                  std::span<const char> reservation_id = {});
 } // namespace qdmi::conformance

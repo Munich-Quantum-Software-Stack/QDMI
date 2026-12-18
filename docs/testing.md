@@ -44,6 +44,13 @@ text format. A string literal includes that NUL when passed directly. A fixture
 without a suitable program, including a read-only fixture, can call
 `check_device(session)`.
 
+If the job accepts a reservation ID, supply a valid ID including its terminating
+NUL as the fifth argument, for example
+`check_device(session, format, program, {}, id)`. Choose an ID distinct from any
+session default so the test can detect an ignored override. Without a sample
+program, the suite checks support and reads the reservation property without
+setting an ID.
+
 Run `ctest --test-dir build -R DeviceConformance --output-on-failure` to select
 this case. The default [device template](templates.md) includes it.
 

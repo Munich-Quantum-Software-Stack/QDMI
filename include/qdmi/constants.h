@@ -245,6 +245,30 @@ enum QDMI_DEVICE_JOB_PARAMETER_T {
    */
   QDMI_DEVICE_JOB_PARAMETER_SEED = 3,
   /**
+   * @brief `char*` (string) The ID of an existing provider reservation.
+   * @details The reservation applies to all programs in the job. If the ID is
+   * omitted, the device may use a default reservation.
+   * @par
+   * The provider defines the ID syntax. The ID must be nonempty and contain
+   * exactly one @c '\0' as its final byte. The size includes this byte.
+   * A supporting implementation must reject a malformed string with @ref
+   * QDMI_ERROR_INVALIDARGUMENT when the parameter is set.
+   * @par
+   * Setting a new ID replaces the previous ID. A failed call leaves the ID
+   * unchanged. Passing @c NULL checks support without changing the ID.
+   * @par
+   * The provider may defer validation of the reservation until submission
+   * or execution. If the provider rejects the specified reservation, the
+   * implementation must fail submission or set the job status to @ref
+   * QDMI_JOB_STATUS_FAILED. It must not execute the job under another
+   * reservation or without a reservation.
+   * @note Implementations without reservation support return @ref
+   * QDMI_ERROR_NOTSUPPORTED.
+   * @see QDMI_DEVICE_JOB_PROPERTY_RESERVATIONID
+   * @see QDMI_JOB_PARAMETER_RESERVATIONID
+   */
+  QDMI_DEVICE_JOB_PARAMETER_RESERVATIONID = 4,
+  /**
    * @brief The maximum value of the enum.
    * @details It can be used by devices for bounds checking and validation of
    * function parameters.
@@ -252,7 +276,7 @@ enum QDMI_DEVICE_JOB_PARAMETER_T {
    * @attention This value must remain the last regular member of the enum
    * besides the custom members and must be updated when new members are added.
    */
-  QDMI_DEVICE_JOB_PARAMETER_MAX = 4,
+  QDMI_DEVICE_JOB_PARAMETER_MAX = 5,
   /**
    * @brief This enum value is reserved for a custom parameter.
    * @details The device defines the meaning and the type of this parameter.
@@ -338,6 +362,26 @@ enum QDMI_DEVICE_JOB_PROPERTY_T {
    */
   QDMI_DEVICE_JOB_PROPERTY_SEED = 6,
   /**
+   * @brief `char*` (string) The reservation ID associated with the job.
+   * @details An implementation that accepts @ref
+   * QDMI_DEVICE_JOB_PARAMETER_RESERVATIONID must report the last ID set
+   * successfully, even before submission. If no ID was set, the query
+   * returns the ID of the default reservation, if any. The returned size
+   * includes the terminating null character.
+   * @par
+   * A job may report a reservation ID even if it does not support setting
+   * one. For a job that creates a reservation, this property identifies the
+   * reservation to use for subsequent jobs. The ID must be suitable for
+   * @ref QDMI_DEVICE_JOB_PARAMETER_RESERVATIONID and may differ from
+   * @ref QDMI_DEVICE_JOB_PROPERTY_ID.
+   * @par
+   * A query returns @ref QDMI_ERROR_BADSTATE if no reservation ID is
+   * available yet. It returns @ref QDMI_ERROR_NOTSUPPORTED if the property
+   * is unsupported or a retrieved job lacks reservation metadata.
+   * @see QDMI_JOB_PROPERTY_RESERVATIONID
+   */
+  QDMI_DEVICE_JOB_PROPERTY_RESERVATIONID = 7,
+  /**
    * @brief The maximum value of the enum.
    * @details It can be used by devices for bounds checking and validation of
    * function parameters.
@@ -345,7 +389,7 @@ enum QDMI_DEVICE_JOB_PROPERTY_T {
    * @attention This value must remain the last regular member of the enum
    * besides the custom members and must be updated when new members are added.
    */
-  QDMI_DEVICE_JOB_PROPERTY_MAX = 7,
+  QDMI_DEVICE_JOB_PROPERTY_MAX = 8,
   /**
    * @brief This enum value is reserved for a custom parameter.
    * @details The device defines the meaning and the type of this parameter.
