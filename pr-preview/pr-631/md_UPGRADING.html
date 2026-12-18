@@ -197,6 +197,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_UPGRADING.h
 <h1 class="doxsection"><a class="anchor" id="autotoc_md141"></a>
 <a href="https://github.com/Munich-Quantum-Software-Stack/QDMI/compare/v1.4.0...v1.4.1">1.4.1</a></h1>
 <p>QDMI 1.4.1 is ABI-compatible with QDMI 1.4.0. You can update applications, drivers and devices independently. When checking the Client Interface ABI, compare the major and minor versions and ignore the patch version.</p>
+<p>If you use MQT Core, upgrade to 4.3.0 or later to access the new QDMI properties.</p>
 <h2 class="doxsection"><a class="anchor" id="build-and-test-a-device"></a>
 Build and test a device</h2>
 <p>Use CMake 3.28 or newer to configure QDMI, the example device or a project generated from the device template. The installed <span class="tt">qdmi::qdmi</span> target now exports its <span class="tt">VERSION</span> property.</p>

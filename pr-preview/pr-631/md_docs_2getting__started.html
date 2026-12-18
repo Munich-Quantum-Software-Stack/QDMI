@@ -195,10 +195,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2getti
 <p>Both examples run locally. You can try either one without installing the <a class="el" href="md_docs_2installation.html" title="Using QDMI with CMake">QDMI headers</a> separately or setting up a cloud account.</p>
 <h1 class="doxsection"><a class="anchor" id="getting-started-python"></a>
 Run a Circuit with MQT Core</h1>
-<p>Use <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> to create a project with Python 3.14 and the released MQT Core package. Run these commands from the directory where you want to keep the project.</p>
+<p>Use <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> to create a project with Python 3.14 and MQT Core. Run these commands from the directory where you want to keep the project.</p>
 <div class="fragment"><div class="line">uv init --python 3.14 qdmi-demo</div>
 <div class="line">cd qdmi-demo</div>
-<div class="line">uv add &quot;mqt-core==4.2.1&quot;</div>
+<div class="line">uv add mqt-core</div>
 </div><!-- fragment --><p>uv manages the interpreter and the project's virtual environment. It records the Python version in <span class="tt">.python-version</span>, the dependency in <span class="tt">pyproject.toml</span> and the resolved versions in <span class="tt">uv.lock</span>. Keep these files together so you can reproduce the run on another machine.</p>
 <p>Replace the contents of <span class="tt">main.py</span> with the code below. We first list the devices in the <a href="https://mqt.readthedocs.io/projects/core/stable/qdmi/configuration.html">MQT Core catalogue</a>. We then open DDSIM and run a circuit that measures a single qubit.</p>
 <div class="fragment"><div class="line"><span class="keyword">from</span> mqt.core.qdmi <span class="keyword">import</span> ProgramFormat, device_ids, open_device</div>
