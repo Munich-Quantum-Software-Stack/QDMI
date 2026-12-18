@@ -17,7 +17,7 @@
 
 [build-system]
 build-backend = "scikit_build_core.build"
-requires = [ "scikit-build-core>=1.1.1" ]
+requires = [ "scikit-build-core>=1.2" ]
 
 
 [project]
@@ -60,10 +60,7 @@ cxx-qdmi = "cxx.qdmi.__main__:main"
 
 
 [dependency-groups]
-dev = [
-  { include-group = "test" },
-  "nox>=2026.8.17",
-]
+dev = [ { include-group = "test" } ]
 test = [
   "pytest>=9.1.1",
   "pytest-console-scripts>=1.4.1",
@@ -113,6 +110,8 @@ required-version = ">=0.13.4"
 cache-keys = [
   { file = "pyproject.toml" },
   { git = { commit = true, tags = true } },
+  { file = "CMakeLists.txt" },
+  { file = "cmake/**/*" },
   { file = "src/**/*" },
 ]
 
