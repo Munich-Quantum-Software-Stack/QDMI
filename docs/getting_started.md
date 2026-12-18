@@ -16,13 +16,13 @@ Both examples run locally. You can try either one without installing the
 ## Run a Circuit with MQT Core {#getting-started-python}
 
 Use [uv](https://docs.astral.sh/uv/getting-started/installation/) to create a
-project with Python 3.14 and the released MQT Core package. Run these commands
-from the directory where you want to keep the project.
+project with Python 3.14 and MQT Core. Run these commands from the directory
+where you want to keep the project.
 
 ```sh
 uv init --python 3.14 qdmi-demo
 cd qdmi-demo
-uv add "mqt-core==4.2.1"
+uv add mqt-core
 ```
 
 uv manages the interpreter and the project's virtual environment. It records the
@@ -78,7 +78,7 @@ You need Git, CMake 3.28 or newer, and C11 and C++20 compilers. Configuration
 fetches GoogleTest and initially needs network access. From a new checkout:
 
 ```sh
-git clone --branch v1.4.0 https://github.com/Munich-Quantum-Software-Stack/QDMI.git
+git clone --branch v1.4.1 https://github.com/Munich-Quantum-Software-Stack/QDMI.git
 cd QDMI
 
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
@@ -115,9 +115,9 @@ ctest --test-dir build -C Release --output-on-failure
 ```
 
 The assertions and API calls are in
-[`test/test_qdmi.cpp`](https://github.com/Munich-Quantum-Software-Stack/QDMI/blob/v1.4.0/test/test_qdmi.cpp),
+[`test/test_qdmi.cpp`](https://github.com/Munich-Quantum-Software-Stack/QDMI/blob/v1.4.1/test/test_qdmi.cpp),
 with session and configuration setup in
-[`test/utils/test_impl.cpp`](https://github.com/Munich-Quantum-Software-Stack/QDMI/blob/v1.4.0/test/utils/test_impl.cpp).
+[`test/utils/test_impl.cpp`](https://github.com/Munich-Quantum-Software-Stack/QDMI/blob/v1.4.1/test/utils/test_impl.cpp).
 These tests also run in QDMI's CI.
 
 ## Follow the Application Workflow {#getting-started-workflow}

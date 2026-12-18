@@ -28,7 +28,7 @@ dependencies.
 ```sh
 git clone \
   https://github.com/Munich-Quantum-Software-Stack/QDMI.git qdmi
-git -C qdmi checkout v1.4.0
+git -C qdmi checkout v1.4.1
 
 cmake -S qdmi -B qdmi/build \
   -DINSTALL_QDMI=ON \
@@ -55,7 +55,7 @@ platform and architecture of the application.
 In your project's `CMakeLists.txt`, after declaring your target:
 
 ```cmake
-find_package(qdmi 1.4.0 CONFIG REQUIRED)
+find_package(qdmi 1.4.1 CONFIG REQUIRED)
 target_link_libraries(my_target PRIVATE qdmi::qdmi)
 ```
 
@@ -83,7 +83,7 @@ include(FetchContent)
 FetchContent_Declare(
   qdmi
   GIT_REPOSITORY https://github.com/Munich-Quantum-Software-Stack/QDMI.git
-  GIT_TAG v1.4.0)
+  GIT_TAG v1.4.1)
 FetchContent_MakeAvailable(qdmi)
 
 target_link_libraries(my_target PRIVATE qdmi::qdmi)
