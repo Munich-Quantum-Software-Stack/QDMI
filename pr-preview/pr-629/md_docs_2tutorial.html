@@ -190,8 +190,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('md_docs_2tutor
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="implement-a-qdmi-device"></a></p>
-<p>Build a one-qubit mock in C++ and check it in four steps. The mock accepts one OpenQASM 2 program and returns two fixed probabilities. It lets you practice the Device Interface without a simulator, hardware or credentials.</p>
-<p>In an application, a <b>client</b> calls the <a class="el" href="group__client__interface.html" title="QDMI Client Interface">QDMI Client Interface</a> of a <b>driver</b>. The driver opens a device library and calls its prefixed <a class="el" href="group__device__interface.html" title="QDMI Device Interface">QDMI Device Interface</a> functions. Here the tests call those functions directly. You implement only the device side. See the <a class="el" href="md_docs_2rationale.html" title="Architecture and Rationale">architecture</a> for the two kinds of session and <a class="el" href="md_docs_2getting__started.html" title="Getting Started">Getting Started</a> for a complete application workflow.</p>
+<p>What does it take to make a device available through QDMI? In this tutorial, we implement a one-qubit device in C++ and test it as we go. Our device accepts one OpenQASM 2 program and always returns the same probabilities, 0.5 for each outcome. This lets us focus on the Device Interface without having to implement a simulator.</p>
+<p>In <a class="el" href="md_docs_2getting__started.html" title="Getting Started">Getting Started</a>, an application calls the <a class="el" href="group__client__interface.html" title="QDMI Client Interface">QDMI Client Interface</a> of a driver. The driver, in turn, loads a device library and calls its <a class="el" href="group__device__interface.html" title="QDMI Device Interface">QDMI Device Interface</a>. Here we implement the functions that the driver calls. The tests call them directly, so we can check each step without setting up a driver.</p>
 <h1 class="doxsection"><a class="anchor" id="checkpoints"></a>
 Checkpoints</h1>
 <ol type="1">
@@ -212,13 +212,17 @@ Generate the project</h1>
 <div class="line">cmake --build build/tutorial --target qdmi-template</div>
 <div class="line">cmake -S build/tutorial/device -B build/tutorial/work \</div>
 <div class="line">  -DCMAKE_BUILD_TYPE=Release -DFETCHCONTENT_SOURCE_DIR_QDMI=&quot;$PWD&quot;</div>
-</div><!-- fragment --><p>Keep your shell in the QDMI root. Edit <span class="tt">build/tutorial/device/src/my_device.cpp</span>. The generator also wrote <span class="tt">test/checkpoints.cpp</span> in the device project. Running the generator again overwrites your source, so only rebuild the test target as you work.</p>
+</div><!-- fragment --><p>Run the remaining commands from the QDMI root directory. You will edit <span class="tt">build/tutorial/device/src/my_device.cpp</span>. The corresponding tests are in <span class="tt">build/tutorial/device/test/checkpoints.cpp</span>.</p>
+<p><b>Generate the project only once.</b> Running the generator again overwrites your edits. Use the following commands to build the tests and list the four checkpoints.</p>
 <div class="fragment"><div class="line">cmake --build build/tutorial/work --config Release --target my-qdmi-device-test</div>
 <div class="line">ctest --test-dir build/tutorial/work -C Release -N</div>
-</div><!-- fragment --><p>Expect four tests named <span class="tt">checkpoint-1</span> through <span class="tt">checkpoint-4</span>. If they are missing, check the template option and the two different build paths above. A fresh template returns <span class="tt"><a class="el" href="constants_8h.html#a450b1adf81abc6f0accbf0ce4abe92f8ab69c1e1729bae7b7a2db0138e7c32ffd" title="Not implemented.">QDMI_ERROR_NOTIMPLEMENTED</a></span> from its lifecycle functions. Run the first check before editing to see that failure.</p>
+</div><!-- fragment --><p>You should see <span class="tt">checkpoint-1</span> through <span class="tt">checkpoint-4</span>. Try running the first test before making any changes.</p>
+<div class="fragment"><div class="line">ctest --test-dir build/tutorial/work -C Release --no-tests=error --output-on-failure -R &#39;^checkpoint-1$&#39;</div>
+</div><!-- fragment --><p>The test fails because the generated initialization function still returns <span class="tt"><a class="el" href="constants_8h.html#a450b1adf81abc6f0accbf0ce4abe92f8ab69c1e1729bae7b7a2db0138e7c32ffd" title="Not implemented.">QDMI_ERROR_NOTIMPLEMENTED</a></span>. Let's fix that first.</p>
 <h1 class="doxsection"><a class="anchor" id="tutorial-global"></a>
 1. Initialize and finalize the library</h1>
-<p>Replace the two global functions and add the headers below. Keep the other generated functions in place. The driver calls initialization before creating sessions and finalization after releasing them. This mock has no global resources to acquire.</p>
+<p>The driver initializes the library before it opens the first session and finalizes it after it closes the last one. Our device has no global resources to manage, so both functions can simply return <span class="tt"><a class="el" href="constants_8h.html#a450b1adf81abc6f0accbf0ce4abe92f8a8039f5cd8202553b2a91a1c0b01d6751" title="The operation was successful.">QDMI_SUCCESS</a></span>.</p>
+<p>Add the headers below and replace the two functions in <span class="tt">my_device.cpp</span>. Leave the remaining functions in place for now.</p>
 <div class="fragment"><div class="line"><span class="preprocessor">#include &quot;my_qdmi/device.h&quot;</span></div>
 <div class="line"> </div>
 <div class="line"><span class="preprocessor">#include &lt;array&gt;</span></div>
@@ -346,7 +350,9 @@ Generate the project</h1>
 <div class="line">ctest --test-dir build/tutorial/work -C Release --no-tests=error --output-on-failure -R &#39;^checkpoint-3$&#39;</div>
 </div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="tutorial-jobs"></a>
 4. Submit a program and read its result</h1>
-<p>Replace the job structure and the functions shown below. The device accepts a list of length one. A null program list asks whether the format and count are supported. The caller may reuse its buffer as soon as the setter returns. Store the program in the job, including the terminating null byte. The test changes the caller's buffer and checks the copy through <a class="el" href="group__device__job__interface.html#ga3e7776e2c302e6b84dbc6cdeca1ce45b" title="QDMI_device_job_get_program">QDMI_device_job_get_program</a>.</p>
+<p>The caller can reuse its program buffer as soon as the setter returns. How do we make sure the job still has the right program when we submit it?</p>
+<p>Replace the job structure and the functions below. Store a copy of the program in the job, including the terminating null byte. The test overwrites the original buffer and reads the copy back with <a class="el" href="group__device__job__interface.html#ga3e7776e2c302e6b84dbc6cdeca1ce45b" title="QDMI_device_job_get_program">QDMI_device_job_get_program</a>.</p>
+<p>Our device accepts exactly one program. A null program list lets the caller check whether the device supports the requested format and count without setting a program.</p>
 <div class="fragment"><div class="line"><span class="keyword">struct </span>MY_QDMI_Device_Job_impl_d {</div>
 <div class="line">  std::string program;</div>
 <div class="line">  <a class="code hl_typedef" href="constants_8h.html#a28c071c6750e755deb9f375fdf4c5bfc">QDMI_Job_Status</a> status = <a class="code hl_enumvalue" href="constants_8h.html#a04e5c793bcbe8b354a9223bb60f828a6a2d985c815c2e1024b9eb5605e8825df5">QDMI_JOB_STATUS_CREATED</a>;</div>
