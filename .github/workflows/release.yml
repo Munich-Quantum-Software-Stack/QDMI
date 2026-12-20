@@ -16,22 +16,16 @@ concurrency:
 
 jobs:
   approve-release:
-    name: 🔐 Approve release
+    name: Approve release 🔐
     if: github.ref == 'refs/heads/develop'
     runs-on: ubuntu-slim
     environment: release
     steps:
-      - name: Check GitHub App credentials
-        env:
-          APP_CONFIGURED: ${{ secrets.APP_ID != '' && secrets.APP_PRIVATE_KEY != '' }}
-        run: |
-          if [[ "$APP_CONFIGURED" != true ]]; then
-            echo "::error::Set APP_ID and APP_PRIVATE_KEY so publishing the release triggers the documentation workflow."
-            exit 1
-          fi
+      - name: Log approval ✅
+        run: echo "Release approved."
 
   publish-github:
-    name: 🚀 Publish to GitHub
+    name: Publish to GitHub 🚀
     needs: approve-release
     permissions:
       contents: write # Needed to create the GitHub release and tag

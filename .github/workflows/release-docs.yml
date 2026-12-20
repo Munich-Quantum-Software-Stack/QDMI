@@ -1,4 +1,4 @@
-name: 📝 Build and Deploy Release Docs
+name: Build and Deploy Release Docs 📝
 on:
   release:
     types: [published]
@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   build-and-deploy-release-docs:
-    name: 📝 Publish release documentation
+    name: Publish release documentation 📝
     if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
     permissions:
       contents: write # Publish the documentation and version selector to gh-pages
@@ -26,7 +26,7 @@ jobs:
     env:
       VERSION: ${{ github.event.release.tag_name || inputs.version }}
     steps:
-      - name: Check release tag
+      - name: Check release tag 🔍
         run: |
           if [[ ! "$VERSION" =~ ^v[0-9]+[.][0-9]+[.][0-9]+$ ]]; then
             echo "::error::Expected a release tag of the form vX.Y.Z."
@@ -47,7 +47,7 @@ jobs:
           mkdir -p .github/scripts
           git checkout origin/develop -- docs/CMakeLists.txt docs/Doxyfile.in docs/FixDoxygenIndex.cmake .github/scripts/inject-version-selector.sh .github/scripts/version-selector.html || echo "Documentation tooling not found in develop"
 
-      - name: Install Doxygen
+      - name: Install Doxygen 📦
         uses: ssciwr/doxygen-install@fd93124e8e362a6d3d5729760a200a5478a6b0e1 # v2.0.4
         with:
           version: "1.18.0"
@@ -59,7 +59,7 @@ jobs:
           mv build/docs/html/ static
           cp build/docs/qdmi.tag static/qdmi.tag
 
-      - name: Inject version selector
+      - name: Inject version selector 🏷️
         run: |
           if [ -f .github/scripts/inject-version-selector.sh ]; then
             chmod +x .github/scripts/inject-version-selector.sh
