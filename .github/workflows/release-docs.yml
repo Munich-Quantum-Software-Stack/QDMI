@@ -1,7 +1,7 @@
 name: Build and Deploy Release Docs 📝
 on:
-  release:
-    types: [published]
+  push:
+    tags: ["v*"]
   workflow_dispatch:
     inputs:
       version:
@@ -19,17 +19,18 @@ concurrency:
 jobs:
   build-and-deploy-release-docs:
     name: Publish release documentation 📝
-    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
+    if: github.event_name == 'workflow_dispatch' || !github.event.deleted
     permissions:
       contents: write # Publish the documentation and version selector to gh-pages
     runs-on: ubuntu-26.04
     env:
-      VERSION: ${{ github.event.release.tag_name || inputs.version }}
+      VERSION: ${{ inputs.version || github.ref_name }}
     steps:
       - name: Check release tag 🔍
+        if: github.event_name == 'workflow_dispatch'
         run: |
-          if [[ ! "$VERSION" =~ ^v[0-9]+[.][0-9]+[.][0-9]+$ ]]; then
-            echo "::error::Expected a release tag of the form vX.Y.Z."
+          if [[ "$VERSION" != v* || "$VERSION" == */* ]]; then
+            echo "::error::Expected a tag starting with 'v' and containing no slashes."
             exit 1
           fi
 
