@@ -36,3 +36,12 @@ jobs:
       version: ${{ inputs.version }}
       release-name: QDMI ${{ inputs.version }} Release
       has-upgrade-guide: true
+
+  publish-docs:
+    name: 📝 Publish release documentation
+    needs: publish-github
+    permissions:
+      contents: write
+    uses: $/.github/workflows/release-docs.yml
+    with:
+      version: v${{ inputs.version }}

@@ -1,7 +1,11 @@
 name: 📝 Build and Deploy Release Docs
 on:
-  release:
-    types: [published]
+  workflow_call:
+    inputs:
+      version:
+        description: "Version to deploy (e.g., v1.2.0)"
+        required: true
+        type: string
   workflow_dispatch:
     inputs:
       version:
@@ -19,7 +23,7 @@ jobs:
       - name: Checkout repository 🛎️
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.release.tag_name || inputs.version }}
+          ref: ${{ inputs.version }}
           persist-credentials: false
 
       - name: Fetch documentation tooling from develop 📝
@@ -42,20 +46,6 @@ jobs:
           mv build/docs/html/ static
           cp build/docs/qdmi.tag static/qdmi.tag
 
-      - name: Set version variable
-        id: version
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
-          INPUT_VERSION: ${{ inputs.version }}
-        run: |
-          if [ "$EVENT_NAME" == "release" ]; then
-            VERSION="$RELEASE_TAG"
-          else
-            VERSION="$INPUT_VERSION"
-          fi
-          echo "version=${VERSION}" >> $GITHUB_OUTPUT
-
       - name: Inject version selector
         run: |
           if [ -f .github/scripts/inject-version-selector.sh ]; then
@@ -69,7 +59,7 @@ jobs:
         uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
         with:
           folder: static
-          target-folder: ${{ steps.version.outputs.version }}
+          target-folder: ${{ inputs.version }}
           clean: false
           force: false
 
@@ -84,7 +74,7 @@ jobs:
       - name: Update versions.json and redirect 🔗
         working-directory: gh-pages
         env:
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ inputs.version }}
         run: |
           # Get all version directories (excluding 'latest' and 'pr-preview')
           VERSIONS=$(find . -maxdepth 1 -type d -name 'v*' | sed 's|./||' | sort -V -r)
