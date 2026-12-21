@@ -1,11 +1,7 @@
 name: 📝 Build and Deploy Release Docs
 on:
-  workflow_call:
-    inputs:
-      version:
-        description: "Version to deploy (e.g., v1.2.0)"
-        required: true
-        type: string
+  push:
+    tags: ["v*"]
   workflow_dispatch:
     inputs:
       version:
@@ -13,17 +9,35 @@ on:
         required: true
         type: string
 
-permissions:
-  contents: write
+permissions: {}
+
+concurrency:
+  group: release-docs
+  queue: max
+  cancel-in-progress: false
 
 jobs:
   build-and-deploy-release-docs:
+    name: Publish release documentation 📝
+    if: github.event_name == 'workflow_dispatch' || !github.event.deleted
+    permissions:
+      contents: write # Publish the documentation and version selector to gh-pages
     runs-on: ubuntu-26.04
+    env:
+      VERSION: ${{ inputs.version || github.ref_name }}
     steps:
+      - name: Check release tag 🔍
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          if [[ "$VERSION" != v* || "$VERSION" == */* ]]; then
+            echo "::error::Expected a tag starting with 'v' and containing no slashes."
+            exit 1
+          fi
+
       - name: Checkout repository 🛎️
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.version }}
+          ref: refs/tags/${{ env.VERSION }}
           persist-credentials: false
 
       - name: Fetch documentation tooling from develop 📝
@@ -34,7 +48,7 @@ jobs:
           mkdir -p .github/scripts
           git checkout origin/develop -- docs/CMakeLists.txt docs/Doxyfile.in docs/FixDoxygenIndex.cmake .github/scripts/inject-version-selector.sh .github/scripts/version-selector.html || echo "Documentation tooling not found in develop"
 
-      - name: Install Doxygen
+      - name: Install Doxygen 📦
         uses: ssciwr/doxygen-install@fd93124e8e362a6d3d5729760a200a5478a6b0e1 # v2.0.4
         with:
           version: "1.18.0"
@@ -46,7 +60,7 @@ jobs:
           mv build/docs/html/ static
           cp build/docs/qdmi.tag static/qdmi.tag
 
-      - name: Inject version selector
+      - name: Inject version selector 🏷️
         run: |
           if [ -f .github/scripts/inject-version-selector.sh ]; then
             chmod +x .github/scripts/inject-version-selector.sh
@@ -59,7 +73,7 @@ jobs:
         uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
         with:
           folder: static
-          target-folder: ${{ inputs.version }}
+          target-folder: ${{ env.VERSION }}
           clean: false
           force: false
 
@@ -73,36 +87,16 @@ jobs:
 
       - name: Update versions.json and redirect 🔗
         working-directory: gh-pages
-        env:
-          VERSION: ${{ inputs.version }}
+        shell: bash
         run: |
-          # Get all version directories (excluding 'latest' and 'pr-preview')
-          VERSIONS=$(find . -maxdepth 1 -type d -name 'v*' | sed 's|./||' | sort -V -r)
+          test -s "$VERSION/index.html"
+          test -s "$VERSION/qdmi.tag"
 
-          # Create versions.json
-          cat > versions.json << EOF
-          {
-            "stable": "${VERSION}",
-            "releases": [
-          EOF
-
-          # Add versions to JSON
-          if [ -n "$VERSIONS" ]; then
-            FIRST=true
-            for v in $VERSIONS; do
-              if [ "$FIRST" = true ]; then
-                echo "      \"$v\"" >> versions.json
-                FIRST=false
-              else
-                echo "      ,\"$v\"" >> versions.json
-              fi
-            done
-          fi
-
-          cat >> versions.json << EOF
-            ]
-          }
-          EOF
+          # Rebuilding an older tag must not move the stable redirect backwards.
+          find . -maxdepth 1 -type d -name 'v*' | sed 's|^./||' |
+            grep -E '^v[0-9]+[.][0-9]+[.][0-9]+$' | sort -Vr |
+            jq -Rn '[inputs] | {stable: .[0], releases: .}' > versions.json
+          STABLE=$(jq -er '.stable' versions.json)
 
           # Create an index.html that redirects to the latest stable version
           cat > index.html << EOF
@@ -111,11 +105,11 @@ jobs:
           <head>
             <meta charset="utf-8">
             <title>Redirecting to latest stable documentation</title>
-            <meta http-equiv="refresh" content="0; url=${VERSION}/">
-            <link rel="canonical" href="${VERSION}/">
+            <meta http-equiv="refresh" content="0; url=${STABLE}/">
+            <link rel="canonical" href="${STABLE}/">
           </head>
           <body>
-            <p>Redirecting to <a href="${VERSION}/">latest stable documentation (${VERSION})</a>...</p>
+            <p>Redirecting to <a href="${STABLE}/">latest stable documentation (${STABLE})</a>...</p>
           </body>
           </html>
           EOF
@@ -123,5 +117,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add versions.json index.html
-          git commit -m "Update versions.json and stable docs redirect to ${VERSION}" || echo "No changes to commit"
-          git push origin gh-pages
+          if ! git diff --cached --quiet; then
+            git commit -m "Update versions.json and stable docs redirect to ${STABLE}"
+            git push origin gh-pages
+          fi

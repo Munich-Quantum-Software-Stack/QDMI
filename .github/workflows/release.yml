@@ -16,15 +16,16 @@ concurrency:
 
 jobs:
   approve-release:
-    name: 🔐 Approve release
+    name: Approve release 🔐
     if: github.ref == 'refs/heads/develop'
     runs-on: ubuntu-slim
     environment: release
     steps:
-      - run: echo "Release approved."
+      - name: Log approval ✅
+        run: echo "Release approved."
 
   publish-github:
-    name: 🚀 Publish to GitHub
+    name: Publish to GitHub 🚀
     needs: approve-release
     permissions:
       contents: write # Needed to create the GitHub release and tag
@@ -36,12 +37,3 @@ jobs:
       version: ${{ inputs.version }}
       release-name: QDMI ${{ inputs.version }} Release
       has-upgrade-guide: true
-
-  publish-docs:
-    name: 📝 Publish release documentation
-    needs: publish-github
-    permissions:
-      contents: write
-    uses: $/.github/workflows/release-docs.yml
-    with:
-      version: v${{ inputs.version }}
