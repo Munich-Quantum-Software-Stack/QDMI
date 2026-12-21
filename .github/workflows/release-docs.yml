@@ -1,4 +1,4 @@
-name: Build and Deploy Release Docs 📝
+name: 📝 Build and Deploy Release Docs
 on:
   push:
     tags: ["v*"]
