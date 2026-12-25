@@ -68,6 +68,7 @@ test = [
   "pytest-cov>=7.1",
   "pytest-xdist>=3.8",
 ]
+build = [ "scikit-build-core>=1.2" ]
 
 
 [tool.scikit-build]
@@ -123,7 +124,8 @@ cxx-qdmi = { workspace = true }
 [tool.cibuildwheel]
 build = "cp3*"
 archs = "auto64"
-build-frontend = "uv"
+build-frontend = { name = "uv", args = [ "--no-build-isolation-package", "cxx-qdmi" ] }
+before-build = 'uv pip install --project "{package}" --group build'
 test-command = "pytest test/python"
 test-groups = [ "test" ]
 test-sources = [ "test/python" ]
