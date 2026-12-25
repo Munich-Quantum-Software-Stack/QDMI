@@ -28,24 +28,12 @@ jobs:
       - name: Check project version
         env:
           RELEASE_VERSION: ${{ inputs.version }}
-        shell: python
+        shell: bash
         run: |
-          import os
-          import re
-          from pathlib import Path
-
-          cmake = Path("CMakeLists.txt").read_text()
-          versions = re.findall(r"(?m)^project\(\s*qdmi\s+[^)]*?\bVERSION\s+([^\s)]+)", cmake)
-          suffixes = re.findall(r'(?m)^set\(PROJECT_VERSION_PRERELEASE\s+"([^"]*)"\)', cmake)
-          if len(versions) != 1 or len(suffixes) != 1:
-              raise SystemExit("Expected one QDMI project version and prerelease suffix in CMakeLists.txt.")
-
-          version, suffix = versions[0], suffixes[0]
-          if suffix or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
-              raise SystemExit(f"Release requires a stable X.Y.Z version, found {version}{suffix}.")
-          requested = os.environ["RELEASE_VERSION"]
-          if requested != version:
-              raise SystemExit(f"Requested version {requested} does not match project version {version}.")
+          version=$(sed -n '/^  qdmi$/,/)/s/^  VERSION //p' CMakeLists.txt)
+          suffix=$(sed -nE 's/^set\(PROJECT_VERSION_PRERELEASE (.*)\)$/\1/p' CMakeLists.txt)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ &&
+             "$version" == "$RELEASE_VERSION" && "$suffix" == '""' ]]
 
   approve-release:
     name: 🔐 Approve release
