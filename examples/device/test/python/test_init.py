@@ -22,7 +22,16 @@ from __future__ import annotations
 import ctypes
 from pathlib import Path
 
-from cxx.qdmi import CXX_QDMI_CMAKE_DIR, CXX_QDMI_INCLUDE_DIR, CXX_QDMI_LIBRARY_PATH
+import pytest
+
+from cxx.qdmi import (
+    CXX_QDMI_CMAKE_DIR,
+    CXX_QDMI_INCLUDE_DIR,
+    CXX_QDMI_LIBRARY_PATH,
+    _library_path,  # ruff: ignore[import-private-name] Test foreign wheel layouts.
+)
+
+_TARGET = "cxx-qdmi-device"
 
 
 def test_installed_headers_and_cmake() -> None:
@@ -30,14 +39,44 @@ def test_installed_headers_and_cmake() -> None:
     assert CXX_QDMI_INCLUDE_DIR.name == "include"
     assert (CXX_QDMI_INCLUDE_DIR / "cxx_qdmi" / "device.h").is_file()
     assert CXX_QDMI_CMAKE_DIR.name == "cmake"
-    package = CXX_QDMI_CMAKE_DIR / "cxx-qdmi-device"
-    assert (package / "cxx-qdmi-device-config.cmake").is_file()
+    package = CXX_QDMI_CMAKE_DIR / _TARGET
+    assert (package / f"{_TARGET}-config.cmake").is_file()
+
+
+def test_windows_library(tmp_path: Path) -> None:
+    """Ignore debug symbols and prefer the standard DLL over the MinGW name."""
+    dll = tmp_path / "bin" / f"{_TARGET}.dll"
+    dll.parent.mkdir()
+    dll.with_suffix(".pdb").touch()
+    with pytest.raises(FileNotFoundError):
+        _library_path(tmp_path, "win32")
+    mingw = dll.with_name(f"lib{dll.name}")
+    mingw.touch()
+    assert _library_path(tmp_path, "win32") == mingw
+    dll.touch()
+    assert _library_path(tmp_path, "win32") == dll
+
+
+@pytest.mark.parametrize(("platform", "suffix"), [("linux", "so"), ("darwin", "dylib")])
+def test_unix_library(tmp_path: Path, platform: str, suffix: str) -> None:
+    """Use lib64 only when lib is absent."""
+    filename = f"lib{_TARGET}.{suffix}"
+    fallback = tmp_path / "lib64" / filename
+    fallback.parent.mkdir()
+    fallback.touch()
+    assert _library_path(tmp_path, platform) == fallback
+    library = tmp_path / "lib" / filename
+    library.parent.mkdir()
+    with pytest.raises(FileNotFoundError):
+        _library_path(tmp_path, platform)
+    library.touch()
+    assert _library_path(tmp_path, platform) == library
 
 
 def test_installed_library_loads() -> None:
     """Load the exported library and resolve the device entry point."""
     assert CXX_QDMI_LIBRARY_PATH.is_file()
-    assert "cxx-qdmi-device" in CXX_QDMI_LIBRARY_PATH.name
+    assert _TARGET in CXX_QDMI_LIBRARY_PATH.name
     library = ctypes.CDLL(str(CXX_QDMI_LIBRARY_PATH))
     assert callable(library.CXX_QDMI_device_initialize)
 
