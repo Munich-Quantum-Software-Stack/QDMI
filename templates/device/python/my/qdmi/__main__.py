@@ -18,7 +18,6 @@
 """Command line interface for the QDMI device library."""
 
 import argparse
-import sys
 from importlib.metadata import version
 
 from . import (
@@ -30,13 +29,7 @@ from . import (
 
 def main() -> None:
     """Print the requested path or the device package version."""
-    parser = argparse.ArgumentParser(
-        prog="my-qdmi",
-        description="Command line interface for the QDMI device library.",
-    )
-    if sys.version_info >= (3, 14):
-        parser.suggest_on_error = True
-
+    parser = argparse.ArgumentParser(prog="my-qdmi", description=__doc__)
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--version", action="version", version=version("my-qdmi"))
     for option, path, help_text in (

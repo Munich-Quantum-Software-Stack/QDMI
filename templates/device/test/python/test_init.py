@@ -19,6 +19,7 @@
 
 from __future__ import annotations
 
+import ctypes
 from pathlib import Path
 
 from my.qdmi import (
@@ -28,27 +29,21 @@ from my.qdmi import (
 )
 
 
-def test_include_dir_exists() -> None:
-    """Check the include directory."""
-    assert MY_QDMI_INCLUDE_DIR.is_dir()
+def test_installed_headers_and_cmake() -> None:
+    """Check the files used by C and CMake consumers."""
     assert MY_QDMI_INCLUDE_DIR.name == "include"
-
-
-def test_include_dir_has_device_headers() -> None:
-    """Test that the include directory contains device headers."""
     assert (MY_QDMI_INCLUDE_DIR / "my_qdmi" / "device.h").is_file()
-
-
-def test_cmake_dir_exists() -> None:
-    """Check the CMake module directory."""
-    assert MY_QDMI_CMAKE_DIR.is_dir()
     assert MY_QDMI_CMAKE_DIR.name == "cmake"
+    package = MY_QDMI_CMAKE_DIR / "my-qdmi-device"
+    assert (package / "my-qdmi-device-config.cmake").is_file()
 
 
-def test_library_path_exists() -> None:
-    """Check the shared library path."""
+def test_installed_library_loads() -> None:
+    """Load the exported library and resolve the device entry point."""
     assert MY_QDMI_LIBRARY_PATH.is_file()
     assert "my-qdmi-device" in MY_QDMI_LIBRARY_PATH.name
+    library = ctypes.CDLL(str(MY_QDMI_LIBRARY_PATH))
+    assert callable(library.MY_QDMI_device_initialize)
 
 
 def test_paths_are_pathlib_objects() -> None:

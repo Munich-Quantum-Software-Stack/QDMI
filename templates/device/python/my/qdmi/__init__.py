@@ -34,33 +34,24 @@ def __dir__() -> list[str]:
     return __all__
 
 
-def _resolve_library_path(data: Path) -> Path:
-    """Return the packaged QDMI library path.
-
-    Raises:
-        FileNotFoundError: If the library or its directory is missing.
-    """
-    subdirs = ("bin",) if sys.platform == "win32" else ("lib", "lib64")
-    for name in subdirs:
-        directory = data / name
-        if not directory.exists():
-            continue
-        library = next(directory.glob("*my-qdmi-device*"), None)
-        if library is not None:
-            return library
-        msg = f"No QDMI library found in {directory}"
-        raise FileNotFoundError(msg)
-
-    msg = f"Missing {' or '.join(subdirs)} directory in {data}"
-    raise FileNotFoundError(msg)
-
-
 _headers = distribution("my-qdmi").locate_file("my/qdmi/data/include/my_qdmi")
-_DATA = Path(str(_headers)).resolve(strict=True).parents[1]
+MY_QDMI_INCLUDE_DIR = Path(str(_headers)).resolve(strict=True).parent
+_DATA = MY_QDMI_INCLUDE_DIR.parent
+_TARGET = "my-qdmi-device"
 
-MY_QDMI_LIBRARY_PATH = _resolve_library_path(_DATA)
-MY_QDMI_INCLUDE_DIR = _DATA / "include"
-assert MY_QDMI_INCLUDE_DIR.exists(), f"Missing include directory: {MY_QDMI_INCLUDE_DIR}"
+if sys.platform == "win32":
+    _library = _DATA / "bin" / f"{_TARGET}.dll"
+    if not _library.is_file():
+        _library = _library.with_name(f"lib{_TARGET}.dll")
+else:
+    _lib_dir = _DATA / "lib"
+    if not _lib_dir.exists():
+        _lib_dir = _DATA / "lib64"
+    _suffix = "dylib" if sys.platform == "darwin" else "so"
+    _library = _lib_dir / f"lib{_TARGET}.{_suffix}"
 
-MY_QDMI_CMAKE_DIR = _DATA / "share" / "cmake"
-assert MY_QDMI_CMAKE_DIR.exists(), f"Missing CMake directory: {MY_QDMI_CMAKE_DIR}"
+if not _library.is_file():
+    msg = f"Missing QDMI library: {_library}"
+    raise FileNotFoundError(msg)
+MY_QDMI_LIBRARY_PATH = _library
+MY_QDMI_CMAKE_DIR = (_DATA / "share" / "cmake").resolve(strict=True)
