@@ -34,24 +34,28 @@ def __dir__() -> list[str]:
     return __all__
 
 
+def _library_path(data: Path, platform: str) -> Path:
+    target = "my-qdmi-device"
+    if platform == "win32":
+        library = data / "bin" / f"{target}.dll"
+        if library.is_file():
+            return library
+        library = library.with_name(f"lib{target}.dll")
+    else:
+        directory = data / "lib"
+        if not directory.exists():
+            directory = data / "lib64"
+        suffix = "dylib" if platform == "darwin" else "so"
+        library = directory / f"lib{target}.{suffix}"
+
+    if not library.is_file():
+        msg = f"Missing QDMI library: {library}"
+        raise FileNotFoundError(msg)
+    return library
+
+
 _headers = distribution("my-qdmi").locate_file("my/qdmi/data/include/my_qdmi")
 MY_QDMI_INCLUDE_DIR = Path(str(_headers)).resolve(strict=True).parent
 _DATA = MY_QDMI_INCLUDE_DIR.parent
-_TARGET = "my-qdmi-device"
-
-if sys.platform == "win32":
-    _library = _DATA / "bin" / f"{_TARGET}.dll"
-    if not _library.is_file():
-        _library = _library.with_name(f"lib{_TARGET}.dll")
-else:
-    _lib_dir = _DATA / "lib"
-    if not _lib_dir.exists():
-        _lib_dir = _DATA / "lib64"
-    _suffix = "dylib" if sys.platform == "darwin" else "so"
-    _library = _lib_dir / f"lib{_TARGET}.{_suffix}"
-
-if not _library.is_file():
-    msg = f"Missing QDMI library: {_library}"
-    raise FileNotFoundError(msg)
-MY_QDMI_LIBRARY_PATH = _library
+MY_QDMI_LIBRARY_PATH = _library_path(_DATA, sys.platform)
 MY_QDMI_CMAKE_DIR = (_DATA / "share" / "cmake").resolve(strict=True)
