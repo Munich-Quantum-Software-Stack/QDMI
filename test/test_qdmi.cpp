@@ -101,6 +101,9 @@ TEST(QDMIConformanceTest, RejectsMalformedPropertyResults) {
     const auto reader = malformed(sizeof(QDMI_Device_Status));
     EXPECT_NONFATAL_FAILURE((void)reader.read<QDMI_Device_Status>(0),
                             "invalid device status");
+    EXPECT_NONFATAL_FAILURE((void)malformed(sizeof(QDMI_Device_Status_Snapshot))
+                                .read<QDMI_Device_Status_Snapshot>(0),
+                            "invalid device status");
     EXPECT_NONFATAL_FAILURE((void)reader.read_array<char>(0),
                             "terminating NUL");
     if constexpr (std::has_unique_object_representations_v<bool>) {
@@ -710,6 +713,15 @@ TEST_P(QDMIImplementationTest, QueryDeviceProperties) {
   EXPECT_EQ(QDMI_device_query_device_property(
                 device, QDMI_DEVICE_PROPERTY_QUEUELENGTH, 0, nullptr, nullptr),
             QDMI_ERROR_NOTSUPPORTED);
+
+  QDMI_Device_Status_Snapshot snapshot{};
+  ASSERT_EQ(QDMI_device_query_device_property(
+                device, QDMI_DEVICE_PROPERTY_STATUSSNAPSHOT, sizeof(snapshot),
+                &snapshot, nullptr),
+            QDMI_SUCCESS);
+  ASSERT_EQ(snapshot.has_status, 1);
+  EXPECT_EQ(snapshot.status, QDMI_DEVICE_STATUS_IDLE);
+  EXPECT_EQ(snapshot.has_queue_length, 0);
 
   // The MAX property is not a valid value for any device.
   EXPECT_EQ(QDMI_device_query_device_property(device, QDMI_DEVICE_PROPERTY_MAX,

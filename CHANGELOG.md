@@ -12,6 +12,11 @@ clients compiled against a different minor or major version.
 
 ## [Unreleased]
 
+### Added
+
+- ✨ Allow clients to request device status and queue length together with
+  `QDMI_DEVICE_PROPERTY_STATUSSNAPSHOT` ([#644]) ([\@burgholzer])
+
 ## [1.4.1] - 2026-12-18
 
 _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md#141)._
@@ -346,6 +351,7 @@ for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#644]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/644
 [#629]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/629
 [#628]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/628
 [#627]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/627

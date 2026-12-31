@@ -80,6 +80,17 @@ struct Buffer_variant {
   }
 };
 
+inline bool Valid_status(const QDMI_Device_Status &status) {
+  std::underlying_type_t<QDMI_Device_Status> bits{};
+  std::memcpy(&bits, &status, sizeof(bits));
+  if (std::cmp_less(bits, 0) ||
+      !std::cmp_less(bits, static_cast<int>(QDMI_DEVICE_STATUS_MAX))) {
+    ADD_FAILURE() << "invalid device status " << bits;
+    return false;
+  }
+  return true;
+}
+
 // Bind the session (and, for site/operation queries, the object) once.
 template <class Query, class CheckNull> struct Properties {
   Query query;
@@ -139,20 +150,24 @@ template <class Query, class CheckNull> struct Properties {
         ADD_FAILURE() << "invalid bool representation";
         return {};
       }
-    } else if constexpr (std::is_same_v<T, QDMI_Device_Status> ||
-                         std::is_same_v<T, QDMI_Program_Format>) {
+    } else if constexpr (std::is_same_v<T, QDMI_Device_Status_Snapshot>) {
+      const auto &item = storage.front();
+      if (!Valid_status(item.status)) {
+        return {};
+      }
+      EXPECT_LE(item.has_status, 1);
+      EXPECT_LE(item.has_queue_length, 1);
+    } else if constexpr (std::is_same_v<T, QDMI_Device_Status>) {
+      if (!std::ranges::all_of(std::span{storage}.first(count), Valid_status)) {
+        return {};
+      }
+    } else if constexpr (std::is_same_v<T, QDMI_Program_Format>) {
       for (const T &item : std::span{storage}.first(count)) {
         std::underlying_type_t<T> bits{};
         std::memcpy(&bits, &item, sizeof(bits));
-        if constexpr (std::is_same_v<T, QDMI_Device_Status>) {
-          if (std::cmp_less(bits, 0) ||
-              !std::cmp_less(bits, static_cast<int>(QDMI_DEVICE_STATUS_MAX))) {
-            ADD_FAILURE() << "invalid device status " << bits;
-            return {};
-          }
-        } else if (std::cmp_less(bits, 0) ||
-                   QDMI_IS_INVALID_ENUM_VALUE(bits, QDMI_PROGRAM_FORMAT) ||
-                   bits == 6 || bits == 9) {
+        if (std::cmp_less(bits, 0) ||
+            QDMI_IS_INVALID_ENUM_VALUE(bits, QDMI_PROGRAM_FORMAT) ||
+            bits == 6 || bits == 9) {
           ADD_FAILURE() << "invalid program format " << bits;
           return {};
         }

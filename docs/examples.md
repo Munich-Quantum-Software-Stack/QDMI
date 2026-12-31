@@ -95,10 +95,25 @@ Another macro is defined for list properties of the data types above.
 
 The usage of the two latter macros is demonstrated in the following sections.
 
-### Integer or Enumeration Properties {#device-int-enumeration}
+### Fixed-size Properties {#device-int-enumeration}
 
-The following two examples demonstrate how to return integer or enumeration
-properties of the device.
+The example device returns a status and a qubit count. It also implements @ref
+QDMI_DEVICE_PROPERTY_STATUSSNAPSHOT. Its snapshot contains a status but leaves
+`has_queue_length` clear because this device has no queue information.
+
+A remote device can fill both fields from one provider response. When a client
+needs both, it can read the snapshot in one call.
+
+```c
+QDMI_Device_Status_Snapshot snapshot;
+int result = QDMI_device_query_device_property(
+    device, QDMI_DEVICE_PROPERTY_STATUSSNAPSHOT, sizeof(snapshot), &snapshot, NULL);
+if (result == QDMI_SUCCESS && snapshot.has_queue_length) {
+  printf("%zu waiting jobs\n", snapshot.queue_length);
+}
+```
+
+The device returns each of these fixed-size properties using the same macro.
 
 <!-- rumdl-disable -->
 \dontinclude cxx_device.cpp

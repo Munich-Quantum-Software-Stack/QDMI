@@ -18,13 +18,14 @@
  */
 
 /** @file
- * @brief Defines all enums used within QDMI across the @ref client_interface
- * and the @ref device_interface.
+ * @brief Defines shared enums and value types used within QDMI across the @ref
+ * client_interface and the @ref device_interface.
  */
 
 #ifndef QDMI_CONSTANTS_H
 #define QDMI_CONSTANTS_H
 
+#include <stddef.h>
 #include <stdint.h>
 
 /// Pack a Semantic Versioning release into 32 bits.
@@ -620,6 +621,21 @@ enum QDMI_DEVICE_PROPERTY_T {
    * connected device. See @ref QDMI_OPERATION_PROPERTY_ISAPPLICABLEEVERYWHERE.
    */
   QDMI_DEVICE_PROPERTY_ISFULLYCONNECTED = 19,
+  /// @brief @ref QDMI_Device_Status_Snapshot Device status and queue length.
+  /// @details Request both observations together so a device can use one
+  /// provider response for both. Each value query has the same freshness
+  /// requirements as the individual properties. The observations may come
+  /// from different requests and need not reflect the same instant.
+  /// @par
+  /// Return all available fields. A missing field does not imply a failed
+  /// query. Report errors such as permission failures to the caller. A size
+  /// query needs no provider request.
+  /// @par
+  /// Devices that do not implement this property return
+  /// @ref QDMI_ERROR_NOTSUPPORTED. Callers can then query
+  /// @ref QDMI_DEVICE_PROPERTY_STATUS and @ref QDMI_DEVICE_PROPERTY_QUEUELENGTH
+  /// separately.
+  QDMI_DEVICE_PROPERTY_STATUSSNAPSHOT = 20,
   /**
    * @brief The maximum value of the enum.
    * @details It can be used by devices for bounds checking and validation of
@@ -628,7 +644,7 @@ enum QDMI_DEVICE_PROPERTY_T {
    * @attention This value must remain the last regular member of the enum
    * besides the custom members and must be updated when new members are added.
    */
-  QDMI_DEVICE_PROPERTY_MAX = 20,
+  QDMI_DEVICE_PROPERTY_MAX = 21,
   /**
    * @brief This enum value is reserved for a custom property.
    * @details The device defines the meaning and the type of this property.
@@ -670,6 +686,17 @@ enum QDMI_DEVICE_STATUS_T {
 
 /// Device status type.
 typedef enum QDMI_DEVICE_STATUS_T QDMI_Device_Status;
+
+/// @brief Value of @ref QDMI_DEVICE_PROPERTY_STATUSSNAPSHOT.
+/// @details Initialize all members. Clients must ignore a field when its
+/// presence flag is zero. Neither field guarantees job admission or a start
+/// time.
+typedef struct QDMI_DEVICE_STATUS_SNAPSHOT_T {
+  QDMI_Device_Status status; ///< @see QDMI_DEVICE_PROPERTY_STATUS
+  uint8_t has_status;        ///< 1 if status is available, 0 otherwise.
+  uint8_t has_queue_length;  ///< 1 if queue_length is available, 0 otherwise.
+  size_t queue_length;       ///< @see QDMI_DEVICE_PROPERTY_QUEUELENGTH
+} QDMI_Device_Status_Snapshot;
 
 /// Enum of the site properties that can be queried via @ref
 /// QDMI_device_session_query_site_property as part of the @ref device_interface

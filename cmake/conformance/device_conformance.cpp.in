@@ -690,6 +690,7 @@ void Check_queries(Session session, Buffer_variant variant,
   device.read<size_t>(QDMI_DEVICE_PROPERTY_QUBITSNUM);
   device.read<size_t>(QDMI_DEVICE_PROPERTY_QUEUELENGTH);
   device.read<QDMI_Device_Status>(QDMI_DEVICE_PROPERTY_STATUS);
+  device.read<QDMI_Device_Status_Snapshot>(QDMI_DEVICE_PROPERTY_STATUSSNAPSHOT);
   const auto formats = device.read_array<QDMI_Program_Format>(
       QDMI_DEVICE_PROPERTY_SUPPORTEDPROGRAMFORMATS);
   if (formats && format != QDMI_PROGRAM_FORMAT_MAX) {

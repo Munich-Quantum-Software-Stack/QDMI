@@ -11,6 +11,16 @@ releases, please refer to the
 
 ## [Unreleased]
 
+Use `QDMI_DEVICE_PROPERTY_STATUSSNAPSHOT` when you need both device status and
+queue length. Check `has_status` and `has_queue_length` independently. A queue
+length of zero is meaningful only when the device reports it.
+
+If the property returns `QDMI_ERROR_NOTSUPPORTED`, query the individual
+properties. Drivers and devices built against 1.4.0 or 1.4.1 can reject the new
+identifier with `QDMI_ERROR_INVALIDARGUMENT`. Confirm that an otherwise valid
+size query also rejects the identifier before falling back. Do not retry a
+successful snapshot to fill missing fields.
+
 ## [1.4.1]
 
 QDMI 1.4.1 is ABI-compatible with QDMI 1.4.0. You can update applications,
