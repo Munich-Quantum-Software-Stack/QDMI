@@ -19,37 +19,27 @@
 
 from __future__ import annotations
 
+import ctypes
 from pathlib import Path
 
 from cxx.qdmi import CXX_QDMI_CMAKE_DIR, CXX_QDMI_INCLUDE_DIR, CXX_QDMI_LIBRARY_PATH
 
 
-def test_include_dir_exists() -> None:
-    """Test that CXX_QDMI_INCLUDE_DIR exists and is a directory."""
-    assert CXX_QDMI_INCLUDE_DIR.exists()
-    assert CXX_QDMI_INCLUDE_DIR.is_dir()
-    assert "include" in str(CXX_QDMI_INCLUDE_DIR)
+def test_installed_headers_and_cmake() -> None:
+    """Check the files used by C and CMake consumers."""
+    assert CXX_QDMI_INCLUDE_DIR.name == "include"
+    assert (CXX_QDMI_INCLUDE_DIR / "cxx_qdmi" / "device.h").is_file()
+    assert CXX_QDMI_CMAKE_DIR.name == "cmake"
+    package = CXX_QDMI_CMAKE_DIR / "cxx-qdmi-device"
+    assert (package / "cxx-qdmi-device-config.cmake").is_file()
 
 
-def test_include_dir_has_cxx_qdmi_headers() -> None:
-    """Test that the include directory contains CXX QDMI headers."""
-    cxx_qdmi_include = CXX_QDMI_INCLUDE_DIR / "cxx_qdmi"
-    assert cxx_qdmi_include.exists()
-    assert cxx_qdmi_include.is_dir()
-
-
-def test_cmake_dir_exists() -> None:
-    """Test that CXX_QDMI_CMAKE_DIR exists and is a directory."""
-    assert CXX_QDMI_CMAKE_DIR.exists()
-    assert CXX_QDMI_CMAKE_DIR.is_dir()
-    assert "cmake" in str(CXX_QDMI_CMAKE_DIR)
-
-
-def test_library_path_exists() -> None:
-    """Test that CXX_QDMI_LIBRARY_PATH exists and is a file."""
-    assert CXX_QDMI_LIBRARY_PATH.exists()
+def test_installed_library_loads() -> None:
+    """Load the exported library and resolve the device entry point."""
     assert CXX_QDMI_LIBRARY_PATH.is_file()
-    assert "cxx-qdmi-device" in str(CXX_QDMI_LIBRARY_PATH)
+    assert "cxx-qdmi-device" in CXX_QDMI_LIBRARY_PATH.name
+    library = ctypes.CDLL(str(CXX_QDMI_LIBRARY_PATH))
+    assert callable(library.CXX_QDMI_device_initialize)
 
 
 def test_paths_are_pathlib_objects() -> None:
