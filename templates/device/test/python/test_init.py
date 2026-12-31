@@ -15,7 +15,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-"""Tests for the Python distribution of the MY QDMI device library."""
+"""Tests for the paths exported by the QDMI device package."""
 
 from __future__ import annotations
 
@@ -29,31 +29,26 @@ from my.qdmi import (
 
 
 def test_include_dir_exists() -> None:
-    """Test that MY_QDMI_INCLUDE_DIR exists and is a directory."""
-    assert MY_QDMI_INCLUDE_DIR.exists()
+    """Check the include directory."""
     assert MY_QDMI_INCLUDE_DIR.is_dir()
-    assert "include" in str(MY_QDMI_INCLUDE_DIR)
+    assert MY_QDMI_INCLUDE_DIR.name == "include"
 
 
-def test_include_dir_has_my_qdmi_headers() -> None:
-    """Test that the include directory contains MY QDMI headers."""
-    my_qdmi_include = MY_QDMI_INCLUDE_DIR / "my_qdmi"
-    assert my_qdmi_include.exists()
-    assert my_qdmi_include.is_dir()
+def test_include_dir_has_device_headers() -> None:
+    """Test that the include directory contains device headers."""
+    assert (MY_QDMI_INCLUDE_DIR / "my_qdmi" / "device.h").is_file()
 
 
 def test_cmake_dir_exists() -> None:
-    """Test that MY_QDMI_CMAKE_DIR exists and is a directory."""
-    assert MY_QDMI_CMAKE_DIR.exists()
+    """Check the CMake module directory."""
     assert MY_QDMI_CMAKE_DIR.is_dir()
-    assert "cmake" in str(MY_QDMI_CMAKE_DIR)
+    assert MY_QDMI_CMAKE_DIR.name == "cmake"
 
 
 def test_library_path_exists() -> None:
-    """Test that MY_QDMI_LIBRARY_PATH exists and is a file."""
-    assert MY_QDMI_LIBRARY_PATH.exists()
+    """Check the shared library path."""
     assert MY_QDMI_LIBRARY_PATH.is_file()
-    assert "my-qdmi-device" in str(MY_QDMI_LIBRARY_PATH)
+    assert "my-qdmi-device" in MY_QDMI_LIBRARY_PATH.name
 
 
 def test_paths_are_pathlib_objects() -> None:
