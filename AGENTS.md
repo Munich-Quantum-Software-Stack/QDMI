@@ -1,114 +1,101 @@
-# QDMI
+# QDMI Agent Guide
 
-## Build and Test
+Follow the [contribution guide](docs/contributing.md) and
+[AI usage policy](docs/ai_usage.md). Use the
+[architecture guide](docs/rationale.md) to distinguish interface requirements
+from provider and example choices.
 
-- Configure: `cmake --preset release`
-- Build: `cmake --build --preset release`
-- Test: `ctest --preset release`
-- Single test binary: `./build/release/test/qdmi_test`
-- For debug builds, replace `release` with `debug`.
-- For coverage, use the `coverage` configure, build, and test presets.
-- For all available options and presets, see `CMakeLists.txt` and
-  `CMakePresets.json`.
+## Scope and design
 
-The first configure may need network access because dependencies are managed
-with CMake `FetchContent`.
+- Inspect the working tree and preserve unrelated changes. Keep reviews and
+  audits read-only unless changes are requested. Complete authorized work
+  through validation. If blocked, finish independent checks and report the gap.
+- Trace a client call through the driver to a device and back, including
+  failures. Fix the cause where the necessary information is available. Try
+  existing types, status codes and queries before extending the interface.
+- After a substantial change, revisit the largest remaining cost or complexity.
+  Test the strongest simpler alternative with a real caller. Continue within
+  scope while a feasible check could materially change the decision.
+- For performance claims, compare end-to-end cost and output quality against a
+  baseline. Include an independent input and a case that could regress. Report
+  conditions and variation. Keep experiments outside the repository.
 
-## Documentation
+## Public interfaces
 
-- Sources: `docs/`
-- Configure: `cmake -S . -B build/docs -G Ninja -DBUILD_QDMI_DOCS=ON`
-- Build: `cmake --build build/docs --target qdmi-docs`
-- Generated HTML: `build/docs/docs/html/index.html`
+- Keep public headers in `include/qdmi/` C11-compatible. Drivers export the
+  unprefixed [Client Interface](include/qdmi/client.h). Devices export the
+  [Device Interface](include/qdmi/device.h) with a device-specific prefix. Never
+  let C++ exceptions cross either boundary.
+- Preserve [patch compatibility](docs/installation.md). Dynamic loaders first
+  call `QDMI_driver_get_client_abi_version`. Require the same major and minor
+  versions as `QDMI_CLIENT_ABI_VERSION`. Ignore patch differences. Resolve the
+  full Client Interface before allocating a session. Check new enum values with
+  older consumers. Never reuse values reserved for removed selectors.
+- Use handles only with their originating driver. Free jobs before their session
+  and unload the driver last. Distinguish unsupported properties from invalid
+  arguments. Check size queries, short buffers and exact byte counts.
+- Program setters copy the full list. A failed replacement leaves the original
+  intact. Text contains exactly one NUL at the end. Preserve every byte of
+  binary programs. Test with distinct programs and check results by input index
+  regardless of execution order.
 
-## Tech Stack and Layout
+## Tests and generated devices
 
-- Public interface: C11 headers in `include/qdmi/`
-- Tests and example implementations: C++20
-- Build system: CMake 3.28+ with presets and `FetchContent`
-- Unit tests: GoogleTest in `test/`
-- Example device, driver, tool, and FoMaC implementations: `examples/`
-- Device project source template: `templates/device/`
-- Documentation: Doxygen with Markdown sources in `docs/`
-- Formatting and checks: `prek`, `clang-format`, `cmake-format`, `rumdl`,
-  `typos`, and license checks
-- Static analysis: `clang-tidy`
+- Add or update tests for every code change. Cover API changes in `test/` and
+  update affected consumers in `examples/`. Exercise observable behavior with
+  independent expectations. Before pruning tests, identify the surviving
+  assertion for each regression.
+- Put shared Device Interface checks in `cmake/conformance/`. Use
+  `qdmi_add_device_conformance_tests` with an [offline fixture](docs/testing.md)
+  that owns an initialized session. Never submit jobs from this suite. Keep
+  provider-specific capabilities, authentication, transport, execution and
+  result decoding in provider tests.
+- For template changes, edit `templates/device/`. Keep `MY`, `my_` and `my-`
+  consistent with [the generator](cmake/GenerateTemplate.cmake). Use a fresh
+  `TEMPLATE_PATH` to avoid overwriting edits. Build a
+  [standalone device](docs/templates.md) with a different prefix. Run its tests
+  with a working implementation and matching fixture. The generated stubs cannot
+  pass conformance.
+- Projects generated from Git pin the current commit. To test local changes, set
+  `FETCHCONTENT_SOURCE_DIR_QDMI` to the QDMI checkout when configuring the
+  generated project.
+- For the [tutorial](docs/tutorial.md), reproduce the
+  [four checkpoints](.github/workflows/reusable-template-ci.yml) with
+  `TEMPLATE_PREFIX=MY`, `TEMPLATE_TEST_SUITE=ON` and
+  `examples/tutorial/tutorial_device.cpp`.
 
-## Development Guidelines
+## Build and validation
 
-### General
+- Use CMake 3.28 or newer and C++20 for tests and examples. The first configure
+  may fetch dependencies. Keep output under `build/`. Never edit build products
+  or fetched sources.
+- Run `cmake --preset release`, `cmake --build --preset release` and
+  `ctest --preset release`. Use `-R DeviceConformance` to focus on the shared
+  suite. See [presets](CMakePresets.json) for debug and coverage builds.
+- For installation, export or CMake helper changes, run
+  `cmake -P test/install.cmake` to test a relocated installation.
+- Run `uvx prek run -a` after each batch of changes. Fix failures before
+  submission. Inspect the final diff and status. Rerun affected checks after
+  edits. Report local checks, hosted CI and remaining gaps separately.
 
-- MUST read and follow `docs/contributing.md` before making a contribution.
-- MUST run `uvx prek run -a` after every batch of changes. All hooks from
-  `.pre-commit-config.yaml` must pass before submitting.
-- MUST add or update tests for every code change, including bug fixes.
-- MUST follow existing patterns in neighboring files and keep changes focused on
-  one feature or bug; avoid unrelated refactors or formatting changes.
-- MUST document new user-facing behavior, update `CHANGELOG.md` for noteworthy
-  changes, and update `UPGRADING.md` for breaking changes.
-- MUST follow `docs/ai_usage.md`: a human must review and understand all
-  AI-assisted work. AI assistance must not be used for `good first issue`
-  contributions.
-- MUST include a commit footer attribution in the form
-  `Assisted-by: [Model Name] via [Tool Name]` when AI tools helped prepare a
-  commit.
-- MUST preserve the Apache-2.0-with-LLVM-exception license headers used by the
-  surrounding source files.
-- NEVER expose, print, store, or commit credentials, tokens, or other secrets.
-- PREFER targeted builds and tests during development, then run the full
-  relevant preset before handoff.
-- NEVER edit generated build output or dependency source trees under `build/`.
+## Documentation and contributions
 
-### GitHub Issues and Pull Requests
-
-- MAY create, submit, and edit pull requests; create and manage issues; and
-  comment on issues or pull requests when the task explicitly authorizes that
-  external action. The human remains responsible for reviewing all submitted
-  work.
-- MUST use the repository's pull request template when one is present.
-- Every agent-authored or agent-edited public text MUST begin with
-  `🤖 *AI text below* 🤖` on its first line. This applies to issue and pull
-  request descriptions, review bodies, inline review comments, issue comments,
-  replies, and other submitted text bodies; titles are exempt.
-- When editing human-authored public text, preserve its original content and add
-  the disclosure at the beginning of the edited field.
-- MUST keep external communication accurate, specific, and non-repetitive; do
-  not post low-quality or unsolicited comments.
-
-### C and C++
-
-- MUST keep the public QDMI interface C11-compatible.
-- MUST use C++20 for tests and example implementations.
-- MUST follow the LLVM coding style and the repository's `.clang-format` and
-  `.clang-tidy` configurations.
-- MUST use Doxygen-style API comments. Provide `@brief`, document every
-  parameter with `@param`, and document non-void return values with `@return`.
-- MUST add new public headers below `include/qdmi/` and cover API changes in
-  `test/`.
-- PREFER existing QDMI status codes, types, naming, and ownership patterns over
-  introducing parallel abstractions.
-
-### Templates and Examples
-
-- Treat `templates/device/` as the source for generated device projects; update
-  the source template when changing generated-project behavior.
-- Keep template placeholder forms (`MY`, `my_`, and `my-`) consistent with
-  `cmake/GenerateTemplate.cmake`.
-- When changing the template, build and test its instantiated targets as well as
-  the main QDMI test suite.
-- Keep example implementations representative of the public interface and update
-  them when interface changes require it.
-
-## Self-Review Checklist
-
-- Did the relevant configure and build preset succeed?
-- Did targeted tests and `ctest --preset <preset>` pass?
-- Did `uvx prek run -a` pass without errors?
-- Are all behavior changes covered by automated tests?
-- Does the public interface remain C11-compatible?
-- Were Doxygen comments and documentation updated for API changes?
-- Were `CHANGELOG.md` and `UPGRADING.md` updated when appropriate?
-- Were template and example consumers updated and tested when the interface or
-  generation behavior changed?
-- Were any agent-authored issue or pull request texts explicitly authorized and
-  marked with the required visible disclosure?
+- Follow LLVM style, `.clang-format` and `.clang-tidy`. Document public APIs at
+  the declaration with Doxygen `@brief`, `@param` for each parameter and
+  `@return` for non-void results. Preserve Apache-2.0 WITH LLVM-exception
+  headers. Never expose, print, store or commit secrets.
+- Explain current behavior and rationale without prompts or review history.
+  Build the docs with `cmake -S . -B build/docs -DBUILD_QDMI_DOCS=ON` and
+  `cmake --build build/docs --target qdmi-docs`.
+- Document user-facing changes in `CHANGELOG.md` with the PR and all author
+  links. Explain migrations for breaking changes in `UPGRADING.md`.
+- Require explicit authorization for pushes, issues, PRs and comments. Follow
+  the [PR template](.github/pull_request_template.md) and disclose AI
+  assistance. Preserve human credit. Include
+  `Assisted-by: [Model Name] via [Tool Name]` in AI-assisted commits. Never
+  credit AI as a co-author.
+- Start every agent-authored or agent-edited public text body with
+  `🤖 *AI text below* 🤖` on its first line. Titles are exempt. Preserve
+  human-authored text. Humans must review and understand AI-assisted work before
+  submission. Leave review attestations to humans. Do not work on
+  `good first issue` tasks or post unsolicited or repetitive comments.
