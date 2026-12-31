@@ -6,7 +6,7 @@ var searchData=
   ['finalize_20the_20library_3',['1. Initialize and finalize the library',['../md_docs_2tutorial.html#tutorial-global',1,'']]],
   ['find_20citation_20information_4',['Where can I get help, contribute, or find citation information?',['../md_docs_2faq.html#where-can-i-get-help-contribute-or-find-citation-information',1,'']]],
   ['fix_20for_20using_20installed_20version_20of_20qdmi_5',['Fix for using Installed Version of QDMI',['../md_UPGRADING.html#fix-for-using-installed-version-of-qdmi',1,'']]],
-  ['fixed_6',['Fixed',['../md_CHANGELOG.html#fixed',1,'Fixed'],['../md_CHANGELOG.html#fixed-1',1,'Fixed'],['../md_CHANGELOG.html#fixed-2',1,'Fixed'],['../md_CHANGELOG.html#fixed-3',1,'Fixed'],['../md_CHANGELOG.html#fixed-4',1,'Fixed'],['../md_CHANGELOG.html#fixed-5',1,'Fixed']]],
+  ['fixed_6',['Fixed',['../md_CHANGELOG.html#fixed',1,'Fixed'],['../md_CHANGELOG.html#fixed-1',1,'Fixed'],['../md_CHANGELOG.html#fixed-2',1,'Fixed'],['../md_CHANGELOG.html#fixed-3',1,'Fixed'],['../md_CHANGELOG.html#fixed-4',1,'Fixed'],['../md_CHANGELOG.html#fixed-5',1,'Fixed'],['../md_CHANGELOG.html#fixed-6',1,'Fixed']]],
   ['follow_20the_20application_20workflow_7',['Follow the Application Workflow',['../md_docs_2getting__started.html#getting-started-workflow',1,'']]],
   ['for_20comments_8',['Format for Comments',['../md_docs_2contributing.html#format-for-comments',1,'']]],
   ['for_20device_20implementations_9',['Required Changes for Device Implementations',['../md_UPGRADING.html#required-changes-for-device-implementations',1,'']]],
