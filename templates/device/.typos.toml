@@ -1,0 +1,3 @@
+[default]
+# Match the device prefix in identifiers, paths and Python distribution names.
+extend-ignore-re = ['(?i)(\b|_)@QDMI_PREFIX_PATTERN@(\b|_)']

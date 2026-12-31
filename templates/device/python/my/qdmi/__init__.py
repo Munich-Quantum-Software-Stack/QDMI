@@ -40,7 +40,7 @@ def _resolve_library_dir() -> Path:
         library_dir = _MY_QDMI_DATA / "bin"
         if library_dir.exists():
             return library_dir
-        msg = f"Expected 'bin' directory for MY QDMI library on Windows, but it does not exist: {library_dir}"
+        msg = f"Missing Windows library directory: {library_dir}"
         raise FileNotFoundError(msg)
 
     library_dir = _MY_QDMI_DATA / "lib"
@@ -51,10 +51,7 @@ def _resolve_library_dir() -> Path:
     if library_dir.exists():
         return library_dir
 
-    msg = (
-        "Expected 'lib' or 'lib64' directory for MY QDMI library on Unix-like systems, "
-        f"but neither exists: {library_dir}"
-    )
+    msg = f"Missing 'lib' or 'lib64' directory in {_MY_QDMI_DATA}"
     raise FileNotFoundError(msg)
 
 
@@ -63,7 +60,7 @@ located_include_dir = dist.locate_file("my/qdmi/data/include/my_qdmi")
 resolved_include_dir = Path(str(located_include_dir)).resolve(strict=True)
 
 _MY_QDMI_DATA = resolved_include_dir.parents[1]
-assert _MY_QDMI_DATA.exists(), f"MY_QDMI_DATA does not exist: {_MY_QDMI_DATA}"
+assert _MY_QDMI_DATA.exists(), f"Missing data directory: {_MY_QDMI_DATA}"
 
 _MY_QDMI_LIBRARY_DIR = _resolve_library_dir()
 
@@ -75,9 +72,9 @@ if not library_files:
 MY_QDMI_LIBRARY_PATH = library_files[0]
 
 MY_QDMI_INCLUDE_DIR = _MY_QDMI_DATA / "include"
-assert MY_QDMI_INCLUDE_DIR.exists(), f"MY_QDMI_INCLUDE_DIR does not exist: {MY_QDMI_INCLUDE_DIR}"
+assert MY_QDMI_INCLUDE_DIR.exists(), f"Missing include directory: {MY_QDMI_INCLUDE_DIR}"
 
 MY_QDMI_CMAKE_DIR = _MY_QDMI_DATA / "share" / "cmake"
-assert MY_QDMI_CMAKE_DIR.exists(), f"MY_QDMI_CMAKE_DIR does not exist: {MY_QDMI_CMAKE_DIR}"
+assert MY_QDMI_CMAKE_DIR.exists(), f"Missing CMake directory: {MY_QDMI_CMAKE_DIR}"
 
 del dist, located_include_dir, resolved_include_dir

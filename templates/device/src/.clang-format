@@ -1,0 +1,5 @@
+BasedOnStyle: InheritParentConfig
+# Keep the layout of device stubs independent of the prefix length.
+BreakFunctionDefinitionParameters: true
+BinPackParameters: AlwaysOnePerLine
+AllowShortFunctionsOnASingleLine: Empty

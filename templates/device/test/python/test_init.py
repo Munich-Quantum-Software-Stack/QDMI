@@ -21,7 +21,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from my.qdmi import MY_QDMI_CMAKE_DIR, MY_QDMI_INCLUDE_DIR, MY_QDMI_LIBRARY_PATH
+from my.qdmi import (
+    MY_QDMI_CMAKE_DIR,
+    MY_QDMI_INCLUDE_DIR,
+    MY_QDMI_LIBRARY_PATH,
+)
 
 
 def test_include_dir_exists() -> None:

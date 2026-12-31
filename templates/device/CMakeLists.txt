@@ -45,8 +45,7 @@ endif()
 
 include(CMakeDependentOption)
 
-option(USE_INSTALLED_MY_QDMI_DEVICE
-       "Use an installed version of the MY QDMI Device to build tests" OFF)
+option(USE_INSTALLED_MY_QDMI_DEVICE "Test the installed device" OFF)
 
 if(USE_INSTALLED_MY_QDMI_DEVICE)
   find_package(my-qdmi-device ${PROJECT_VERSION} CONFIG REQUIRED)
@@ -68,9 +67,8 @@ cmake_dependent_option(
   INSTALL_MY_QDMI_DEVICE
   "Generate installation instructions for the MY QDMI Device"
   ${PROJECT_IS_TOP_LEVEL} "NOT USE_INSTALLED_MY_QDMI_DEVICE" OFF)
-option(BUILD_MY_QDMI_TESTS "Build tests for the MY QDMI device"
-       ${PROJECT_IS_TOP_LEVEL})
-option(BUILD_MY_QDMI_DOCS "Build documentation for the MY QDMI device" OFF)
+option(BUILD_MY_QDMI_TESTS "Build tests" ${PROJECT_IS_TOP_LEVEL})
+option(BUILD_MY_QDMI_DOCS "Build device documentation" OFF)
 
 # Manage external dependencies
 include(cmake/ExternalDependencies.cmake)
@@ -95,10 +93,10 @@ if(BUILD_MY_QDMI_TESTS)
   get_target_property(EXPORTED_QDMI_DEVICE_PREFIX ${QDMI_TARGET_NAME}
                       QDMI_DEVICE_PREFIX)
   if(NOT EXPORTED_QDMI_DEVICE_ID STREQUAL "${MY_QDMI_DEVICE_ID}")
-    message(FATAL_ERROR "The MY QDMI target does not export its stable ID")
+    message(FATAL_ERROR "${QDMI_TARGET_NAME} exports the wrong device ID")
   endif()
   if(NOT EXPORTED_QDMI_DEVICE_PREFIX STREQUAL "${QDMI_PREFIX}")
-    message(FATAL_ERROR "The MY QDMI target does not export its symbol prefix")
+    message(FATAL_ERROR "${QDMI_TARGET_NAME} exports the wrong prefix")
   endif()
 
   enable_testing()

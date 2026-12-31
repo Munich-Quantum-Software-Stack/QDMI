@@ -47,6 +47,9 @@ else()
 endif()
 
 string(TOLOWER "${QDMI_TEMPLATE_PREFIX}" QDMI_TEMPLATE_prefix)
+# Python distribution names normalize runs of underscores to a single hyphen.
+string(REGEX REPLACE "_+" "-" dist_prefix "${QDMI_TEMPLATE_prefix}")
+string(REGEX REPLACE "(_+)" "(\\1|-)" prefix_pattern "${QDMI_TEMPLATE_prefix}")
 
 if(NOT EXISTS "${QDMI_TEMPLATE_SOURCE_DIR}")
   message(
@@ -155,8 +158,6 @@ foreach(_src IN LISTS _files)
                  "${_content}")
   string(REPLACE "my/qdmi" "${QDMI_TEMPLATE_prefix}/qdmi" _content
                  "${_content}")
-  string(REPLACE "my-qdmi" "${QDMI_TEMPLATE_prefix}-qdmi" _content
-                 "${_content}")
   string(REPLACE "my.qdmi" "${QDMI_TEMPLATE_prefix}.qdmi" _content
                  "${_content}")
   string(REPLACE "my.default" "${QDMI_TEMPLATE_prefix}.default" _content
@@ -164,6 +165,13 @@ foreach(_src IN LISTS _files)
   string(REPLACE "\"my\"" "\"${QDMI_TEMPLATE_prefix}\"" _content "${_content}")
   string(REPLACE "--namespace-pkg my" "--namespace-pkg ${QDMI_TEMPLATE_prefix}"
                  _content "${_content}")
+
+  # Keep the C and Python identifiers intact. Only the distribution name in
+  # pyproject.toml and uv.lock uses the normalized spelling.
+  string(REPLACE "name = \"${QDMI_TEMPLATE_prefix}-qdmi\""
+                 "name = \"${dist_prefix}-qdmi\"" _content "${_content}")
+  string(REPLACE "@QDMI_PREFIX_PATTERN@" "${prefix_pattern}" _content
+                 "${_content}")
 
   file(WRITE "${_dest}" "${_content}")
 endforeach()

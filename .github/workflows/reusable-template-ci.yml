@@ -37,11 +37,12 @@ jobs:
           for step in 1 2 3 4; do
             ctest --test-dir build/tutorial/work --no-tests=error --output-on-failure -R "^checkpoint-${step}$"
           done
+      # Exercise line wrapping, spelling and Python name normalization.
       - name: Configure template
         working-directory: qdmi
         run: >
           cmake -DQDMI_GENERATE_TEMPLATE=ON \
-                -DTEMPLATE_PREFIX="MQSS" \
+                -DTEMPLATE_PREFIX="AMAZON_BRAKET" \
                 -DTEMPLATE_PATH="$GITHUB_WORKSPACE" \
                 -S . -B build
       - name: Generate template
@@ -58,27 +59,6 @@ jobs:
           git init
           git add .
           git commit -m "🎉 Initial commit"
-      - name: Build template
-        run: |
-          cmake -G Ninja -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_MQSS_QDMI_TESTS=ON $CMAKE_ARGS
-          cmake --build build --config Release
-      - name: Install Doxygen
-        uses: ssciwr/doxygen-install@fd93124e8e362a6d3d5729760a200a5478a6b0e1 # v2.0.4
-        with:
-          version: "1.18.0"
-      - name: Build docs
-        run: |
-          cmake -G Ninja -S . -B build_docs -DCMAKE_BUILD_TYPE=Release -DBUILD_MQSS_QDMI_DOCS=ON -DBUILD_MQSS_QDMI_TESTS=OFF $CMAKE_ARGS
-          cmake --build build_docs --config Release --target mqss_qdmi_device_docs
-          rm -rf build_docs
-      - uses: pypa/cibuildwheel@c00fd09edf27d24e38c7ca523f71e198115bee93 # v4.4.0
-      - name: Verify clean directory
-        run: git diff --exit-code
-      - name: Upload wheels
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: ${{ github.event_name == 'pull_request' && 'dev-' || '' }}cibw-wheels-${{ runner.runs-on }}
-          path: wheelhouse/*.whl
       - name: Install the latest version of uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
@@ -86,6 +66,30 @@ jobs:
           save-cache: ${{ github.ref == 'refs/heads/develop' }}
       - name: Check the generated lockfile
         run: uv lock --check
+      - name: Lint the generated project
+        run: uvx prek run -a
+      - name: Build template
+        run: |
+          cmake -G Ninja -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_AMAZON_BRAKET_QDMI_TESTS=ON $CMAKE_ARGS
+          cmake --build build --config Release
+      - name: Install Doxygen
+        uses: ssciwr/doxygen-install@fd93124e8e362a6d3d5729760a200a5478a6b0e1 # v2.0.4
+        with:
+          version: "1.18.0"
+      - name: Build docs
+        run: |
+          cmake -G Ninja -S . -B build_docs -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_AMAZON_BRAKET_QDMI_DOCS=ON -DBUILD_AMAZON_BRAKET_QDMI_TESTS=OFF $CMAKE_ARGS
+          cmake --build build_docs --config Release --target amazon_braket_qdmi_device_docs
+          rm -rf build_docs
+      - uses: pypa/cibuildwheel@c00fd09edf27d24e38c7ca523f71e198115bee93 # v4.4.0
+      - name: Verify clean directory
+        run: git diff --exit-code HEAD
+      - name: Upload wheels
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ github.event_name == 'pull_request' && 'dev-' || '' }}cibw-wheels-${{ runner.runs-on }}
+          path: wheelhouse/*.whl
       - name: Build SDist
         run: uv build --sdist
       - name: Check metadata

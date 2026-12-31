@@ -69,7 +69,7 @@ file(MAKE_DIRECTORY ${DOXYGEN_OUTPUT_DIR}/html)
 # Copy over the dark mode logos as they are not automatically copied by Doxygen.
 # `configure_file` is used here because `file(COPY ...)` does not detect changes
 # and copies the files again after they have changed.
-configure_file(_static/my_logo_dark.svg ${DOXYGEN_OUTPUT_DIR}/html COPYONLY)
+configure_file(_static/my_logo_dark.svg html COPYONLY)
 # Set the logo for the project.
 set(PROJECT_LOGO "my_logo.svg")
 

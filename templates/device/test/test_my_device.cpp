@@ -57,11 +57,10 @@ TEST_F(QDMIImplementationTest, DeviceConformance) {
 
 // These properties are part of this device's advertised capabilities.
 TEST_F(QDMIImplementationTest, AdvertisedMetadata) {
+  const auto query = MY_QDMI_device_session_query_device_property;
   for (const auto property :
        {QDMI_DEVICE_PROPERTY_SITES, QDMI_DEVICE_PROPERTY_QUBITSNUM}) {
-    EXPECT_EQ(MY_QDMI_device_session_query_device_property(session, property, 0,
-                                                           nullptr, nullptr),
-              QDMI_SUCCESS);
+    EXPECT_EQ(query(session, property, 0, nullptr, nullptr), QDMI_SUCCESS);
   }
 }
 

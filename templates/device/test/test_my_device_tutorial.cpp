@@ -63,25 +63,23 @@ TEST_F(Tutorial, Checkpoint1) {
 }
 
 TEST_F(Tutorial, Checkpoint2) {
-  EXPECT_EQ(MY_QDMI_device_session_alloc(nullptr), QDMI_ERROR_INVALIDARGUMENT);
-  ASSERT_EQ(MY_QDMI_device_session_alloc(&session), QDMI_SUCCESS);
+  const auto alloc = MY_QDMI_device_session_alloc;
+  const auto set = MY_QDMI_device_session_set_parameter;
+  const auto init = MY_QDMI_device_session_init;
+  EXPECT_EQ(alloc(nullptr), QDMI_ERROR_INVALIDARGUMENT);
+  ASSERT_EQ(alloc(&session), QDMI_SUCCESS);
   ASSERT_NE(session, nullptr);
   constexpr auto param = QDMI_DEVICE_SESSION_PARAMETER_TOKEN;
-  EXPECT_EQ(MY_QDMI_device_session_set_parameter(session, param, 0, nullptr),
-            QDMI_SUCCESS);
-  EXPECT_EQ(MY_QDMI_device_session_init(session), QDMI_ERROR_PERMISSIONDENIED)
+  EXPECT_EQ(set(session, param, 0, nullptr), QDMI_SUCCESS);
+  EXPECT_EQ(init(session), QDMI_ERROR_PERMISSIONDENIED)
       << "A support query must not set the token.";
   constexpr auto token = std::to_array("tutorial");
-  EXPECT_EQ(MY_QDMI_device_session_set_parameter(
-                session, param, token.size() - 1, token.data()),
+  EXPECT_EQ(set(session, param, token.size() - 1, token.data()),
             QDMI_ERROR_INVALIDARGUMENT);
-  ASSERT_EQ(MY_QDMI_device_session_set_parameter(session, param, token.size(),
-                                                 token.data()),
-            QDMI_SUCCESS);
-  ASSERT_EQ(MY_QDMI_device_session_init(session), QDMI_SUCCESS);
-  EXPECT_EQ(MY_QDMI_device_session_init(session), QDMI_ERROR_BADSTATE);
-  EXPECT_EQ(MY_QDMI_device_session_set_parameter(session, param, token.size(),
-                                                 token.data()),
+  ASSERT_EQ(set(session, param, token.size(), token.data()), QDMI_SUCCESS);
+  ASSERT_EQ(init(session), QDMI_SUCCESS);
+  EXPECT_EQ(init(session), QDMI_ERROR_BADSTATE);
+  EXPECT_EQ(set(session, param, token.size(), token.data()),
             QDMI_ERROR_BADSTATE);
 }
 
@@ -133,7 +131,8 @@ TEST_F(Tutorial, Checkpoint4) {
   EXPECT_EQ(set(job, format, 0, nullptr, nullptr), QDMI_ERROR_INVALIDARGUMENT);
   EXPECT_EQ(set(job, format, 2, nullptr, nullptr), QDMI_ERROR_NOTSUPPORTED);
   EXPECT_EQ(set(job, format, 1, nullptr, nullptr), QDMI_SUCCESS);
-  EXPECT_EQ(MY_QDMI_device_job_submit(job), QDMI_ERROR_BADSTATE)
+  const auto submit = MY_QDMI_device_job_submit;
+  EXPECT_EQ(submit(job), QDMI_ERROR_BADSTATE)
       << "A format probe must not install a program.";
 
   constexpr auto program =
@@ -146,24 +145,24 @@ TEST_F(Tutorial, Checkpoint4) {
   ASSERT_EQ(set(job, format, 1, &bytes, &input), QDMI_SUCCESS);
   source.front() = 'X';
   decltype(source) copy{};
-  ASSERT_EQ(
-      MY_QDMI_device_job_get_program(job, 0, copy.size(), copy.data(), &bytes),
-      QDMI_SUCCESS);
+  const auto get_program = MY_QDMI_device_job_get_program;
+  ASSERT_EQ(get_program(job, 0, copy.size(), copy.data(), &bytes),
+            QDMI_SUCCESS);
   EXPECT_EQ(bytes, copy.size());
   EXPECT_EQ(copy, program) << "The job must own a copy of the input.";
 
   const auto get = MY_QDMI_device_job_get_results;
   constexpr auto result = QDMI_JOB_RESULT_PROBABILITIES_DENSE;
   EXPECT_EQ(get(job, 0, result, 0, nullptr, &bytes), QDMI_ERROR_BADSTATE);
-  EXPECT_EQ(MY_QDMI_device_job_submit(nullptr), QDMI_ERROR_INVALIDARGUMENT);
-  ASSERT_EQ(MY_QDMI_device_job_submit(job), QDMI_SUCCESS);
-  EXPECT_EQ(MY_QDMI_device_job_submit(job), QDMI_ERROR_BADSTATE);
+  EXPECT_EQ(submit(nullptr), QDMI_ERROR_INVALIDARGUMENT);
+  ASSERT_EQ(submit(job), QDMI_SUCCESS);
+  EXPECT_EQ(submit(job), QDMI_ERROR_BADSTATE);
   EXPECT_EQ(set(job, format, 1, &bytes, &input), QDMI_ERROR_BADSTATE);
   QDMI_Job_Status status = QDMI_JOB_STATUS_CREATED;
-  EXPECT_EQ(MY_QDMI_device_job_check(nullptr, &status),
-            QDMI_ERROR_INVALIDARGUMENT);
-  EXPECT_EQ(MY_QDMI_device_job_check(job, nullptr), QDMI_ERROR_INVALIDARGUMENT);
-  ASSERT_EQ(MY_QDMI_device_job_check(job, &status), QDMI_SUCCESS);
+  const auto check = MY_QDMI_device_job_check;
+  EXPECT_EQ(check(nullptr, &status), QDMI_ERROR_INVALIDARGUMENT);
+  EXPECT_EQ(check(job, nullptr), QDMI_ERROR_INVALIDARGUMENT);
+  ASSERT_EQ(check(job, &status), QDMI_SUCCESS);
   EXPECT_EQ(status, QDMI_JOB_STATUS_DONE);
   EXPECT_EQ(get(nullptr, 0, result, 0, nullptr, &bytes),
             QDMI_ERROR_INVALIDARGUMENT);
