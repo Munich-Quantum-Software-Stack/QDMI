@@ -38,8 +38,8 @@ set_target_properties(
              VISIBILITY_INLINES_HIDDEN 1)
 configure_qdmi_exports(TARGET ${QDMI_TARGET_NAME} INTERFACE device PREFIX
                        ${QDMI_PREFIX})
-configure_qdmi_device_target(TARGET ${QDMI_TARGET_NAME} ID ${MY_QDMI_DEVICE_ID}
-                             PREFIX ${QDMI_PREFIX})
+configure_qdmi_device_target(TARGET ${QDMI_TARGET_NAME} PREFIX ${QDMI_PREFIX}
+                             ID ${MY_QDMI_DEVICE_ID})
 target_sources(
   ${QDMI_TARGET_NAME}
   PUBLIC FILE_SET

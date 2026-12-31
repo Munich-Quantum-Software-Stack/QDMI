@@ -28,5 +28,5 @@ endif()
 include("${CMAKE_CURRENT_LIST_DIR}/my-qdmi-device-targets.cmake")
 
 if(NOT my-qdmi-device_FIND_QUIETLY)
-  message(STATUS "Found MY QDMI Device version ${my-qdmi-device_VERSION}")
+  message(STATUS "Found @PROJECT_NAME@ version @PROJECT_VERSION@")
 endif()

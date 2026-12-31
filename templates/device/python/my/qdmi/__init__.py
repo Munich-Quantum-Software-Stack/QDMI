@@ -15,7 +15,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-"""Python wrapper for exposing the MY QDMI device library."""
+"""Paths to the packaged QDMI device library and headers."""
 
 # ruff: file-ignore[non-empty-init-module]
 
@@ -23,61 +23,35 @@ import sys
 from importlib.metadata import distribution
 from pathlib import Path
 
-__all__ = ["MY_QDMI_CMAKE_DIR", "MY_QDMI_INCLUDE_DIR", "MY_QDMI_LIBRARY_PATH"]
+__all__ = [
+    "MY_QDMI_CMAKE_DIR",
+    "MY_QDMI_INCLUDE_DIR",
+    "MY_QDMI_LIBRARY_PATH",
+]
 
 
 def __dir__() -> list[str]:
     return __all__
 
 
-def _resolve_library_dir() -> Path:
-    """Return the directory containing the packaged MY QDMI shared library.
+_headers = distribution("my-qdmi").locate_file("my/qdmi/data/include/my_qdmi")
+MY_QDMI_INCLUDE_DIR = Path(str(_headers)).resolve(strict=True).parent
+_DATA = MY_QDMI_INCLUDE_DIR.parent
+_TARGET = "my-qdmi-device"
 
-    Raises:
-        FileNotFoundError: If the expected library directory does not exist.
-    """
-    if sys.platform == "win32":
-        library_dir = _MY_QDMI_DATA / "bin"
-        if library_dir.exists():
-            return library_dir
-        msg = f"Expected 'bin' directory for MY QDMI library on Windows, but it does not exist: {library_dir}"
-        raise FileNotFoundError(msg)
+if sys.platform == "win32":
+    _library = _DATA / "bin" / f"{_TARGET}.dll"
+    if not _library.is_file():
+        _library = _library.with_name(f"lib{_TARGET}.dll")
+else:
+    _lib_dir = _DATA / "lib"
+    if not _lib_dir.exists():
+        _lib_dir = _DATA / "lib64"
+    _suffix = "dylib" if sys.platform == "darwin" else "so"
+    _library = _lib_dir / f"lib{_TARGET}.{_suffix}"
 
-    library_dir = _MY_QDMI_DATA / "lib"
-    if library_dir.exists():
-        return library_dir
-
-    library_dir = _MY_QDMI_DATA / "lib64"
-    if library_dir.exists():
-        return library_dir
-
-    msg = (
-        "Expected 'lib' or 'lib64' directory for MY QDMI library on Unix-like systems, "
-        f"but neither exists: {library_dir}"
-    )
+if not _library.is_file():
+    msg = f"Missing QDMI library: {_library}"
     raise FileNotFoundError(msg)
-
-
-dist = distribution("my-qdmi")
-located_include_dir = dist.locate_file("my/qdmi/data/include/my_qdmi")
-resolved_include_dir = Path(str(located_include_dir)).resolve(strict=True)
-
-_MY_QDMI_DATA = resolved_include_dir.parents[1]
-assert _MY_QDMI_DATA.exists(), f"MY_QDMI_DATA does not exist: {_MY_QDMI_DATA}"
-
-_MY_QDMI_LIBRARY_DIR = _resolve_library_dir()
-
-# the library is the sole file in the packaged library directory
-library_files = list(_MY_QDMI_LIBRARY_DIR.glob("*my-qdmi-device*"))
-if not library_files:
-    msg = f"No MY QDMI library found in: {_MY_QDMI_LIBRARY_DIR}"
-    raise FileNotFoundError(msg)
-MY_QDMI_LIBRARY_PATH = library_files[0]
-
-MY_QDMI_INCLUDE_DIR = _MY_QDMI_DATA / "include"
-assert MY_QDMI_INCLUDE_DIR.exists(), f"MY_QDMI_INCLUDE_DIR does not exist: {MY_QDMI_INCLUDE_DIR}"
-
-MY_QDMI_CMAKE_DIR = _MY_QDMI_DATA / "share" / "cmake"
-assert MY_QDMI_CMAKE_DIR.exists(), f"MY_QDMI_CMAKE_DIR does not exist: {MY_QDMI_CMAKE_DIR}"
-
-del dist, located_include_dir, resolved_include_dir
+MY_QDMI_LIBRARY_PATH = _library
+MY_QDMI_CMAKE_DIR = (_DATA / "share" / "cmake").resolve(strict=True)
