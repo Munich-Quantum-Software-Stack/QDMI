@@ -93,6 +93,7 @@ make-fallback = true
 exclude = [
   "**/docs",
   "**/test",
+  "AGENTS.md",
   "sitecustomize.py",
   ".*",
 ]
