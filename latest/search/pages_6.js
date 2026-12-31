@@ -20,7 +20,7 @@ var searchData=
   ['a_20starting_20point_17',['Choose a Starting Point',['../index.html#choose-a-starting-point',1,'']]],
   ['a_20test_18',['Add the suite to a test',['../md_docs_2testing.html#add-the-suite-to-a-test',1,'']]],
   ['add_20the_20suite_20to_20a_20test_19',['Add the suite to a test',['../md_docs_2testing.html#add-the-suite-to-a-test',1,'']]],
-  ['added_20',['Added',['../md_CHANGELOG.html#added',1,'Added'],['../md_CHANGELOG.html#added-1',1,'Added'],['../md_CHANGELOG.html#added-2',1,'Added'],['../md_CHANGELOG.html#added-3',1,'Added'],['../md_CHANGELOG.html#added-4',1,'Added'],['../md_CHANGELOG.html#added-5',1,'Added'],['../md_CHANGELOG.html#added-6',1,'Added'],['../md_CHANGELOG.html#added-7',1,'Added'],['../md_CHANGELOG.html#added-8',1,'Added']]],
+  ['added_20',['Added',['../md_CHANGELOG.html#added',1,'Added'],['../md_CHANGELOG.html#added-1',1,'Added'],['../md_CHANGELOG.html#added-2',1,'Added'],['../md_CHANGELOG.html#added-3',1,'Added'],['../md_CHANGELOG.html#added-4',1,'Added'],['../md_CHANGELOG.html#added-5',1,'Added'],['../md_CHANGELOG.html#added-6',1,'Added'],['../md_CHANGELOG.html#added-7',1,'Added'],['../md_CHANGELOG.html#added-8',1,'Added'],['../md_CHANGELOG.html#added-9',1,'Added']]],
   ['additional_20artwork_20and_20licenses_21',['Additional Artwork and Licenses',['../md_docs_2__static_2logos_2SOURCES.html#additional-artwork-and-licenses',1,'']]],
   ['adds_22',['What MQT Core Adds',['../md_docs_2rationale.html#what-mqt-core-adds',1,'']]],
   ['advisory_23',['Calibration advisory',['../md_UPGRADING.html#calibration-advisory',1,'']]],
