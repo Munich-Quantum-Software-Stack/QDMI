@@ -12,6 +12,11 @@ clients compiled against a different minor or major version.
 
 ## [Unreleased]
 
+### Added
+
+- 📝 Include an `AGENTS.md` guide in generated device projects ([#646])
+  ([\@burgholzer])
+
 ## [1.4.1] - 2026-12-18
 
 _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md#141)._
@@ -346,6 +351,7 @@ for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#646]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/646
 [#629]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/629
 [#628]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/628
 [#627]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/627
