@@ -16,6 +16,8 @@ clients compiled against a different minor or major version.
 
 - 📝 Include an `AGENTS.md` guide in generated device projects ([#646])
   ([\@burgholzer])
+- ✨ Allow clients to request device status and queue length together with
+  `QDMI_DEVICE_PROPERTY_STATUSSNAPSHOT` ([#644]) ([\@burgholzer])
 
 ### Fixed
 
@@ -358,6 +360,7 @@ for previous changelogs._
 
 [#647]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/647
 [#646]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/646
+[#644]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/644
 [#629]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/629
 [#628]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/628
 [#627]: https://github.com/Munich-Quantum-Software-Stack/QDMI/pull/627

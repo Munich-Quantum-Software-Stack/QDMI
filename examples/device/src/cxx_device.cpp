@@ -854,6 +854,13 @@ int CXX_QDMI_device_session_query_device_property(
                       size, value, size_ret)
   ADD_SINGLE_VALUE_PROPERTY(QDMI_DEVICE_PROPERTY_STATUS, QDMI_Device_Status,
                             Device_status().load(), prop, size, value, size_ret)
+  ADD_SINGLE_VALUE_PROPERTY(
+      QDMI_DEVICE_PROPERTY_STATUSSNAPSHOT, QDMI_Device_Status_Snapshot,
+      (QDMI_Device_Status_Snapshot{.status = Device_status().load(),
+                                   .has_status = 1,
+                                   .has_queue_length = 0,
+                                   .queue_length = 0}),
+      prop, size, value, size_ret)
   ADD_SINGLE_VALUE_PROPERTY(QDMI_DEVICE_PROPERTY_QUBITSNUM, size_t, 5, prop,
                             size, value, size_ret)
   ADD_LIST_PROPERTY(QDMI_DEVICE_PROPERTY_SITES, CXX_QDMI_Site, CXX_DEVICE_SITES,
